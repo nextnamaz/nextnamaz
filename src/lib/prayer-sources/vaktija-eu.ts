@@ -1,27 +1,31 @@
 import type { PrayerTimesMap } from '@/types/database';
 
-interface VaktijaEuDayData {
-  fajr: string;
-  sunrise: string;
-  dhuhr: string;
-  asr: string;
-  maghrib: string;
-  isha: string;
+/** One row of the month table a vaktija.eu city page carries, times as "HH:MM:SS". */
+interface VaktijaEuMonthDay {
+  day?: number;
+  fajr?: string;
+  sunrise?: string;
+  dhuhr?: string;
+  asr?: string;
+  maghrib?: string;
+  isha?: string;
 }
 
-interface VaktijaEuApiResponse {
-  data: {
-    months: Record<string, {
-      days: Record<string, VaktijaEuDayData>;
-    }>;
-  };
+/** The part of a city page's Next.js data (`__NEXT_DATA__`) this source reads. */
+interface VaktijaEuPageProps {
+  /** First day of the month the table covers, "2026-12-01". */
+  monthStart?: string;
+  monthDays?: VaktijaEuMonthDay[];
+  locationRes?: { timezone?: string };
 }
 
 const PRAYER_KEYS: (keyof PrayerTimesMap)[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 
-function toHHMM(hhmmss: string): string {
-  const [h, m] = hhmmss.split(':');
-  if (h === undefined || m === undefined) {
+const NEXT_DATA = /<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/;
+
+function toHHMM(hhmmss: string | undefined): string {
+  const [h, m] = (hhmmss ?? '').split(':');
+  if (!h || m === undefined) {
     // Values arrive as "HH:MM:SS"; anything without a colon cannot be padded into
     // a real clock time, so it must not reach the display.
     throw new Error(`Unparseable time from vaktija.eu: ${hhmmss}`);
@@ -29,21 +33,58 @@ function toHHMM(hhmmss: string): string {
   return `${h.padStart(2, '0')}:${m.padStart(2, '0')}`;
 }
 
+/** Today's date at the city: in its own timezone when the page names one, else on the host clock. */
+function todayAt(timeZone: string | undefined): { monthStart: string; day: number } {
+  const now = new Date();
+  let year = now.getFullYear();
+  let month = now.getMonth() + 1;
+  let day = now.getDate();
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+      }).formatToParts(now);
+      const part = (type: Intl.DateTimeFormatPartTypes): number =>
+        Number(parts.find((p) => p.type === type)?.value);
+      [year, month, day] = [part('year'), part('month'), part('day')];
+    } catch {
+      // An unknown zone name keeps the host clock.
+    }
+  }
+  return { monthStart: `${year}-${String(month).padStart(2, '0')}-01`, day };
+}
+
+/**
+ * Today's times for a vaktija.eu city. The yearly JSON API this used
+ * (api.vaktija.eu/v3) has answered 401 "API key required" since late 2026, so
+ * this reads the public city page instead: it carries the whole current month.
+ */
 export async function fetchVaktijaEu(locationSlug: string): Promise<PrayerTimesMap> {
-  const res = await fetch(`https://api.vaktija.eu/v3/locations/slug/${locationSlug}`, {
+  const res = await fetch(`https://vaktija.eu/${encodeURIComponent(locationSlug)}`, {
     next: { revalidate: 3600 },
   });
 
   if (!res.ok) {
-    throw new Error(`Vaktija.eu API error: ${res.status}`);
+    throw new Error(`Vaktija.eu error: ${res.status}`);
   }
 
-  const data: VaktijaEuApiResponse = await res.json();
-  const now = new Date();
-  const month = String(now.getMonth() + 1);
-  const day = String(now.getDate());
+  const match = NEXT_DATA.exec(await res.text());
+  if (!match?.[1]) {
+    throw new Error('Vaktija.eu page carries no prayer data');
+  }
+  const data = JSON.parse(match[1]) as { props?: { pageProps?: VaktijaEuPageProps } };
+  const page = data.props?.pageProps;
 
-  const dayData = data.data.months[month]?.days[day];
+  // A page cached across midnight on the 1st still holds last month: no times
+  // beats the wrong day, and the caller falls back to the last stored day.
+  const today = todayAt(page?.locationRes?.timezone);
+  const dayData =
+    page?.monthStart === today.monthStart
+      ? page.monthDays?.find((d) => d.day === today.day)
+      : undefined;
   if (!dayData) {
     throw new Error('No prayer times found for today');
   }

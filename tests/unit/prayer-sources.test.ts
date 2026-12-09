@@ -285,9 +285,10 @@ describe('fetchVaktijaBa', () => {
   });
 });
 
-// --- vaktija.eu: whole-year JSON keyed by month then day ---
+// --- vaktija.eu: the city page's Next.js data, one month of days ---
 
 interface VaktijaEuDay {
+  day?: number;
   fajr?: string;
   sunrise?: string;
   dhuhr?: string;
@@ -296,11 +297,8 @@ interface VaktijaEuDay {
   isha?: string;
 }
 
-interface VaktijaEuPayload {
-  data: { months: Record<string, { days?: Record<string, VaktijaEuDay> }> };
-}
-
 const JULY_30: VaktijaEuDay = {
+  day: 30,
   fajr: '02:34:00',
   sunrise: '05:22:00',
   dhuhr: '13:16:00',
@@ -309,14 +307,30 @@ const JULY_30: VaktijaEuDay = {
   isha: '23:15:00',
 };
 
-const euPayload = (days: Record<string, VaktijaEuDay>, month = '7'): VaktijaEuPayload => ({
-  data: { months: { [month]: { days } } },
-});
+/** A city page as vaktija.eu serves it: the month table sits in `__NEXT_DATA__`. */
+function euPage(
+  days: VaktijaEuDay[],
+  monthStart = '2026-07-01',
+  timezone: string | undefined = 'Europe/Vienna'
+): string {
+  const data = {
+    props: {
+      pageProps: {
+        locationRes: { id: 1, name: 'Wien', slug: 'wien', ...(timezone ? { timezone } : {}) },
+        monthStart,
+        monthDays: days,
+      },
+    },
+  };
+  return `<html><head></head><body><div id="__next"></div><script id="__NEXT_DATA__" type="application/json">${JSON.stringify(data)}</script></body></html>`;
+}
+
+const pageResponse = (html: string, status = 200): Response => new Response(html, { status });
 
 describe('fetchVaktijaEu', () => {
-  it("picks today's day out of the year and trims the seconds", async () => {
+  it("picks today's day out of the month and trims the seconds", async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse(euPayload({ '29': { ...JULY_30, fajr: '02:31:00' }, '30': JULY_30 }))
+      pageResponse(euPage([{ ...JULY_30, day: 29, fajr: '02:31:00' }, JULY_30]))
     );
 
     const times = await fetchVaktijaEu('wien');
@@ -332,25 +346,41 @@ describe('fetchVaktijaEu', () => {
     });
   });
 
-  it('requests the given location slug', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(euPayload({ '30': JULY_30 })));
+  it("requests the city's page for the given location slug", async () => {
+    fetchMock.mockResolvedValue(pageResponse(euPage([JULY_30])));
 
     await fetchVaktijaEu('st-poelten');
 
     const [url] = firstFetchCall();
-    expect(String(url)).toBe('https://api.vaktija.eu/v3/locations/slug/st-poelten');
+    expect(String(url)).toBe('https://vaktija.eu/st-poelten');
   });
 
-  it('looks up month and day unpadded', async () => {
+  it('finds an early day of a month', async () => {
     vi.setSystemTime(new Date(Date.UTC(2026, 0, 5, 12, 0, 0)));
-    fetchMock.mockResolvedValue(jsonResponse(euPayload({ '5': JULY_30 }, '1')));
+    fetchMock.mockResolvedValue(pageResponse(euPage([{ ...JULY_30, day: 5 }], '2026-01-01')));
+
+    await expect(fetchVaktijaEu('wien')).resolves.toMatchObject({ fajr: '02:34' });
+  });
+
+  it("uses the city's own date, which can be a day ahead of the server's", async () => {
+    // 23:30 UTC on 30 July is already 01:30 on 31 July in Stockholm.
+    vi.setSystemTime(new Date(Date.UTC(2026, 6, 30, 23, 30, 0)));
+    fetchMock.mockResolvedValue(
+      pageResponse(euPage([JULY_30, { ...JULY_30, day: 31, fajr: '02:37:00' }], '2026-07-01', 'Europe/Stockholm'))
+    );
+
+    await expect(fetchVaktijaEu('stockholm')).resolves.toMatchObject({ fajr: '02:37' });
+  });
+
+  it('falls back to the server clock when the page names no timezone', async () => {
+    fetchMock.mockResolvedValue(pageResponse(euPage([JULY_30], '2026-07-01', undefined)));
 
     await expect(fetchVaktijaEu('wien')).resolves.toMatchObject({ fajr: '02:34' });
   });
 
   it('pads a single-digit hour and passes a seconds-less value through', async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse(euPayload({ '30': { ...JULY_30, fajr: '2:34:00', dhuhr: '13:16' } }))
+      pageResponse(euPage([{ ...JULY_30, fajr: '2:34:00', dhuhr: '13:16' }]))
     );
 
     const times = await fetchVaktijaEu('wien');
@@ -360,43 +390,42 @@ describe('fetchVaktijaEu', () => {
   });
 
   it('throws on a non-ok response', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ message: 'not found' }, 404));
+    fetchMock.mockResolvedValue(pageResponse('not found', 404));
 
-    await expect(fetchVaktijaEu('nowhere')).rejects.toThrow('Vaktija.eu API error: 404');
+    await expect(fetchVaktijaEu('nowhere')).rejects.toThrow('Vaktija.eu error: 404');
   });
 
   it("reports a missing day rather than returning a half-built map", async () => {
-    fetchMock.mockResolvedValue(jsonResponse(euPayload({ '29': JULY_30 })));
+    fetchMock.mockResolvedValue(pageResponse(euPage([{ ...JULY_30, day: 29 }])));
 
     await expect(fetchVaktijaEu('wien')).rejects.toThrow('No prayer times found for today');
   });
 
-  it('reports a month that the payload does not carry', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(euPayload({ '30': JULY_30 }, '12')));
+  it('refuses a page that still holds last month, as one cached across the 1st would', async () => {
+    vi.setSystemTime(new Date(Date.UTC(2026, 7, 1, 8, 0, 0)));
+    fetchMock.mockResolvedValue(pageResponse(euPage([{ ...JULY_30, day: 1 }], '2026-07-01')));
 
     await expect(fetchVaktijaEu('wien')).rejects.toThrow('No prayer times found for today');
   });
 
-  it('errors rather than half-building a map when a month carries no days', async () => {
-    // `months[month]?.days[day]` guards the month but not `days`, so what reaches the
-    // caller here is a raw TypeError, not the module's 'No prayer times found for
-    // today'. Asserted loosely because either rejection satisfies the contract.
-    fetchMock.mockResolvedValue(jsonResponse({ data: { months: { '7': {} } } }));
+  it('rejects a page without the Next.js data', async () => {
+    fetchMock.mockResolvedValue(pageResponse('<html><body>Maintenance</body></html>'));
 
-    await expect(fetchVaktijaEu('wien')).rejects.toThrow();
+    await expect(fetchVaktijaEu('wien')).rejects.toThrow('Vaktija.eu page carries no prayer data');
+  });
+
+  it('errors rather than half-building a map when the page carries no month table', async () => {
+    fetchMock.mockResolvedValue(
+      pageResponse(euPage([]).replace('"monthDays":[]', '"monthDays":null'))
+    );
+
+    await expect(fetchVaktijaEu('wien')).rejects.toThrow('No prayer times found for today');
   });
 
   it('rejects a day that is missing one of the prayers', async () => {
-    const withoutIsha: VaktijaEuDay = { ...JULY_30, isha: undefined };
-    fetchMock.mockResolvedValue(jsonResponse(euPayload({ '30': withoutIsha })));
+    fetchMock.mockResolvedValue(pageResponse(euPage([{ ...JULY_30, isha: undefined }])));
 
-    await expect(fetchVaktijaEu('wien')).rejects.toThrow();
-  });
-
-  it('rejects a 200 that carries an error body instead of the data envelope', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ error: 'unauthorized' }));
-
-    await expect(fetchVaktijaEu('wien')).rejects.toThrow();
+    await expect(fetchVaktijaEu('wien')).rejects.toThrow('Unparseable time from vaktija.eu');
   });
 });
 
@@ -742,13 +771,13 @@ describe('fetchPrayerTimes', () => {
     expect(times.fajr).toBe('03:20');
   });
 
-  it('sends vaktija_eu to the vaktija.eu API with the configured slug', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(euPayload({ '30': JULY_30 })));
+  it("sends vaktija_eu to the configured city's vaktija.eu page", async () => {
+    fetchMock.mockResolvedValue(pageResponse(euPage([JULY_30])));
 
     const times = await fetchPrayerTimes('vaktija_eu', euConfig);
 
     const [url] = firstFetchCall();
-    expect(String(url)).toContain('api.vaktija.eu/v3/locations/slug/wien');
+    expect(String(url)).toBe('https://vaktija.eu/wien');
     expect(times.fajr).toBe('02:34');
   });
 
