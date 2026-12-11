@@ -72,6 +72,33 @@ test.describe('TV display', () => {
     await expect(page.getByRole('heading', { name: 'Screen settings' })).toBeVisible();
   });
 
+  test('on a touchscreen, a held finger opens the settings and a tap does not', async ({ page }) => {
+    const id = await configuredScreen(page);
+    await page.goto(`/tv/${id}`);
+    await expect(page.getByText(/fajr/i).first()).toBeVisible();
+    // Listeners attach on hydration; wait for the display's own clock to tick.
+    await page.waitForTimeout(1_000);
+    const overlay = page.getByRole('heading', { name: 'Screen settings' });
+    const touch = (type: string) =>
+      page.evaluate((t) => {
+        window.dispatchEvent(
+          new PointerEvent(t, { pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: 400, clientY: 300 })
+        );
+      }, type);
+
+    // A tap: down and straight up.
+    await touch('pointerdown');
+    await page.waitForTimeout(150);
+    await touch('pointerup');
+    await page.waitForTimeout(1_500);
+    await expect(overlay).toHaveCount(0);
+
+    // A hold: down, and a second later the popup is up.
+    await touch('pointerdown');
+    await expect(overlay).toBeVisible({ timeout: 3_000 });
+    await touch('pointerup');
+  });
+
   test('rotation turns the display without collapsing it', async ({ page }) => {
     const id = await configuredScreen(page);
     await page.goto(`/s/${id}`);

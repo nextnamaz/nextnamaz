@@ -12,6 +12,7 @@ import type { ThemeProps } from '@/components/display/themes';
 import { resolveDisplayLocale, isRtlLocale } from '@/lib/display-locale';
 import type { DisplayLocale } from '@/lib/display-locale';
 import { useDisplayClock } from '@/hooks/display/use-display-clock';
+import { siteReachable, useOfflineCache } from '@/hooks/display/use-offline-cache';
 import Image from 'next/image';
 import { asDisplayConfig, asRecord, asStringRecord } from '@/types/database';
 import type { Screen, PrayerTimesMap, SlideItem } from '@/types/database';
@@ -41,6 +42,10 @@ const OVERLAY_JITTER_PX = 6;
 const OVERLAY_INTENT_MS = 400;
 /** A gap longer than this between movements starts the count again. */
 const OVERLAY_PAUSE_MS = 250;
+/** A finger held still this long on a touchscreen TV opens the popup. */
+const OVERLAY_HOLD_MS = 1_000;
+/** A finger that travels further than this is a swipe, not a hold. */
+const OVERLAY_HOLD_SLOP_PX = 12;
 
 /** Sits under the corner QR after each prayer. Short: it renders very small. */
 const CONTROL_QR_CAPTION = 'Scan to manage';
@@ -143,20 +148,30 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
     };
   }, [screen.id, router]);
 
+  // Keep this page and its files on the device for when the internet drops.
+  useOfflineCache();
+
   // Safety net if realtime is down entirely: refetch fast while waiting for
-  // setup, slowly once configured. Refreshing fails soft when offline.
+  // setup, slowly once configured. Offline, a refresh would fall back to a
+  // full page load and land on Chrome's error page, so each one asks first
+  // and an outage just skips its turn.
   useEffect(() => {
     const ms = screen.configured ? 15 * 60_000 : 8_000;
-    const id = setInterval(() => router.refresh(), ms);
+    const id = setInterval(async () => {
+      if (await siteReachable()) router.refresh();
+    }, ms);
     return () => clearInterval(id);
   }, [screen.configured, router]);
 
   // Refresh just past local midnight so the new day's times appear promptly
-  // instead of waiting for the next poll. Re-arms after each day's data loads.
+  // instead of waiting for the next poll. Re-arms after each day's data loads;
+  // offline at midnight, the poll above brings the new day once it is back.
   useEffect(() => {
     const now = new Date();
     const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const id = setTimeout(() => router.refresh(), nextMidnight.getTime() - now.getTime() + 5_000);
+    const id = setTimeout(async () => {
+      if (await siteReachable()) router.refresh();
+    }, nextMidnight.getTime() - now.getTime() + 5_000);
     return () => clearTimeout(id);
   }, [todayTimes, router]);
 
@@ -201,19 +216,33 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
   }, []);
 
   // A mouse moved on purpose brings up the Settings button; the popup itself
-  // waits for a click on it. Touch never counts: a phone cannot scan its own
-  // screen, and a tap there should not cover the display. A pointer that only
-  // wobbles (a mouse on a humming shelf, a sensitive air-mouse remote) or is
-  // bumped once is ignored. A key press opens the popup directly, because a
-  // TV remote has no pointer to click the button with.
+  // waits for a click on it. A pointer that only wobbles (a mouse on a
+  // humming shelf, a sensitive air-mouse remote) or is bumped once is
+  // ignored. A key press opens the popup directly, because a TV remote has no
+  // pointer to click the button with. On a touchscreen TV a finger held still
+  // for a second opens it; a tap or a swipe does nothing, so a phone showing
+  // the display (which cannot scan its own screen) is never covered by a
+  // stray touch.
   useEffect(() => {
     if (!screen.configured) return;
     let last: { x: number; y: number } | null = null;
     let startedAt = 0;
     let movedAt = 0;
+    let hold: { pointerId: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
     const stay = () => setOverlay(overlayRef.current === 'open' ? 'open' : 'button');
+    const cancelHold = () => {
+      if (hold) clearTimeout(hold.timer);
+      hold = null;
+    };
+    const onTouchMove = (e: PointerEvent) => {
+      if (!hold || e.pointerId !== hold.pointerId) return;
+      if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > OVERLAY_HOLD_SLOP_PX) cancelHold();
+    };
     const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch') {
+        onTouchMove(e);
+        return;
+      }
       if (!last) {
         last = { x: e.clientX, y: e.clientY };
         return;
@@ -225,16 +254,47 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
       if (overlayRef.current !== 'hidden' || e.timeStamp - startedAt >= OVERLAY_INTENT_MS) stay();
     };
     const onPointerDown = (e: PointerEvent) => {
-      if (e.pointerType !== 'touch') stay();
+      if (e.pointerType !== 'touch') {
+        stay();
+        return;
+      }
+      cancelHold();
+      // Touching the open popup counts as using it: keep it up.
+      if (overlayRef.current === 'open') setOverlay('open');
+      // A second finger makes it a pinch, not a hold.
+      if (!e.isPrimary) return;
+      hold = {
+        pointerId: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        timer: setTimeout(() => {
+          hold = null;
+          setOverlay('open');
+        }, OVERLAY_HOLD_MS),
+      };
+    };
+    const onPointerEnd = (e: PointerEvent) => {
+      if (hold && e.pointerId === hold.pointerId) cancelHold();
+    };
+    // A held finger would otherwise also raise the browser's own menu.
+    const onContextMenu = (e: MouseEvent) => {
+      if ((e as PointerEvent).pointerType === 'touch') e.preventDefault();
     };
     const onKeyDown = () => setOverlay('open');
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerup', onPointerEnd);
+    window.addEventListener('pointercancel', onPointerEnd);
+    window.addEventListener('contextmenu', onContextMenu);
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerEnd);
+      window.removeEventListener('pointercancel', onPointerEnd);
+      window.removeEventListener('contextmenu', onContextMenu);
       window.removeEventListener('keydown', onKeyDown);
+      cancelHold();
       if (hideTimer.current) clearTimeout(hideTimer.current);
     };
   }, [screen.configured, setOverlay]);
@@ -269,7 +329,11 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
 
   if (!screen.configured) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-8 p-8 text-center">
+      <div
+        // Tells public/tv-sw.js this page is the display, safe to keep for offline.
+        data-nn-tv="display"
+        className="min-h-screen bg-background flex flex-col items-center justify-center gap-8 p-8 text-center"
+      >
         <Logo size="lg" />
         <div className="max-w-xl">
           <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground border-b border-border pb-2.5 mb-6">
@@ -359,11 +423,15 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
 
   return (
     <div
+      // Tells public/tv-sw.js this page is the display, safe to keep for offline.
+      data-nn-tv="display"
       dir={isRtlLocale(displayLocale) ? 'rtl' : 'ltr'}
       // The page is lang="en"; the display's own language decides how text is
       // cased, so a Turkish screen shows İKİNDİ rather than İKINDI.
       lang={displayLocale.locale}
-      className={overlay === 'hidden' ? 'cursor-none' : undefined}
+      // No text selection: on a touchscreen a held finger would select the
+      // times instead of opening the popup.
+      className={overlay === 'hidden' ? 'cursor-none select-none' : 'select-none'}
     >
       <div style={{ width: '100vw', height: '100vh', overflow: 'hidden', background: '#000' }}>
         {/* Zoom compensates TV overscan; margins fall in the cropped band. */}
