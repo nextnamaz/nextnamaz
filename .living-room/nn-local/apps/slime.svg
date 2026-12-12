@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Slime: a glossy green slab with a window's shine, a finger dent and air bubbles. -->
+  <path d="M16 30C22 20 44 19 62 20S86 24 88 38 89 64 80 72 48 79 28 77 8 70 8 56 10 40 16 30Z" fill="#4f9e2c"/>
+  <path d="M17 29C23 20 44 18 62 19S85 23 86 36 87 60 79 67 48 74 29 72 10 66 10 53 11 39 17 29Z" fill="#6fd34e"/>
+  <path d="M18 31C23 23 40 21 54 21" fill="none" stroke="#a9e88f" stroke-width="3" stroke-linecap="round"/>
+  <rect x="20" y="29" width="15" height="9" rx="3.5" fill="#b4ecaa"/>
+  <rect x="37" y="29" width="15" height="9" rx="3.5" fill="#b4ecaa"/>
+  <circle cx="60" cy="52" r="11" fill="#9fe183"/>
+  <circle cx="59" cy="51" r="9.5" fill="#3f8a22"/>
+  <circle cx="57.6" cy="49.6" r="6.4" fill="#4f9e2c"/>
+  <path d="M64.5 46.5A8.5 8.5 0 0 1 61 59.5" fill="none" stroke="#c6f39a" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="30" cy="56" r="4.6" fill="#9fe183"/>
+  <path d="M33.2 57.6A4.6 4.6 0 0 1 28.4 60.3" fill="none" stroke="#4f9e2c" stroke-width="1.4" stroke-linecap="round"/>
+  <circle cx="28.6" cy="54.4" r="1.3" fill="#ffffff"/>
+  <circle cx="41" cy="63" r="3" fill="#9fe183"/>
+  <circle cx="40.1" cy="62.1" r="0.9" fill="#ffffff"/>
+  <circle cx="76" cy="38" r="3.4" fill="#9fe183"/>
+  <circle cx="75" cy="37" r="1" fill="#ffffff"/>
+</svg>

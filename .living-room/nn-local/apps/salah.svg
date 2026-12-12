@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Abdest i namaz: a sedžada with its mihrab arch and a hanging kandilj, and a copper ibrik pouring water for abdest. -->
+  <!-- the sedžada -->
+  <rect x="41" y="12" width="48" height="76" rx="4" fill="#7c1f29"/>
+  <rect x="38" y="9" width="48" height="76" rx="4" fill="#b8343c"/>
+  <rect x="42" y="13" width="40" height="68" rx="2" fill="none" stroke="#e8b54c" stroke-width="2"/>
+  <path d="M46 77 V40 Q46 26 62 18 Q78 26 78 40 V77 Z" fill="#8e2630"/>
+  <path d="M50 77 V42 Q50 31 62 24 Q74 31 74 42 V77 Z" fill="#f3e2c0"/>
+  <path d="M54 77 V44 Q54 36 62 31 Q70 36 70 44 V77 Z" fill="#2f7a5c"/>
+  <g fill="#e8b54c">
+    <path d="M62 26 L63.6 29 L62 32 L60.4 29 Z"/>
+    <rect x="47" y="78.5" width="30" height="2" rx="1"/>
+  </g>
+  <!-- the kandilj in the arch -->
+  <path d="M62 31 V41" stroke="#e8b54c" stroke-width="1.2"/>
+  <path d="M57.5 44 H66.5 L64.6 52 H59.4 Z" fill="#e8b54c"/>
+  <path d="M58.6 41 H65.4 L66.5 44 H57.5 Z" fill="#c99232"/>
+  <rect x="60.4" y="45.5" width="3.2" height="4.4" rx="1" fill="#fff4cf"/>
+  <path d="M60 52 L62 55.5 L64 52 Z" fill="#c99232"/>
+  <!-- fringe -->
+  <g stroke="#f3e2c0" stroke-width="1.6" stroke-linecap="round">
+    <path d="M44 85 V90 M49 85 V90 M54 85 V90 M59 85 V90 M64 85 V90 M69 85 V90 M74 85 V90 M79 85 V90"/>
+    <path d="M44 4 V9 M49 4 V9 M54 4 V9 M59 4 V9 M64 4 V9 M69 4 V9 M74 4 V9 M79 4 V9"/>
+  </g>
+  <!-- crescent and star -->
+  <path d="M20.6 25.8 A11 11 0 1 1 20.6 6.2 A9 9 0 1 0 20.6 25.8 Z" fill="#f2b33d"/>
+  <path d="M25.0,11.2L25.8,13.1L27.9,13.3L26.3,14.6L26.8,16.6L25.0,15.5L23.2,16.6L23.7,14.6L22.1,13.3L24.2,13.1Z" fill="#fff4dc"/>
+  <!-- water from the ibrik -->
+  <path d="M41.5 51 Q45 55 44.6 62" fill="none" stroke="#7cc7ea" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M44.4 66.2 Q46.4 69.6 46.2 70.6 A2 2 0 0 1 42.6 70.6 Q42.4 69.6 44.4 66.2 Z" fill="#7cc7ea"/>
+  <path d="M46.6 75 Q48.2 77.8 48 78.6 A1.7 1.7 0 0 1 45 78.6 Q44.9 77.8 46.6 75 Z" fill="#7cc7ea"/>
+  <!-- the ibrik -->
+  <ellipse cx="22" cy="91" rx="15" ry="2.6" fill="#08190f" opacity=".45"/>
+  <path d="M31 68 Q38.5 63.5 41.5 51" fill="none" stroke="#c9733a" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M11 57 Q2.5 61 10.5 76" fill="none" stroke="#9b5226" stroke-width="3" stroke-linecap="round"/>
+  <path d="M9 91 Q3.5 74 13 64.5 L15 54.5 H29 L31 64.5 Q40.5 74 35 91 Z" fill="#c9733a"/>
+  <path d="M22 54.5 H29 L31 64.5 Q40.5 74 35 91 H26 Q32 74 22 64.5 Z" fill="#a85a2a"/>
+  <path d="M6.6 75.5 H37.4" stroke="#e8a366" stroke-width="2"/>
+  <path d="M7.4 81 H36.6" stroke="#8e4a20" stroke-width="1.4"/>
+  <path d="M13.5 54.5 H30.5 L28.3 49.5 H15.7 Z" fill="#a85a2a"/>
+  <path d="M16.5 49.5 Q22 42.5 27.5 49.5 Z" fill="#c9733a"/>
+  <circle cx="22" cy="43.6" r="2.1" fill="#e8a366"/>
+  <path d="M14 66 Q15 61 17.6 58.6" fill="none" stroke="#f0b27c" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Night sky: a crescent moon, the Great Dipper traced in gold, a shooting star, and a small lit house on a snowy hill with pines. -->
+  <defs>
+    <clipPath id="st-frame"><rect x="6" y="6" width="84" height="84" rx="10"/></clipPath>
+  </defs>
+  <g clip-path="url(#st-frame)">
+    <rect x="6" y="6" width="84" height="84" fill="#0b1430"/>
+    <rect x="6" y="42" width="84" height="20" fill="#13224a"/>
+    <rect x="6" y="54" width="84" height="12" fill="#1b2f5e"/>
+    <!-- the Milky Way, flat -->
+    <path d="M6 58Q26 40 44 30T90 8V20Q72 26 56 38T6 70Z" fill="#1d2a55"/>
+    <!-- the crescent moon -->
+    <circle cx="74" cy="22" r="9" fill="#f3ecd4"/>
+    <circle cx="70" cy="19" r="8.2" fill="#0b1430"/>
+    <!-- the Dipper, found: gold lines between its stars -->
+    <g fill="none" stroke="#ffe3a0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.8">
+      <path d="M17 19L26 24L36 26L44 32L44 41L55 40L54 30L44 32"/>
+    </g>
+    <g fill="#f6f6ee">
+      <circle cx="17" cy="19" r="1.8"/>
+      <circle cx="26" cy="24" r="1.8"/>
+      <circle cx="36" cy="26" r="1.8"/>
+      <circle cx="44" cy="32" r="1.6"/>
+      <circle cx="44" cy="41" r="1.9"/>
+      <circle cx="55" cy="40" r="1.9"/>
+      <circle cx="54" cy="30" r="2.1"/>
+    </g>
+    <g fill="#dfe6ff">
+      <rect x="62" y="44" width="1.4" height="1.4"/>
+      <rect x="31" y="12" width="1.2" height="1.2"/>
+      <rect x="84" y="40" width="1.4" height="1.4"/>
+      <rect x="12" y="44" width="1.2" height="1.2"/>
+      <rect x="66" y="9" width="1.2" height="1.2"/>
+      <rect x="23" y="36" width="1.2" height="1.2"/>
+    </g>
+    <circle cx="86" cy="12" r="1.4" fill="#ffd9a6"/>
+    <!-- a shooting star -->
+    <path d="M60 50L80 54.5L81 52.6Z" fill="#fff6dc"/>
+    <circle cx="80.6" cy="53.6" r="1.6" fill="#ffffff"/>
+    <!-- the hills, snowy at night -->
+    <path d="M6 70Q24 62 44 66T90 63V90H6Z" fill="#2f3d5f"/>
+    <path d="M6 78Q30 70 54 75T90 73V90H6Z" fill="#3a4a70"/>
+    <!-- the house with its lit window -->
+    <rect x="52" y="63" width="18" height="11" fill="#2d3346"/>
+    <path d="M50 64L61 55L72 64Z" fill="#211d2a"/>
+    <path d="M50 64L61 55L72 64L70 64L61 56.8L52 64Z" fill="#c9d3e2"/>
+    <rect x="65" y="56" width="2.6" height="5" fill="#211d2a"/>
+    <rect x="55" y="66" width="6" height="4.6" fill="#f6cf6e"/>
+    <rect x="57.7" y="66" width="0.6" height="4.6" fill="#2d3346"/>
+    <rect x="55" y="68" width="6" height="0.6" fill="#2d3346"/>
+    <rect x="63.5" y="67.5" width="3.6" height="6.5" fill="#1b1820"/>
+    <!-- pines -->
+    <g fill="#0c1322">
+      <path d="M17 54L23 66H11Z"/>
+      <path d="M17 60L24.5 72H9.5Z"/>
+      <rect x="16" y="71" width="2" height="4"/>
+      <path d="M33 62L37.5 71H28.5Z"/>
+      <path d="M33 66L38.5 75H27.5Z"/>
+      <rect x="32.2" y="74" width="1.6" height="3"/>
+      <path d="M82 57L87 67H77Z"/>
+      <path d="M82 62L88 73H76Z"/>
+      <rect x="81" y="72" width="2" height="4"/>
+    </g>
+  </g>
+  <rect x="6" y="6" width="84" height="84" rx="10" fill="none" stroke="#3b3d5c" stroke-width="2.5"/>
+</svg>

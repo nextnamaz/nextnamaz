@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Čaršija Drive: a little yellow taxi van in front of a slim minaret. -->
+  <rect x="70" y="26" width="13" height="44" fill="#f6f1e6"/>
+  <rect x="76.5" y="26" width="6.5" height="44" fill="#ddd4c3"/>
+  <rect x="67.5" y="36" width="18" height="5" rx="1" fill="#c9bfa9"/>
+  <path d="M70 26 L76.5 11 L83 26 Z" fill="#8fa4b6"/>
+  <path d="M76.5 11 L83 26 L76.5 26 Z" fill="#6f8598"/>
+  <rect x="75.8" y="7" width="1.6" height="5" fill="#fbbf24"/>
+  <path d="M78.8 8.3 A3.6 3.6 0 1 1 78.8 2.7 A2.9 2.9 0 1 0 78.8 8.3 Z" fill="#fbbf24"/>
+  <path d="M8 50 Q8 40 18 40 L50 40 Q57 40 60 45 L66 54 Q75 55 75 62 L75 68 Q75 73 70 73 L13 73 Q8 73 8 68 Z" fill="#f2b632"/>
+  <rect x="25" y="31" width="18" height="9" rx="2.5" fill="#ffffff"/>
+  <path d="M36.2 38.2 A3.3 3.3 0 1 1 36.2 32.8 A2.6 2.6 0 1 0 36.2 38.2 Z" fill="#2f9e8f"/>
+  <rect x="14" y="45" width="15" height="10" rx="2.5" fill="#2f4356"/>
+  <rect x="32" y="45" width="15" height="10" rx="2.5" fill="#2f4356"/>
+  <path d="M50 45 L56 45 L62.5 55 L50 55 Z" fill="#2f4356"/>
+  <rect x="8" y="60" width="67" height="4.5" fill="#2f9e8f"/>
+  <rect x="71" y="56" width="4" height="4" rx="1" fill="#fff6c8"/>
+  <circle cx="24" cy="73" r="8.5" fill="#2b2f3a"/>
+  <circle cx="24" cy="73" r="3.2" fill="#d9dde3"/>
+  <circle cx="60" cy="73" r="8.5" fill="#2b2f3a"/>
+  <circle cx="60" cy="73" r="3.2" fill="#d9dde3"/>
+</svg>

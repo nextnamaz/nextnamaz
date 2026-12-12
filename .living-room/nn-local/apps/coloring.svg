@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Colouring book: an open book with a half-coloured flower and butterfly, and three crayons. -->
+  <path d="M4 22L48 27L92 22V84L48 89L4 84Z" fill="#c2378a"/>
+  <path d="M4 81L48 86L92 81V84L48 89L4 84Z" fill="#9b2a6e"/>
+  <path d="M7.5 20L46.5 25V85L7.5 80Z" fill="#e6ddcc"/>
+  <path d="M88.5 20L49.5 25V85L88.5 80Z" fill="#e6ddcc"/>
+  <path d="M8 17L46.5 22V82L8 77Z" fill="#fffdf8"/>
+  <path d="M88 17L49.5 22V82L88 77Z" fill="#fffdf8"/>
+  <path d="M42 21.4L46.5 22V82L42 81.4ZM54 21.4L49.5 22V82L54 81.4Z" fill="#f1eadb"/>
+  <g stroke="#1b1a1f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M27 54V72" fill="none"/>
+    <path d="M27 66C24.6 60.6 18.6 59.6 15 62C17.4 66.4 22.4 67.6 27 66Z" fill="#8ac926"/>
+    <circle cx="27" cy="33.6" r="6" fill="#f78fb3"/><circle cx="35" cy="39.4" r="6" fill="#f78fb3"/><circle cx="32" cy="48.4" r="6" fill="#fffdf8"/><circle cx="22" cy="48.4" r="6" fill="#fffdf8"/><circle cx="19" cy="39.4" r="6" fill="#f78fb3"/>
+    <circle cx="27" cy="42.4" r="5.4" fill="#ffd23f"/>
+    <path d="M60.6 44C54 35 55 27.4 60.6 28C65 28.4 67.6 36 68 44Z" fill="#4cc9f0"/>
+    <path d="M60.6 47.4C55 50 54.6 57.6 58.6 58.4C62.6 59 66.6 54 68 48Z" fill="#2f6fdc"/>
+    <path d="M77 44C83 35 82 27.4 76.4 28C72 28.4 69.4 36 69 44Z" fill="#fffdf8"/>
+    <path d="M77 47.4C82 50 82.4 57.6 78.4 58.4C74.4 59 70.4 54 69 48Z" fill="#fffdf8"/>
+    <path d="M68.5 38V58" fill="none" stroke-width="3.4"/>
+    <path d="M68 38.4Q66 33 63 31.6M69 38.4Q71 33 74 31.6" fill="none" stroke-width="1.5"/>
+  </g>
+  <path d="M60 38.6Q59.6 35 61 33.2" fill="none" stroke="#a5e8f7" stroke-width="1.6" stroke-linecap="round"/>
+  <g transform="translate(52 71) rotate(22)"><path d="M0 0L6.4 -3.1V3.1Z" fill="#2f6fdc"/><path d="M0 0L2.2 -1.1V1.1Z" fill="#163a85"/><rect x="6" y="-3.1" width="28" height="6.2" rx="1.6" fill="#2f6fdc"/><rect x="10" y="-3.1" width="19" height="6.2" fill="#1f4fb0"/><path d="M12.5 -3.1V3.1M26.5 -3.1V3.1" stroke="#163a85" stroke-width="1.4"/><rect x="6" y="0.9" width="28" height="2.2" fill="#163a85" fill-opacity=".45"/></g>
+  <g transform="translate(58 79) rotate(12)"><path d="M0 0L6.4 -3.1V3.1Z" fill="#ffd23f"/><path d="M0 0L2.2 -1.1V1.1Z" fill="#b07f00"/><rect x="6" y="-3.1" width="28" height="6.2" rx="1.6" fill="#ffd23f"/><rect x="10" y="-3.1" width="19" height="6.2" fill="#e0a800"/><path d="M12.5 -3.1V3.1M26.5 -3.1V3.1" stroke="#b07f00" stroke-width="1.4"/><rect x="6" y="0.9" width="28" height="2.2" fill="#b07f00" fill-opacity=".45"/></g>
+  <g transform="translate(49 86) rotate(3)"><path d="M0 0L6.4 -3.1V3.1Z" fill="#8ac926"/><path d="M0 0L2.2 -1.1V1.1Z" fill="#3f6e0a"/><rect x="6" y="-3.1" width="28" height="6.2" rx="1.6" fill="#8ac926"/><rect x="10" y="-3.1" width="19" height="6.2" fill="#5e9a12"/><path d="M12.5 -3.1V3.1M26.5 -3.1V3.1" stroke="#3f6e0a" stroke-width="1.4"/><rect x="6" y="0.9" width="28" height="2.2" fill="#3f6e0a" fill-opacity=".45"/></g>
+</svg>

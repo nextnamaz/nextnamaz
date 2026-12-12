@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Bowling: a blue ball rolls down the warm wooden lane into the pins, and one pin flies. -->
+  <defs>
+    <g id="pin">
+      <path d="M-4.6 0 C-7.2 -6 -7.6 -12 -4.4 -18 C-3 -21 -3 -23 -3.8 -26 C-4.6 -30 -2.8 -34 0 -34 C2.8 -34 4.6 -30 3.8 -26 C3 -23 3 -21 4.4 -18 C7.6 -12 7.2 -6 4.6 0 Z" fill="#f8fafc"/>
+      <path d="M1.6 0 C4.6 -6 4.8 -12 2 -18 L4.4 -18 C7.6 -12 7.2 -6 4.6 0 Z M1.2 -26 C2.2 -29 1.8 -32.5 0 -34 C2.8 -34 4.6 -30 3.8 -26 Z" fill="#d5dce7"/>
+      <path d="M-3.4 -24.6 H3.4 L3.2 -23 H-3.2 Z M-3.1 -21.6 H3.1 L3.3 -20 H-3.3 Z" fill="#e5484d"/>
+      <ellipse cx="-1.6" cy="-30" rx="0.9" ry="1.6" fill="#ffffff"/>
+    </g>
+  </defs>
+  <!-- the lane -->
+  <rect x="2" y="80" width="92" height="12" rx="6" fill="#a86d3c"/>
+  <rect x="2" y="74" width="92" height="12" rx="6" fill="#e3b075"/>
+  <path d="M16 74 V86 M31 74 V86 M46 74 V86 M61 74 V86 M76 74 V86" stroke="#cf9a5f" stroke-width="1"/>
+  <g fill="#c4874c"><path d="M48 82 L51 78 L54 82 Z"/><path d="M58 82 L61 78 L64 82 Z"/></g>
+  <ellipse cx="30" cy="78.6" rx="17" ry="2.8" fill="#c98f55"/>
+  <ellipse cx="80" cy="76.6" rx="6.5" ry="1.8" fill="#c98f55"/>
+  <ellipse cx="70" cy="79" rx="7.5" ry="2" fill="#c98f55"/>
+  <ellipse cx="86.5" cy="79.4" rx="7.5" ry="2" fill="#c98f55"/>
+  <!-- pins -->
+  <use href="#pin" transform="translate(79 76.6) scale(1.08)"/>
+  <use href="#pin" transform="translate(70 79) scale(1.24)"/>
+  <use href="#pin" transform="translate(86.5 79.4) scale(1.24)"/>
+  <use href="#pin" transform="translate(62 30) rotate(64) scale(0.95)"/>
+  <path d="M46 14 L51 19 M50 8 L55 14 M72 30 L78 33" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+  <path d="M55 46 L56.8 50.6 L61.4 52.4 L56.8 54.2 L55 58.8 L53.2 54.2 L48.6 52.4 L53.2 50.6 Z" fill="#fbbf24"/>
+  <circle cx="61" cy="43" r="1.7" fill="#fde68a"/>
+  <!-- the ball -->
+  <g fill="#fffaf0">
+    <rect x="0" y="46" width="7" height="3.4" rx="1.7"/>
+    <rect x="0" y="56" width="5" height="3.4" rx="1.7"/>
+    <rect x="0" y="66" width="6" height="3.4" rx="1.7"/>
+  </g>
+  <circle cx="30" cy="56" r="21" fill="#2c63b5"/>
+  <circle cx="27.8" cy="53.8" r="18.8" fill="#3d7fd9"/>
+  <path d="M13 52 Q22 46.5 31 49.5 Q40 52.5 49 48" fill="none" stroke="#5d97e6" stroke-width="2.8" stroke-linecap="round"/>
+  <ellipse cx="19.5" cy="44.5" rx="5" ry="3.2" transform="rotate(-35 19.5 44.5)" fill="#9cc3f5"/>
+  <ellipse cx="35" cy="43" rx="2.8" ry="3.2" fill="#163a70"/>
+  <ellipse cx="41.5" cy="45.8" rx="2.8" ry="3.2" fill="#163a70"/>
+  <ellipse cx="36.6" cy="52.4" rx="3.2" ry="3.6" fill="#163a70"/>
+</svg>
