@@ -2,7 +2,7 @@
 # Made by: node pi-local/media/collect.cjs (do not edit by hand).
 # key<TAB>url<TAB>files. key = host + decoded pathname (what games.js looks up).
 #   api.alquran.cloud: 38 files
-#   everyayah.com: 1223 files
+#   everyayah.com: 1225 files
 #   upload.wikimedia.org: 37 files
 api.alquran.cloud/v1/surah/1/editions/quran-simple,en.transliteration,bs.korkut,en.sahih	https://api.alquran.cloud/v1/surah/1/editions/quran-simple,en.transliteration,bs.korkut,en.sahih	apps/quran.js
 api.alquran.cloud/v1/surah/100/editions/quran-simple,en.transliteration,bs.korkut,en.sahih	https://api.alquran.cloud/v1/surah/100/editions/quran-simple,en.transliteration,bs.korkut,en.sahih	apps/quran.js
@@ -647,14 +647,15 @@ everyayah.com/data/Husary_128kbps/112001.mp3	https://everyayah.com/data/Husary_1
 everyayah.com/data/Husary_128kbps/112002.mp3	https://everyayah.com/data/Husary_128kbps/112002.mp3	reminder.js
 everyayah.com/data/Husary_128kbps/112003.mp3	https://everyayah.com/data/Husary_128kbps/112003.mp3	reminder.js
 everyayah.com/data/Husary_128kbps/112004.mp3	https://everyayah.com/data/Husary_128kbps/112004.mp3	reminder.js
-everyayah.com/data/Husary_128kbps/audhubillah.mp3	https://everyayah.com/data/Husary_128kbps/audhubillah.mp3	apps/duas.js
-everyayah.com/data/Husary_Muallim_128kbps/001001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001001.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/001002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001002.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/001003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001003.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/001004.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001004.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/001005.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001005.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/001006.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001006.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/001007.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001007.mp3	apps/quran.js
+everyayah.com/data/Husary_128kbps/audhubillah.mp3	https://everyayah.com/data/Husary_128kbps/audhubillah.mp3	apps/duas.js,apps/salah.js
+everyayah.com/data/Husary_128kbps/bismillah.mp3	https://everyayah.com/data/Husary_128kbps/bismillah.mp3	apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/001001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001001.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/001002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001002.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/001003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001003.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/001004.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001004.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/001005.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001005.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/001006.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001006.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/001007.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/001007.mp3	apps/quran.js,apps/salah.js
 everyayah.com/data/Husary_Muallim_128kbps/002037.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/002037.mp3	apps/names.js
 everyayah.com/data/Husary_Muallim_128kbps/002115.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/002115.mp3	apps/names.js
 everyayah.com/data/Husary_Muallim_128kbps/002117.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/002117.mp3	apps/names.js
@@ -677,6 +678,7 @@ everyayah.com/data/Husary_Muallim_128kbps/011057.mp3	https://everyayah.com/data/
 everyayah.com/data/Husary_Muallim_128kbps/011061.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/011061.mp3	apps/names.js
 everyayah.com/data/Husary_Muallim_128kbps/013009.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/013009.mp3	apps/names.js
 everyayah.com/data/Husary_Muallim_128kbps/013016.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/013016.mp3	apps/names.js
+everyayah.com/data/Husary_Muallim_128kbps/014041.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/014041.mp3	apps/salah.js
 everyayah.com/data/Husary_Muallim_128kbps/017024.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/017024.mp3	apps/duas.js
 everyayah.com/data/Husary_Muallim_128kbps/020114.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/020114.mp3	apps/duas.js,apps/names.js
 everyayah.com/data/Husary_Muallim_128kbps/022017.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/022017.mp3	apps/names.js
@@ -1205,9 +1207,9 @@ everyayah.com/data/Husary_Muallim_128kbps/102005.mp3	https://everyayah.com/data/
 everyayah.com/data/Husary_Muallim_128kbps/102006.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/102006.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/102007.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/102007.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/102008.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/102008.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/103001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/103001.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/103002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/103002.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/103003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/103003.mp3	apps/quran.js
+everyayah.com/data/Husary_Muallim_128kbps/103001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/103001.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/103002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/103002.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/103003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/103003.mp3	apps/quran.js,apps/salah.js
 everyayah.com/data/Husary_Muallim_128kbps/104001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/104001.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/104002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/104002.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/104003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/104003.mp3	apps/quran.js
@@ -1233,9 +1235,9 @@ everyayah.com/data/Husary_Muallim_128kbps/107004.mp3	https://everyayah.com/data/
 everyayah.com/data/Husary_Muallim_128kbps/107005.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/107005.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/107006.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/107006.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/107007.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/107007.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/108001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/108001.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/108002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/108002.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/108003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/108003.mp3	apps/quran.js
+everyayah.com/data/Husary_Muallim_128kbps/108001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/108001.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/108002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/108002.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/108003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/108003.mp3	apps/quran.js,apps/salah.js
 everyayah.com/data/Husary_Muallim_128kbps/109001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/109001.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/109002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/109002.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/109003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/109003.mp3	apps/quran.js
@@ -1250,10 +1252,10 @@ everyayah.com/data/Husary_Muallim_128kbps/111002.mp3	https://everyayah.com/data/
 everyayah.com/data/Husary_Muallim_128kbps/111003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/111003.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/111004.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/111004.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/111005.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/111005.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/112001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/112001.mp3	apps/names.js,apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/112002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/112002.mp3	apps/names.js,apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/112003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/112003.mp3	apps/quran.js
-everyayah.com/data/Husary_Muallim_128kbps/112004.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/112004.mp3	apps/quran.js
+everyayah.com/data/Husary_Muallim_128kbps/112001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/112001.mp3	apps/names.js,apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/112002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/112002.mp3	apps/names.js,apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/112003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/112003.mp3	apps/quran.js,apps/salah.js
+everyayah.com/data/Husary_Muallim_128kbps/112004.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/112004.mp3	apps/quran.js,apps/salah.js
 everyayah.com/data/Husary_Muallim_128kbps/113001.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/113001.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/113002.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/113002.mp3	apps/quran.js
 everyayah.com/data/Husary_Muallim_128kbps/113003.mp3	https://everyayah.com/data/Husary_Muallim_128kbps/113003.mp3	apps/quran.js
@@ -1278,7 +1280,7 @@ upload.wikimedia.org/wikipedia/commons/4/49/LL-Q13955_(ara)-AlNatiq-ش.wav	https
 upload.wikimedia.org/wikipedia/commons/4/4d/LL-Q13955_(ara)-AlNatiq-ع.wav	https://upload.wikimedia.org/wikipedia/commons/4/4d/LL-Q13955_%28ara%29-AlNatiq-%D8%B9.wav	apps/alif.js
 upload.wikimedia.org/wikipedia/commons/5/58/LL-Q13955_(ara)-AlNatiq-ل.wav	https://upload.wikimedia.org/wikipedia/commons/5/58/LL-Q13955_%28ara%29-AlNatiq-%D9%84.wav	apps/alif.js
 upload.wikimedia.org/wikipedia/commons/6/62/LL-Q13955_(ara)-AlNatiq-غ.wav	https://upload.wikimedia.org/wikipedia/commons/6/62/LL-Q13955_%28ara%29-AlNatiq-%D8%BA.wav	apps/alif.js
-upload.wikimedia.org/wikipedia/commons/6/69/Ar-eg-الله_أكبر.oga	https://upload.wikimedia.org/wikipedia/commons/6/69/Ar-eg-%D8%A7%D9%84%D9%84%D9%87_%D8%A3%D9%83%D8%A8%D8%B1.oga	tesbihat.js
+upload.wikimedia.org/wikipedia/commons/6/69/Ar-eg-الله_أكبر.oga	https://upload.wikimedia.org/wikipedia/commons/6/69/Ar-eg-%D8%A7%D9%84%D9%84%D9%87_%D8%A3%D9%83%D8%A8%D8%B1.oga	apps/salah.js,tesbihat.js
 upload.wikimedia.org/wikipedia/commons/6/6a/LL-Q13955_(ara)-Rashed_Aljahdali-ظ.wav	https://upload.wikimedia.org/wikipedia/commons/6/6a/LL-Q13955_%28ara%29-Rashed_Aljahdali-%D8%B8.wav	apps/alif.js
 upload.wikimedia.org/wikipedia/commons/6/6d/LL-Q13955_(ara)-AlNatiq-ح.wav	https://upload.wikimedia.org/wikipedia/commons/6/6d/LL-Q13955_%28ara%29-AlNatiq-%D8%AD.wav	apps/alif.js
 upload.wikimedia.org/wikipedia/commons/7/73/Ar-الحمد_لله.ogg	https://upload.wikimedia.org/wikipedia/commons/7/73/Ar-%D8%A7%D9%84%D8%AD%D9%85%D8%AF_%D9%84%D9%84%D9%87.ogg	tesbihat.js

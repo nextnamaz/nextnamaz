@@ -1969,7 +1969,7 @@
 
       const hints = store.get('hints', 0);
       if (!Number.isFinite(hints) || hints < 3) {
-        hint = { text: 'Draw on the misty glass. Tap the tea to sip.', from: 3, until: 11 };
+        hint = { text: 'Crtaj po zamagljenom staklu. Dodirni čaj da srkneš.', from: 3, until: 11 };
         store.set('hints', (Number.isFinite(hints) ? hints : 0) + 1);
       }
 

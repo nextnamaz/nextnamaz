@@ -2358,7 +2358,7 @@ h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color:
 
   // The older hooks count as there until the TV says otherwise; newer ones
   // only once it says so.
-  const NEW_HOOKS = new Set(['quran', 'quranStop', 'ezanDova', 'tesbihat', 'tesbihatStop']);
+  const NEW_HOOKS = new Set(['quran', 'quranStop', 'ezanDova']);
   const tvHas = (need) => !need || (tvCan && typeof tvCan[need] === 'boolean' ? tvCan[need] : !NEW_HOOKS.has(need));
 
   function paintPrayerTab() {

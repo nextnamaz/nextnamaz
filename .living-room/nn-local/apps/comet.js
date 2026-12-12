@@ -1767,7 +1767,7 @@
       function bestLine(x, y, size, color = P.dim, pill = false) {
         if (bestKey !== best * 100 + size) {
           bestKey = best * 100 + size;
-          bestLabel = `Best ${best}`;
+          bestLabel = `Rekord: ${best}`;
           g.font = font(600, size);
           bestWidth = g.measureText(bestLabel).width;
         }
@@ -1813,7 +1813,7 @@
             g.beginPath();
             g.roundRect(padX - 80, padY + padR + 46 - 20, 160, 40, 20);
             g.fill();
-            text('New best', padX, padY + padR + 47, 24, P.gold, 600);
+            text('Novi rekord', padX, padY + padR + 47, 24, P.gold, 600);
           } else if (best > 0) bestLine(padX, padY + padR + 46, 22, P.ink, true);
         }
       }
@@ -1899,8 +1899,8 @@
         g.translate(fx, fy);
         drawHero(cx - fx, cy - fy - 148, now);
         g.restore();
-        text('Comet', cx, cy - 62, 56, '#fff6e0', 600, 'center', '#050816');
-        text('Catch the stars. Never touch your tail.', cx, cy - 14, 22, 'rgba(240, 236, 255, 0.8)', 400, 'center', '#050816');
+        text('Kometa', cx, cy - 62, 56, '#fff6e0', 600, 'center', '#050816');
+        text('Hvataj zvijezde. Ne diraj svoj rep.', cx, cy - 14, 22, 'rgba(240, 236, 255, 0.8)', 400, 'center', '#050816');
         playBtn.x = cx;
         playBtn.y = cy + 82;
         roundButton(cx, playBtn.y, playBtn.r, pressedBtn === 'play');
@@ -1916,7 +1916,7 @@
         const rise = (1 - a) * -30;
         const top = cy - 170 + rise;
         g.drawImage(card, cx - 210, top, 420, 340);
-        text(full ? 'The sky is full!' : 'Stars caught', cx, top + 64, 24, 'rgba(240, 236, 255, 0.75)', 400);
+        text(full ? 'Nebo je puno!' : 'Uhvaćene zvijezde', cx, top + 64, 24, 'rgba(240, 236, 255, 0.75)', 400);
         const t = (now - overAt - OVER_DELAY) / 1000;
         const pop = t < 0.3 ? 0.6 + 0.5 * easeOut(clamp01(t / 0.3)) : 1.1 - 0.1 * clamp01((t - 0.3) / 0.2);
         g.save();
@@ -1925,9 +1925,9 @@
         text(String(game.score), 0, 0, 72, '#fff6e0', 600, 'center', '#050816');
         g.restore();
         if (newBest && game.score > 0) {
-          text('New best!', cx, top + 186, 30, P.gold, 600);
+          text('Novi rekord!', cx, top + 186, 30, P.gold, 600);
           g.font = font(600, 30);
-          const half = g.measureText('New best!').width / 2;
+          const half = g.measureText('Novi rekord!').width / 2;
           starIcon(cx - half - 24, top + 184, 13);
           starIcon(cx + half + 24, top + 184, 13);
         } else {
@@ -1952,7 +1952,7 @@
         g.beginPath();
         g.roundRect(bx + bh * 0.3, by + down + 6, bw - bh * 0.6, 6, 3);
         g.fill();
-        text('Play again', cx, by + bh / 2 + down + 2, 26, DARK, 600);
+        text('Igraj opet', cx, by + bh / 2 + down + 2, 26, DARK, 600);
         g.globalAlpha = 1;
       }
 

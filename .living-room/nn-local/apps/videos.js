@@ -14,49 +14,49 @@
   /** mins: rounded running time, shown as a badge on the card. */
   const ROWS = [
     {
-      title: 'Bosnia from above',
-      note: 'Drone films of Bosnia and Herzegovina',
+      title: 'Bosna iz zraka',
+      note: 'Bosna i Hercegovina snimljena dronom',
       big: true,
       items: [
-        { id: 'b6uT249hwRk', place: 'Mostar', sub: 'Stari Most and the Neretva', mins: 18, by: 'Ken Balkan Life' },
-        { id: '0hLBjYAhUzE', place: 'Sarajevo', sub: 'The capital from above', mins: 60, by: 'Polychronis Film' },
-        { id: 'DpuMWoRTo_M', place: 'Jajce', sub: 'Pliva waterfall and the old town', mins: 6, by: 'Travel Penguin' },
-        { id: 'dyJCrzm6AWM', place: 'Kravice', sub: 'Waterfalls on the Trebižat', mins: 24, by: 'Ken Balkan Life' },
-        { id: '-CI3OaH3SrU', place: 'Una', sub: 'The emerald river', mins: 13, by: 'U Prolazu' },
-        { id: '99UtU9uPcp8', place: 'Blagaj', sub: 'The tekke at the Buna spring', mins: 17, by: 'Ken Balkan Life' },
-        { id: '-zUQ4j-LNwY', place: 'Počitelj', sub: 'Stone town over the Neretva', mins: 15, by: 'Polychronis Film' },
-        { id: 'rmf46oHdAhA', place: 'Travnik', sub: 'Town of the viziers', mins: 9, by: 'Merak Video' },
-        { id: 'jHoQVTnaRyk', place: 'Konjic', sub: 'Old bridge on the Neretva', mins: 19, by: 'Ken Balkan Life' },
-        { id: '1Con0GzX_-k', place: 'Neretva canyon', sub: 'River, cliffs and mountains', mins: 11, by: 'Ken Balkan Life' },
-        { id: 'y3JMUskZYCA', place: 'Maglić', sub: 'Sutjeska and Trnovačko lake', mins: 3, by: 'eda-Ra' },
-        { id: 'YVQAn0O3xo4', place: 'Prokoško lake', sub: 'High on Vranica', mins: 7, by: 'Alli_x23' },
-        { id: 'gpcXItyPzPY', place: 'Bihać', sub: 'Town on the Una', mins: 11, by: 'Anel Redzic' },
-        { id: 'Ha6XntnKTZI', place: 'Lukomir', sub: 'The highest village in Bosnia', mins: 32, by: 'Ken Balkan Life' },
-        { id: 'ExdmpFFpw6I', place: 'Bosnia and Herzegovina', sub: 'An hour of calm', mins: 61, by: 'Scenic Relaxation' },
+        { id: 'b6uT249hwRk', place: 'Mostar', sub: 'Stari most i Neretva', mins: 18, by: 'Ken Balkan Life' },
+        { id: '0hLBjYAhUzE', place: 'Sarajevo', sub: 'Glavni grad iz zraka', mins: 60, by: 'Polychronis Film' },
+        { id: 'DpuMWoRTo_M', place: 'Jajce', sub: 'Vodopad na Plivi i stari grad', mins: 6, by: 'Travel Penguin' },
+        { id: 'dyJCrzm6AWM', place: 'Kravice', sub: 'Vodopadi na Trebižatu', mins: 24, by: 'Ken Balkan Life' },
+        { id: '-CI3OaH3SrU', place: 'Una', sub: 'Smaragdna rijeka', mins: 13, by: 'U Prolazu' },
+        { id: '99UtU9uPcp8', place: 'Blagaj', sub: 'Tekija na vrelu Bune', mins: 17, by: 'Ken Balkan Life' },
+        { id: '-zUQ4j-LNwY', place: 'Počitelj', sub: 'Kameni grad iznad Neretve', mins: 15, by: 'Polychronis Film' },
+        { id: 'rmf46oHdAhA', place: 'Travnik', sub: 'Vezirski grad', mins: 9, by: 'Merak Video' },
+        { id: 'jHoQVTnaRyk', place: 'Konjic', sub: 'Stara ćuprija na Neretvi', mins: 19, by: 'Ken Balkan Life' },
+        { id: '1Con0GzX_-k', place: 'Kanjon Neretve', sub: 'Rijeka, litice i planine', mins: 11, by: 'Ken Balkan Life' },
+        { id: 'y3JMUskZYCA', place: 'Maglić', sub: 'Sutjeska i Trnovačko jezero', mins: 3, by: 'eda-Ra' },
+        { id: 'YVQAn0O3xo4', place: 'Prokoško jezero', sub: 'Visoko na Vranici', mins: 7, by: 'Alli_x23' },
+        { id: 'gpcXItyPzPY', place: 'Bihać', sub: 'Grad na Uni', mins: 11, by: 'Anel Redzic' },
+        { id: 'Ha6XntnKTZI', place: 'Lukomir', sub: 'Najviše selo u Bosni', mins: 32, by: 'Ken Balkan Life' },
+        { id: 'ExdmpFFpw6I', place: 'Bosna i Hercegovina', sub: 'Sat mira', mins: 61, by: 'Scenic Relaxation' },
       ],
     },
     {
-      title: 'Mosques of the world',
-      note: 'From the air',
+      title: 'Džamije svijeta',
+      note: 'Iz zraka',
       items: [
-        { id: 'c25Ye58FVKs', place: 'Masjid al-Haram', sub: 'Makkah', mins: 10, by: 'Travel Lapse' },
-        { id: 'I_5r7YaED60', place: 'Masjid an-Nabawi', sub: 'Madinah', mins: 9, by: 'TourTheWorld' },
-        { id: '2MGPVvcC5Ls', place: 'Gazi Husrev-beg', sub: 'Baščaršija, Sarajevo', mins: 4, by: 'Rajvosa' },
+        { id: 'c25Ye58FVKs', place: 'Mesdžid el-Haram', sub: 'Mekka', mins: 10, by: 'Travel Lapse' },
+        { id: 'I_5r7YaED60', place: 'Poslanikova džamija', sub: 'Medina', mins: 9, by: 'TourTheWorld' },
+        { id: '2MGPVvcC5Ls', place: 'Begova džamija', sub: 'Baščaršija, Sarajevo', mins: 4, by: 'Rajvosa' },
         { id: 'rBDtDXDiZ_g', place: 'Süleymaniye', sub: 'Istanbul', mins: 6, by: 'Cloudage 4K' },
-        { id: 'Vju4U49Gvik', place: 'Sheikh Zayed', sub: 'Abu Dhabi', mins: 6, by: 'Travel Penguin' },
-        { id: 'dq0PDGb94Jw', place: 'Hassan II', sub: 'Casablanca', mins: 6, by: 'Morocco by Air' },
+        { id: 'Vju4U49Gvik', place: 'Šejh Zajed', sub: 'Abu Dabi', mins: 6, by: 'Travel Penguin' },
+        { id: 'dq0PDGb94Jw', place: 'Hasan II', sub: 'Kazablanka', mins: 6, by: 'Morocco by Air' },
       ],
     },
     {
-      title: 'Calm nature',
-      note: 'Sweden, the north and quiet forests',
+      title: 'Mirna priroda',
+      note: 'Švedska, sjever i tihe šume',
       items: [
-        { id: 'uYWzZ3EDuGQ', place: 'Sweden', sub: 'Forests, lakes and coast', mins: 210, by: 'Earth Relaxation' },
-        { id: 'f5rZ6VYHAgo', place: 'The Nordics', sub: 'Fjords, lakes and islands', mins: 60, by: 'Scenic Relaxation' },
-        { id: 'F3UAgX2HkGQ', place: 'Swedish Lapland', sub: 'Snow and northern forests', mins: 6, by: 'Around The World 4K' },
-        { id: '77HsHkOEnUI', place: 'Northern lights', sub: 'Tromsø, in real time', mins: 61, by: 'Night Lights Films' },
-        { id: 'Zg46yi9KL6s', place: 'Only nature', sub: 'No music, just its sounds', mins: 60, by: 'Nature Relaxation Films' },
-        { id: 'X_O-0fYQT8g', place: 'Forests of Europe', sub: 'Streams, deer and old woods', mins: 191, by: 'Relaxation Film' },
+        { id: 'uYWzZ3EDuGQ', place: 'Švedska', sub: 'Šume, jezera i obala', mins: 210, by: 'Earth Relaxation' },
+        { id: 'f5rZ6VYHAgo', place: 'Skandinavija', sub: 'Fjordovi, jezera i ostrva', mins: 60, by: 'Scenic Relaxation' },
+        { id: 'F3UAgX2HkGQ', place: 'Švedska Laponija', sub: 'Snijeg i sjeverne šume', mins: 6, by: 'Around The World 4K' },
+        { id: '77HsHkOEnUI', place: 'Polarna svjetlost', sub: 'Tromsø, u stvarnom vremenu', mins: 61, by: 'Night Lights Films' },
+        { id: 'Zg46yi9KL6s', place: 'Samo priroda', sub: 'Bez muzike, samo njeni zvuci', mins: 60, by: 'Nature Relaxation Films' },
+        { id: 'X_O-0fYQT8g', place: 'Šume Evrope', sub: 'Potoci, jeleni i stare šume', mins: 191, by: 'Relaxation Film' },
       ],
     },
   ];
@@ -220,7 +220,7 @@
 
       // ------------------------------------------------ header --
       const top = h('div', 'nnv-top');
-      top.innerHTML = `<div class="nnv-brand">${ICON_PLAY}<span>Watch</span></div><div class="nnv-tag">Bosnia from above, mosques and calm nature</div>`;
+      top.innerHTML = `<div class="nnv-brand">${ICON_PLAY}<span>Bosna iz zraka</span></div><div class="nnv-tag">Bosna, džamije svijeta i mirna priroda</div>`;
       top.appendChild(h('div', 'nnv-fade'));
       root.appendChild(top);
 
@@ -330,7 +330,7 @@
       /** A small gold "Last watched" tag on one card (and off the others). */
       function markLast(card) {
         const tag = (browse && browse.querySelector('.nnv-last')) || h('div', 'nnv-last');
-        tag.textContent = 'Last watched';
+        tag.textContent = 'Zadnje gledano';
         card.querySelector('.nnv-thumb').appendChild(tag);
       }
 
@@ -372,11 +372,11 @@
 
       // ----------------------------------------------- offline --
       const off = h('div', 'nnv-off');
-      off.innerHTML = `${ICON_OFFLINE}<h2>Videos need the internet</h2>
-        <p>The TV is not online right now. The films will come back here by themselves when the connection returns.</p>`;
-      const retry = h('div', 'nnv-btn', `${ICON_RETRY}<span>Try again</span>`);
+      off.innerHTML = `${ICON_OFFLINE}<h2>Za filmove treba internet</h2>
+        <p>TV trenutno nije spojen na internet. Filmovi će se sami vratiti čim veza proradi.</p>`;
+      const retry = h('div', 'nnv-btn', `${ICON_RETRY}<span>Pokušaj ponovo</span>`);
       const wait = h('div', 'nnv-wait');
-      wait.textContent = 'Checking the connection...';
+      wait.textContent = 'Provjeravam vezu...';
       off.appendChild(retry);
       off.appendChild(wait);
       root.appendChild(off);
@@ -451,7 +451,7 @@
       // ------------------------------------------------ player --
       const player = h('div', 'nnv-player');
       const bar = h('div', 'nnv-bar');
-      const toList = h('div', 'nnv-btn nnv-btn-main', `${ICON_GRID}<span>All videos</span>`);
+      const toList = h('div', 'nnv-btn nnv-btn-main', `${ICON_GRID}<span>Svi filmovi</span>`);
       const info = h('div', 'nnv-info');
       const next = h('div', 'nnv-btn nnv-next', `${ICON_NEXT}<span></span>`);
       bar.appendChild(toList);
@@ -493,11 +493,11 @@
         const b = h('b');
         b.textContent = item.place;
         const s = h('span');
-        s.textContent = `${item.sub}  ·  ${item.by} on YouTube`;
+        s.textContent = `${item.sub}  ·  ${item.by} na YouTubeu`;
         info.appendChild(b);
         info.appendChild(s);
         const after = row.items[(i + 1) % row.items.length];
-        next.querySelector('span').textContent = `Next: ${after.place}`;
+        next.querySelector('span').textContent = `Sljedeće: ${after.place}`;
 
         const poster = h('div', 'nnv-poster');
         const pimg = new Image();
@@ -505,7 +505,7 @@
         pimg.onerror = () => pimg.remove();
         pimg.src = thumbUrl(item.id);
         const label = h('span');
-        label.textContent = 'Starting the film...';
+        label.textContent = 'Film počinje...';
         poster.appendChild(pimg);
         poster.appendChild(label);
         screen.appendChild(poster);

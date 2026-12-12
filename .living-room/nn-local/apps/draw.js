@@ -123,7 +123,7 @@
         'position:absolute;left:0;right:0;top:38%;transform:translateY(-50%);text-align:center;pointer-events:none;transition:opacity .5s ease;' +
         `font:600 28px ${palette.font};color:${palette.faint};letter-spacing:.01em;`;
       hint.innerHTML =
-        `<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="${palette.faint}" stroke-width="3" stroke-linecap="round" style="display:block;margin:0 auto 12px"><path d="M8 34c6-10 12-14 16-8s8 4 16-10"/></svg>Draw with your finger`;
+        `<svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="${palette.faint}" stroke-width="3" stroke-linecap="round" style="display:block;margin:0 auto 12px"><path d="M8 34c6-10 12-14 16-8s8 4 16-10"/></svg>Crtaj prstom`;
       root.appendChild(hint);
 
       // A picture from last time.
@@ -206,10 +206,10 @@
       clearBtn.style.cssText +=
         `gap:8px;border:1.5px solid ${palette.faint};color:${palette.dim};font:600 19px ${palette.font};` +
         'transition:background .2s ease, border-color .2s ease, color .2s ease;margin-left:2px;';
-      clearBtn.innerHTML = `${ICON_CLEAR}<span>Clear</span>`;
+      clearBtn.innerHTML = `${ICON_CLEAR}<span>Obriši</span>`;
 
       const bubble = document.createElement('div');
-      bubble.textContent = 'Tap again to clear';
+      bubble.textContent = 'Dodirni još jednom da obrišeš';
       bubble.style.cssText =
         'position:absolute;bottom:92px;padding:12px 20px;border-radius:24px;white-space:nowrap;pointer-events:none;z-index:3;' +
         `background:${palette.coral};color:#fff;font:600 19px ${palette.font};` +

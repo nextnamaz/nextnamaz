@@ -200,15 +200,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .col { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .col.tall { justify-content: flex-start; }
 .flow { width: 100%; display: flex; flex-direction: column; align-items: center; transform: translateY(0); }
-.ar { font-family: ${AR_FONT}; direction: rtl; unicode-bidi: isolate; font-size: 60px; line-height: 1.8; max-width: 100%;
+.ar { font-family: ${AR_FONT}; direction: rtl; unicode-bidi: isolate; font-size: 84px; line-height: 1.65; max-width: 100%;
   opacity: .5; transition: opacity .5s ease-out; }
 .an { display: inline-block; font-size: .44em; line-height: 1; min-width: 1.9em; padding: .34em .32em .3em; margin: 0 .3em;
   border: 2px solid rgba(251,243,226,.3); border-radius: 999px; vertical-align: .4em; color: rgba(251,243,226,.62);
   transition: border-color .5s ease-out, color .5s ease-out; }
-.bs { font-size: 26px; line-height: 1.4; margin-top: 14px; color: rgba(251,243,226,.62); max-width: 900px; transition: color .5s ease-out; }
+.bs { font-size: 38px; line-height: 1.35; margin-top: 12px; color: rgba(251,243,226,.72); max-width: 944px; transition: color .5s ease-out; }
 .live .ar { opacity: 1; }
 .live .an { border-color: #f2b33d; color: #f2b33d; }
-.live .bs { color: rgba(251,243,226,.84); }
+.live .bs { color: rgba(251,243,226,.96); }
 .big { font-size: 60px; font-weight: 600; letter-spacing: -.015em; color: #f2b33d; }
 .sub { font-size: 24px; margin-top: 14px; color: rgba(251,243,226,.7); }
 .fresh { animation: nq-in .3s ease-out both; }
@@ -456,10 +456,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       body.appendChild(col);
       // Smaller until it fits (a few layouts, no more); what still doesn't
       // fit moves up as the ayah goes on.
-      const base = [60, 26];
-      for (let k = 0.9, n = 0; n < 6 && flow.scrollHeight > col.clientHeight + 1; k *= 0.9, n++) {
-        ar.style.fontSize = `${Math.round(base[0] * k)}px`;
-        bs.style.fontSize = `${Math.max(18, Math.round(base[1] * k))}px`;
+      const base = [84, 38];
+      for (let k = 0.92, n = 0; n < 10 && flow.scrollHeight > col.clientHeight + 1; k *= 0.92, n++) {
+        ar.style.fontSize = `${Math.max(34, Math.round(base[0] * k))}px`;
+        bs.style.fontSize = `${Math.max(22, Math.round(base[1] * k))}px`;
       }
       overflow = Math.max(0, flow.scrollHeight - col.clientHeight);
       if (overflow > 0) col.classList.add('tall');
@@ -553,7 +553,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
     // ---------------------------------------------------------- start --
     showLoading(SURAS[r.surah - 1].name);
-    if (r.silent && opts.sound === true) setNote('Učenje trenutno nije dostupno.');
 
     r.debug = () => {
       const it = r.items[r.i];
@@ -682,7 +681,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       if (job !== j) return;
       job = null;
       cancel(j.guard);
-      if (why !== 'blocked') refuse(j.slot.url);
+      if (why !== 'blocked' && why !== 'refused') refuse(j.slot.url);
       try {
         j.slot.a.pause();
       } catch {

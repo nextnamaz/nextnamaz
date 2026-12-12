@@ -619,7 +619,7 @@
         if (Array.isArray(list)) {
           for (const p of list.slice(0, 4)) {
             if (!p || typeof p.name !== 'string') continue;
-            const name = p.name.slice(0, NAME_MAX).trim() || `Player ${out.length + 1}`;
+            const name = p.name.slice(0, NAME_MAX).trim() || `Igrač ${out.length + 1}`;
             let color = Number.isInteger(p.color) && p.color >= 0 && p.color < COLORS.length ? p.color : 0;
             while (out.some((q) => q.color === color)) color = (color + 1) % COLORS.length;
             out.push({ name, color });
@@ -812,18 +812,18 @@
         if (cleared && before.fresh) {
           game.streak[game.cur]++;
           const n = game.streak[game.cur];
-          card = { kind: 'strike', text: n >= 3 ? 'Turkey!' : n === 2 ? 'Double!' : 'Strike!', color };
+          card = { kind: 'strike', text: n >= 3 ? 'Tri zaredom!' : n === 2 ? 'Opet sve!' : 'Sve odjednom!', color };
           // Strike: four quick knocks on hollow maple (the voice's note), and a shimmer.
           [0, 2, 4, 7].forEach((st, i) => sound.chime(sound.penta(st, 67), { vol: 0.2, when: i * 0.07 }));
           sound.fx.sparkle({ vol: 0.05, when: 0.25, dur: 0.6 });
         } else if (cleared) {
           game.streak[game.cur] = 0;
-          card = { kind: 'spare', text: 'Spare!', color };
+          card = { kind: 'spare', text: 'Sve srušeno!', color };
           [2, 4, 7].forEach((st, i) => sound.chime(sound.penta(st, 67), { vol: 0.18, when: i * 0.08 })); // spare: three knocks
         } else {
           if (before.fresh) game.streak[game.cur] = 0;
-          if (down === 0) chip = { text: world.ball.st === 'gutter' || ballWentGutter ? 'Gutter' : 'Missed', big: false };
-          else chip = { text: String(down), sub: down === 1 ? 'pin' : 'pins', big: true };
+          if (down === 0) chip = { text: world.ball.st === 'gutter' || ballWentGutter ? 'U kanal' : 'Promašaj', big: false };
+          else chip = { text: String(down), sub: down === 1 ? 'čunj' : down < 5 ? 'čunja' : 'čunjeva', big: true };
           if (down > 0) sound.ui.score(down);
         }
         game.shownTs = before;
@@ -1453,7 +1453,7 @@
             q.fillRect(x - 1, 0, 2, S.h);
           }
         }
-        text(q, 'TOTAL', S.w - S.tot / 2, 14, 11, 'rgba(244, 246, 251, 0.6)', 600);
+        text(q, 'UKUPNO', S.w - S.tot / 2, 14, 11, 'rgba(244, 246, 251, 0.6)', 600);
         text(q, String(sheet.total), S.w - S.tot / 2, 42, 28, C.white, 600);
       }
 
@@ -1501,8 +1501,8 @@
           rrect(q, 0, 0, 128, 150, 12);
           q.fill();
           const frameNo = Math.min(10, ts.frame + 1);
-          text(q, `FRAME ${frameNo}`, 64, 22, 15, C.white, 600);
-          text(q, ts.done ? 'Done' : `Ball ${ts.ball + 1}`, 64, 42, 14, C.dim, 400);
+          text(q, `RUNDA ${frameNo}`, 64, 22, 15, C.white, 600);
+          text(q, ts.done ? 'Gotovo' : `${ts.ball + 1}. bacanje`, 64, 42, 14, C.dim, 400);
           const rows = [
             [7, 8, 9, 10],
             [4, 5, 6],
@@ -1534,7 +1534,7 @@
         g.fillStyle = press ? C.panel2 : C.panel;
         rrect(g, 884, by, 128, 76, 12);
         g.fill();
-        text(g, 'Bumpers', 948, by + 22, 15, C.white, 600);
+        text(g, 'Ograde', 948, by + 22, 15, C.white, 600);
         drawSwitch(948 - 26, by + 38, 52, 28, on);
         hit('bumpers', 884, by, 128, 76);
       }
@@ -1575,7 +1575,7 @@
           g.closePath();
         }
         g.fill();
-        const msg = 'Slide the ball to aim, then flick it up';
+        const msg = 'Pomjeri kuglu da naciljaš, pa zamahni prema gore';
         g.font = font(600, 19);
         const w = g.measureText(msg).width + 44;
         g.fillStyle = C.panel;
@@ -1611,7 +1611,7 @@
         g.globalAlpha = t;
         if (chip.big) {
           g.fillStyle = col.main;
-          rrect(g, CX - 70, y, 140, 64, 14);
+          rrect(g, CX - 82, y, 164, 64, 14);
           g.fill();
           text(g, chip.text, CX - 14, y + 33, 40, col.ink, 600, 'right');
           text(g, chip.sub, CX - 4, y + 35, 20, col.ink, 600, 'left');
@@ -1672,10 +1672,10 @@
         g.fillStyle = C.panel;
         rrect(g, CX - 230, 190, 460, 220, 20);
         g.fill();
-        text(g, 'Leave this game?', CX, 248, 30, C.white, 600);
-        text(g, 'The scores will not be kept.', CX, 288, 18, C.dim, 400);
-        button('keep', CX - 210, 326, 200, 64, 'Keep playing', C.gold, C.ink);
-        button('leave', CX + 10, 326, 200, 64, 'Leave', C.panel2, C.white);
+        text(g, 'Napustiti igru?', CX, 248, 30, C.white, 600);
+        text(g, 'Rezultati se neće sačuvati.', CX, 288, 18, C.dim, 400);
+        button('keep', CX - 210, 326, 200, 64, 'Igraj dalje', C.gold, C.ink);
+        button('leave', CX + 10, 326, 200, 64, 'Izađi', C.panel2, C.white);
       }
 
       function button(id, x, y, w, h, label, bg, ink, size = 22) {
@@ -1701,9 +1701,9 @@
         g.fillStyle = C.panel;
         rrect(g, CX - 280, py, 560, ph, 20);
         g.fill();
-        text(g, n > 1 ? 'Final scores' : 'Game over', CX, py + 44, 30, C.white, 600);
-        if (overInfo.newBest) text(g, `New best game: ${overInfo.top}`, CX, py + 82, 20, C.gold, 600);
-        else if (best) text(g, `Best game: ${best.score}, ${best.name}`, CX, py + 82, 18, C.dim, 400);
+        text(g, n > 1 ? 'Konačni rezultati' : 'Kraj igre', CX, py + 44, 30, C.white, 600);
+        if (overInfo.newBest) text(g, `Novi rekord: ${overInfo.top}`, CX, py + 82, 20, C.gold, 600);
+        else if (best) text(g, `Rekord: ${best.score}, ${best.name}`, CX, py + 82, 18, C.dim, 400);
         const order = game.players.map((p, i) => i).sort((i, j) => overInfo.totals[j] - overInfo.totals[i]);
         order.forEach((i, r) => {
           const p = game.players[i];
@@ -1724,8 +1724,8 @@
           text(g, String(overInfo.totals[i]), CX + 220, y + 25, 26, ink, 600, 'right');
         });
         const by = py + ph - 86;
-        button('again', CX - 240, by, 230, 64, 'Play again', C.gold, C.ink);
-        button('players', CX + 10, by, 230, 64, 'Players', C.panel2, C.white);
+        button('again', CX - 240, by, 230, 64, 'Igraj opet', C.gold, C.ink);
+        button('players', CX + 10, by, 230, 64, 'Igrači', C.panel2, C.white);
         g.globalAlpha = 1;
       }
 
@@ -1750,8 +1750,8 @@
         g.fillRect(0, 286, DW, DH - 286);
         g.fillStyle = C.gold;
         g.fillRect(0, 286, DW, 6);
-        text(g, 'Living Room Bowling', 40, 330, 34, C.white, 600, 'left');
-        const bestText = best ? `Best game ${best.score}, ${best.name}` : 'Up to four players';
+        text(g, 'Kuglanje', 40, 330, 34, C.white, 600, 'left');
+        const bestText = best ? `Rekord: ${best.score}, ${best.name}` : 'Do četiri igrača';
         text(g, bestText, 984, 332, 18, C.dim, 400, 'right');
         const n = players.length;
         const cw = 180;
@@ -1795,7 +1795,7 @@
           g.fillStyle = pressed === `name${i}` ? C.panel2 : 'rgba(244, 246, 251, 0.1)';
           rrect(g, nx - 4, y + 64, 86, 26, 13);
           g.fill();
-          text(g, 'Change', nx + 39, y + 78, 13, C.dim, 600);
+          text(g, 'Promijeni', nx + 39, y + 78, 13, C.dim, 600);
           hit(`name${i}`, x + 84, y, cw - 84, 104, i);
           if (n > 1) {
             const rx = x + cw - 22;
@@ -1838,7 +1838,7 @@
           g.moveTo(x + cw / 2, y + 28);
           g.lineTo(x + cw / 2, y + 52);
           g.stroke();
-          text(g, 'Add player', x + cw / 2, y + 76, 18, C.dim, 600);
+          text(g, 'Dodaj igrača', x + cw / 2, y + 76, 18, C.dim, 600);
           hit('add', x, y, cw, 104);
         }
         // Bumpers and Bowl!
@@ -1846,11 +1846,11 @@
         g.fillStyle = press ? C.panel2 : C.panel;
         rrect(g, 40, 490, 380, 88, 16);
         g.fill();
-        text(g, 'Bumpers', 66, 520, 24, C.white, 600, 'left');
-        text(g, 'No gutter balls, for little ones', 66, 552, 16, C.dim, 400, 'left');
+        text(g, 'Ograde', 66, 520, 24, C.white, 600, 'left');
+        text(g, 'Bez kanala, za najmlađe', 66, 552, 16, C.dim, 400, 'left');
         drawSwitch(420 - 24 - 70, 534 - 19, 70, 38, bumpers);
         hit('bumpersSetup', 40, 490, 380, 88);
-        button('bowl', 724, 486, 260, 96, 'Bowl!', C.gold, C.ink, 40);
+        button('bowl', 724, 486, 260, 96, 'Kreni!', C.gold, C.ink, 40);
       }
 
       // ----------------------------------------------- name editor --
@@ -1876,7 +1876,7 @@
         g.fillRect(0, 0, DW, DH);
         const p = players[editing];
         const col = COLORS[p.color];
-        text(g, `Name for player ${editing + 1}`, CX, 40, 26, C.white, 600);
+        text(g, `Ime igrača ${editing + 1}`, CX, 40, 26, C.white, 600);
         // The name so far.
         g.fillStyle = C.paper;
         rrect(g, CX - 230, 72, 460, 66, 14);
@@ -1950,7 +1950,7 @@
         hit('del', delX, y4, delW, kh);
         const doneX = delX + delW + kg;
         const doneW = left + 10 * kw + 9 * kg - doneX;
-        button('done', doneX, y4, doneW, kh, 'Done', C.gold, C.ink, 28);
+        button('done', doneX, y4, doneW, kh, 'Gotovo', C.gold, C.ink, 28);
       }
 
       // ------------------------------------------------------ draw --
@@ -2165,7 +2165,7 @@
             let color = 0;
             while (players.some((p) => p.color === color)) color++;
             const used = new Set(players.map((p) => p.name));
-            const name = DEFAULT_NAMES.find((nm) => !used.has(nm)) || `Player ${players.length + 1}`;
+            const name = DEFAULT_NAMES.find((nm) => !used.has(nm)) || `Igrač ${players.length + 1}`;
             players.push({ name, color });
             saveSetup();
             sound.ui.tap();

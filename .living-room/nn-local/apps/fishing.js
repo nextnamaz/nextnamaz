@@ -23,10 +23,10 @@
   const TAU = Math.PI * 2;
 
   const RARITY = [
-    { name: 'Common', color: '#6ee7b7', ink: '#065f46', zone: 0.18, force: 0.7, rate: 0.21, drift: 0 },
-    { name: 'Uncommon', color: '#7dd3fc', ink: '#075985', zone: 0.16, force: 0.9, rate: 0.18, drift: 0.05 },
-    { name: 'Rare', color: '#c4b5fd', ink: '#4c1d95', zone: 0.14, force: 1.1, rate: 0.155, drift: 0.08 },
-    { name: 'Legendary', color: '#fbbf24', ink: '#78350f', zone: 0.13, force: 1.3, rate: 0.135, drift: 0.1 },
+    { name: 'Obična', color: '#6ee7b7', ink: '#065f46', zone: 0.18, force: 0.7, rate: 0.21, drift: 0 },
+    { name: 'Rjeđa', color: '#7dd3fc', ink: '#075985', zone: 0.16, force: 0.9, rate: 0.18, drift: 0.05 },
+    { name: 'Rijetka', color: '#c4b5fd', ink: '#4c1d95', zone: 0.14, force: 1.1, rate: 0.155, drift: 0.08 },
+    { name: 'Legendarna', color: '#fbbf24', ink: '#78350f', zone: 0.13, force: 1.3, rate: 0.135, drift: 0.1 },
   ];
 
   /**
@@ -36,49 +36,49 @@
    */
   const FISH = [
     {
-      id: 'roach', name: 'Roach', rarity: 0, weight: 26, min: 12, max: 32,
+      id: 'roach', name: 'Bodorka', rarity: 0, weight: 26, min: 12, max: 32,
       d: 15, px: 50, pd: 5, head: 0.8, belly: 1.05, tailH: 15, fork: 1,
       base: '#c3ccd3', back: '#4f6b7d', belly2: '#eef2f3', fin: '#e0604d', tail: '#b8705f', eye: '#d63b2f',
       dorsal: [{ x0: 44, x1: 56, h: 11 }], anal: { x0: 26, x1: 36, h: 7 }, pattern: 'line',
     },
     {
-      id: 'perch', name: 'Perch', rarity: 0, weight: 24, min: 14, max: 42,
+      id: 'perch', name: 'Grgeč', rarity: 0, weight: 24, min: 14, max: 42,
       d: 16, px: 52, pd: 5.5, head: 0.75, belly: 1.05, tailH: 14, fork: 0.65,
       base: '#a9b54a', back: '#566d2a', belly2: '#f1e6bd', fin: '#ea6a34', tail: '#c9a24a', eye: '#e9b949',
       dorsal: [{ x0: 52, x1: 74, h: 12, spiny: true }, { x0: 34, x1: 49, h: 9 }], anal: { x0: 27, x1: 36, h: 8 }, pattern: 'bars',
     },
     {
-      id: 'bream', name: 'Bream', rarity: 0, weight: 16, min: 25, max: 62,
+      id: 'bream', name: 'Deverika', rarity: 0, weight: 16, min: 25, max: 62,
       d: 19, px: 47, pd: 5.5, head: 0.72, belly: 1.05, tailH: 15, fork: 1,
       base: '#c4a76c', back: '#7a6642', belly2: '#ecdfba', fin: '#8f7f6a', tail: '#7d6e5d', eye: '#e3c66a',
       dorsal: [{ x0: 49, x1: 59, h: 10 }], anal: { x0: 27, x1: 46, h: 6 }, pattern: 'line',
     },
     {
-      id: 'trout', name: 'Brown trout', rarity: 1, weight: 10, min: 25, max: 66,
+      id: 'trout', name: 'Potočna pastrmka', rarity: 1, weight: 10, min: 25, max: 66,
       d: 13, px: 55, pd: 6, head: 0.7, belly: 1.05, tailH: 13, fork: 0.25,
       base: '#cda25c', back: '#6c5532', belly2: '#f4e5bc', fin: '#b58a52', tail: '#a8804e', eye: '#e2c36e',
       dorsal: [{ x0: 47, x1: 60, h: 10 }], anal: { x0: 26, x1: 35, h: 7 }, adipose: true, pattern: 'trout',
     },
     {
-      id: 'grayling', name: 'Grayling', rarity: 1, weight: 9, min: 25, max: 52,
+      id: 'grayling', name: 'Lipljen', rarity: 1, weight: 9, min: 25, max: 52,
       d: 13, px: 52, pd: 5, head: 0.65, belly: 1.0, tailH: 14, fork: 1,
       base: '#a3abb5', back: '#4e5767', belly2: '#e6e8eb', fin: '#8b6f8a', tail: '#7d6a86', eye: '#d8c08a',
       dorsal: [{ x0: 36, x1: 70, h: 21, sail: true }], anal: { x0: 26, x1: 35, h: 7 }, adipose: true, pattern: 'specks',
     },
     {
-      id: 'carp', name: 'Carp', rarity: 1, weight: 9, min: 35, max: 86,
+      id: 'carp', name: 'Šaran', rarity: 1, weight: 9, min: 35, max: 86,
       d: 18, px: 48, pd: 6.5, head: 0.75, belly: 1.05, tailH: 16, fork: 0.75,
       base: '#d09d3a', back: '#77561f', belly2: '#f2db8e', fin: '#a7622d', tail: '#a7622d', eye: '#e9c46a',
       dorsal: [{ x0: 30, x1: 62, h: 10 }], anal: { x0: 25, x1: 32, h: 8 }, barbel: true, pattern: 'scales',
     },
     {
-      id: 'pike', name: 'Pike', rarity: 2, weight: 4.5, min: 50, max: 118,
+      id: 'pike', name: 'Štuka', rarity: 2, weight: 4.5, min: 50, max: 118,
       d: 9, px: 42, pd: 5, head: 0.3, belly: 1.05, tailH: 12, fork: 0.35,
       base: '#6f8b47', back: '#3d5230', belly2: '#eeeccd', fin: '#8f7a35', tail: '#7f6d34', eye: '#e7c35a',
       dorsal: [{ x0: 20, x1: 32, h: 9 }], anal: { x0: 20, x1: 31, h: 8 }, bigMouth: true, pattern: 'pike',
     },
     {
-      id: 'huchen', name: 'Huchen', rarity: 3, weight: 1.5, min: 60, max: 130,
+      id: 'huchen', name: 'Mladica', rarity: 3, weight: 1.5, min: 60, max: 130,
       d: 11, px: 50, pd: 5.5, head: 0.55, belly: 1.0, tailH: 12, fork: 0.3,
       base: '#c07558', back: '#5b4550', belly2: '#f2ddd0', fin: '#aa6a57', tail: '#9c6152', eye: '#e8c27a',
       dorsal: [{ x0: 46, x1: 58, h: 9 }], anal: { x0: 25, x1: 34, h: 7 }, adipose: true, pattern: 'xspots',
@@ -911,19 +911,19 @@
         if (!W) return;
         if (bookOpen) {
           const bw = 290;
-          buttons.push({ id: 'closeBook', x: W - 56 - bw, y: H - 92, w: bw, h: 66, text: 'Back to the lake', dark: true });
+          buttons.push({ id: 'closeBook', x: W - 56 - bw, y: H - 92, w: bw, h: 66, text: 'Nazad na jezero', dark: true });
           return;
         }
         if (state === 'idle') {
           const bw = 220;
-          buttons.push({ id: 'book', x: W - bw - 24, y: H - 90, w: bw, h: 66, text: `Fish book  ${foundCount()}/${FISH.length}`, icon: true });
+          buttons.push({ id: 'book', x: W - bw - 24, y: H - 90, w: bw, h: 66, text: `Moje ribe  ${foundCount()}/${FISH.length}`, icon: true });
         } else if (state === 'waiting' || state === 'bite') {
           const bw = 180;
-          buttons.push({ id: 'reelIn', x: W - bw - 24, y: H - 90, w: bw, h: 66, text: 'Reel in' });
+          buttons.push({ id: 'reelIn', x: W - bw - 24, y: H - 90, w: bw, h: 66, text: 'Namotaj' });
         } else if (state === 'caught') {
           const c = cardBox();
           const bw = 280;
-          buttons.push({ id: 'release', x: c.x + c.w / 2 - bw / 2, y: c.y + c.h - 96, w: bw, h: 72, text: 'Let it swim', primary: true });
+          buttons.push({ id: 'release', x: c.x + c.w / 2 - bw / 2, y: c.y + c.h - 96, w: bw, h: 72, text: 'Pusti je u vodu', primary: true });
         }
       }
 
@@ -1166,7 +1166,7 @@
       }
 
       function missBite() {
-        say('Too slow. Wait, it will bite again');
+        say('Prekasno. Čekaj, opet će zagristi');
         ripple(bob.x, bob.y, depthScale(bob.y), 1);
         planBite();
         setState('waiting');
@@ -1204,13 +1204,13 @@
         sfx.hook();
         droplets(bob.x, bob.y, 14, depthScale(bob.y) * 1.2);
         ripple(bob.x, bob.y, depthScale(bob.y) * 1.6, 1);
-        say(R.name === 'Common' ? 'Hold to reel in, let go to give line' : `A strong one! Hold to reel, let go to give line`, 3800);
+        say(R === RARITY[0] ? 'Drži da namotavaš, pusti da popustiš' : 'Jaka riba! Drži da namotavaš, pusti da popustiš', 3800);
         setState('reeling');
       }
 
       function escape() {
         sfx.away();
-        say('It got away. Cast again!', 3000);
+        say('Pobjegla je. Zabaci opet!', 3000);
         droplets(fishPos.x, fishPos.y, 10, depthScale(fishPos.y));
         ripple(fishPos.x, fishPos.y, depthScale(fishPos.y) * 1.3, 1.1);
         fish = null;
@@ -1259,7 +1259,7 @@
         ripple(releaseTo.x, releaseTo.y, s * 2.2, 1.5);
         ripple(releaseTo.x, releaseTo.y, s * 1.3, 1.1);
         sfx.release();
-        say(`Bye, little ${caught.f.name.toLowerCase().replace('brown ', '')}!`, 2200);
+        say(`${caught.f.name} pliva kući!`, 2200);
         caught = null;
         bob = hangPoint(sceneT);
         setState('idle');
@@ -1806,7 +1806,7 @@
         const gx = px + 22;
         const gw = pw - 44;
         // How far in: a gold bar.
-        text('Reeling in', gx, py + 24, 20, 'rgba(255, 255, 255, 0.88)', 600, 'left');
+        text('Namotavanje', gx, py + 24, 20, 'rgba(255, 255, 255, 0.88)', 600, 'left');
         if (fish.f.rarity > 0) text(`${R.name}!`, gx + gw, py + 24, 20, R.color, 600, 'right');
         const by = py + 44;
         rr(gx, by, gw, 12, 6);
@@ -1888,12 +1888,12 @@
           g.rotate(0.12);
           const pop = 0.6 + 0.4 * easeBack(clamp01((now - stateAt - 350) / 400));
           g.scale(pop, pop);
-          drawPill(-58, -24, 116, 48, '#fb7185', 'New!', '#ffffff', 24);
+          drawPill(-58, -24, 116, 48, '#fb7185', 'Nova!', '#ffffff', 24);
           g.restore();
         }
         if (state !== 'releasing') drawFishIn(f, c.x + c.w / 2, c.y + c.h * 0.37, ...cardFishBox(c));
         text(f.name, c.x + c.w / 2, c.y + c.h * 0.64, 40, INK, 600);
-        const sizeLine = record ? `${size} cm  ·  your biggest yet` : `${size} cm`;
+        const sizeLine = record ? `${size} cm  ·  najveća do sada` : `${size} cm`;
         text(sizeLine, c.x + c.w / 2, c.y + c.h * 0.64 + 44, 26, INK_DIM, 400);
         g.restore();
         if (state === 'caught') for (const b of buttons) drawButton(b);
@@ -1928,7 +1928,7 @@
         g.save();
         g.globalAlpha = k;
         g.translate(0, (1 - k) * 24);
-        text('Fish book', W / 2, 44, 32, '#ffffff', 600);
+        text('Moje ribe', W / 2, 44, 32, '#ffffff', 600);
         const px = 36;
         const py = 84;
         const pw = W - 72;
@@ -1961,14 +1961,14 @@
             drawPill(x + cw - nw - 10, y + 9, nw, 30, '#e7d5b2', n, INK, 20);
           }
           text(got ? f.name : '???', x + cw / 2, y + chh * 0.73, 22, got ? INK : INK_DIM, 600);
-          text(got ? `Best ${book[f.id].best} cm` : 'Not caught yet', x + cw / 2, y + chh * 0.73 + 28, 20, INK_DIM, 400);
+          text(got ? `Rekord: ${book[f.id].best} cm` : 'Još nije uhvaćena', x + cw / 2, y + chh * 0.73 + 28, 20, INK_DIM, 400);
         }
         const fy = py + ph - 54;
-        const found = `${foundCount()} of ${FISH.length} found`;
+        const found = `Pronađeno ${foundCount()} od ${FISH.length}`;
         text(found, px + 26, fy, 24, INK, 600, 'left');
         g.font = `600 24px ${P.font}`;
         const fw = g.measureText(found).width;
-        text(`${caughtTotal} caught and let go`, px + 26 + fw + 22, fy + 1, 20, INK_DIM, 400, 'left');
+        text(`Ulovljeno i pušteno: ${caughtTotal}`, px + 26 + fw + 22, fy + 1, 20, INK_DIM, 400, 'left');
         g.restore();
         for (const b of buttons) drawButton(b);
       }
@@ -2021,7 +2021,7 @@
           g.lineTo(10, 26);
           g.closePath();
           g.fill();
-          text('Tap!', 0, 2, 28, '#e11d48', 600);
+          text('Sad!', 0, 2, 28, '#e11d48', 600);
           g.restore();
         }
         if (state === 'reeling') drawGauge();
@@ -2030,9 +2030,9 @@
         // Hints, bottom centre, on a dark pill.
         let hintText = '';
         if (now < hintUntil) hintText = hint;
-        else if (state === 'idle') hintText = 'Press and hold on the water to cast';
-        else if (state === 'charging') hintText = 'Let go to cast';
-        else if (state === 'waiting') hintText = 'Wait for the bobber to dip';
+        else if (state === 'idle') hintText = 'Pritisni i drži na vodi da zabaciš';
+        else if (state === 'charging') hintText = 'Pusti da zabaciš';
+        else if (state === 'waiting') hintText = 'Čekaj da plovak zaroni';
         if (hintText && state !== 'caught' && state !== 'releasing' && !(state === 'reeling' && now >= hintUntil)) {
           g.font = `600 22px ${P.font}`;
           const w = g.measureText(hintText).width + 56;
@@ -2048,27 +2048,27 @@
       function updateLabel() {
         let s = '';
         if (bookOpen) {
-          s = `Fish book. ${foundCount()} of ${FISH.length} found. ${FISH.map((f) => (book[f.id] && book[f.id].n > 0 ? `${f.name}, ${book[f.id].n} caught, best ${book[f.id].best} cm` : 'not caught yet')).join('. ')}. Button: Back to the lake.`;
+          s = `Moje ribe. Pronađeno ${foundCount()} od ${FISH.length}. ${FISH.map((f) => (book[f.id] && book[f.id].n > 0 ? `${f.name}, ulovljeno: ${book[f.id].n}, rekord ${book[f.id].best} cm` : 'još nije uhvaćena')).join('. ')}. Dugme: Nazad na jezero.`;
         } else if (state === 'idle') {
-          s = `Quiet Lake. Press and hold on the water to cast. Fish book: ${foundCount()} of ${FISH.length} found.`;
+          s = `Mirno jezero. Pritisni i drži na vodi da zabaciš. Moje ribe: pronađeno ${foundCount()} od ${FISH.length}.`;
         } else if (state === 'charging') {
-          s = 'Swinging the rod back. Let go to cast.';
+          s = 'Zamahuješ štapom. Pusti da zabaciš.';
         } else if (state === 'casting') {
-          s = 'Casting.';
+          s = 'Zabacivanje.';
         } else if (state === 'waiting') {
-          s = 'Waiting for a bite.';
+          s = 'Čekaš da riba zagrize.';
         } else if (state === 'bite') {
-          s = 'A bite! Tap now!';
+          s = 'Zagrizla je! Dodirni sad!';
         } else if (state === 'reeling' && fish) {
           const R = RARITY[fish.f.rarity];
-          const where = needle < zoneC - R.zone ? 'too slack' : needle > zoneC + R.zone ? 'too tight' : 'good';
-          s = `Reeling in: tension ${where}, ${Math.round(clamp01(progress) * 10) * 10}% in.`;
+          const where = needle < zoneC - R.zone ? 'previše labava' : needle > zoneC + R.zone ? 'previše zategnuta' : 'taman';
+          s = `Namotavanje: struna je ${where}, izvučeno ${Math.round(clamp01(progress) * 10) * 10}%.`;
         } else if (state === 'caught' && caught) {
-          s = `You caught a ${caught.f.name}, ${caught.size} cm.${caught.isNew ? ' New!' : ''} Button: Let it swim.`;
+          s = `Ulov: ${caught.f.name}, ${caught.size} cm.${caught.isNew ? ' Nova!' : ''} Dugme: Pusti je u vodu.`;
         } else if (state === 'releasing') {
-          s = 'Letting it swim.';
+          s = 'Riba pliva nazad.';
         } else if (state === 'retrieving') {
-          s = 'Reeling the line in.';
+          s = 'Namotavaš strunu.';
         }
         if (s !== lastLabel) {
           lastLabel = s;
@@ -2109,7 +2109,7 @@
           pointers.set(e.pointerId, { kind: 'cast' });
           startCharge(x);
         } else if (state === 'waiting') {
-          say('Not yet. Wait for the bobber to dip', 2000);
+          say('Ne još. Čekaj da plovak zaroni', 2000);
           sound.tone({ freq: 520, dur: 0.08, vol: 0.05, echo: 0 });
           invalidate();
         } else if (state === 'bite') {

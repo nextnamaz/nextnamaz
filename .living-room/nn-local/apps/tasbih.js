@@ -17,14 +17,14 @@
   const CORAL = [251, 113, 133];
 
   const SETS = [
-    { ar: 'سُبْحَانَ اللَّهِ', tr: 'SubhanAllah', en: 'Glory be to Allah', n: 33, rgb: MINT },
-    { ar: 'الْحَمْدُ لِلَّهِ', tr: 'Alhamdulillah', en: 'All praise is for Allah', n: 33, rgb: GOLD },
-    { ar: 'اللَّهُ أَكْبَرُ', tr: 'Allahu Akbar', en: 'Allah is the Greatest', n: 34, rgb: SKY },
+    { ar: 'سُبْحَانَ اللَّهِ', tr: 'Subhanallah', bs: 'Slavljen neka je Allah', n: 33, rgb: MINT },
+    { ar: 'الْحَمْدُ لِلَّهِ', tr: 'Elhamdulillah', bs: 'Sva hvala pripada Allahu', n: 33, rgb: GOLD },
+    { ar: 'اللَّهُ أَكْبَرُ', tr: 'Allahu ekber', bs: 'Allah je najveći', n: 34, rgb: SKY },
   ];
   const FREE = [
     ...SETS,
-    { ar: 'لَا إِلَٰهَ إِلَّا اللَّهُ', tr: 'La ilaha illallah', en: 'There is no god but Allah', rgb: VIOLET },
-    { ar: 'أَسْتَغْفِرُ اللَّهَ', tr: 'Astaghfirullah', en: 'I seek forgiveness from Allah', rgb: CORAL },
+    { ar: 'لَا إِلَٰهَ إِلَّا اللَّهُ', tr: 'La ilahe illallah', bs: 'Nema boga osim Allaha', rgb: VIOLET },
+    { ar: 'أَسْتَغْفِرُ اللَّهَ', tr: 'Estagfirullah', bs: 'Tražim oprost od Allaha', rgb: CORAL },
   ];
   const FREE_BEADS = 33;
   const MAX_BEADS = 34;
@@ -35,6 +35,9 @@
   const rgba = (c, a = 1, k = 1) => `rgba(${Math.round(c[0] * k)}, ${Math.round(c[1] * k)}, ${Math.round(c[2] * k)}, ${a})`;
   const toWhite = (c, t) => c.map((v) => v + (255 - v) * t);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // Thousands with a dot, as in Bosnian (12.345). Chromium's ICU has no 'bs'
+  // number data and would print 12,345; 'hr' writes numbers the same way.
+  const NUM_LOCALE = 'hr-HR';
 
   const ICON_RESET =
     '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>';
@@ -189,25 +192,25 @@
       const freeBtn = pill('left:14px;bottom:14px;');
       const freeTrack = make('span', 'position:relative;width:44px;height:26px;border-radius:13px;background:rgba(255,255,255,.16);transition:background .25s ease;flex:none;', freeBtn);
       const freeKnob = make('span', 'position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s ease;', freeTrack);
-      make('span', '', freeBtn).textContent = 'Free count';
+      make('span', '', freeBtn).textContent = 'Slobodno brojanje';
 
       // Reset, bottom right, asks twice.
       const resetBtn = pill('right:14px;bottom:14px;');
-      resetBtn.innerHTML = `${ICON_RESET}<span>Reset</span>`;
+      resetBtn.innerHTML = `${ICON_RESET}<span>Ispočetka</span>`;
       const bubble = make(
         'div',
         'position:absolute;right:14px;bottom:92px;padding:12px 20px;border-radius:24px;white-space:nowrap;' +
           `background:rgba(64, 18, 38, .92);border:1.5px solid rgba(251, 113, 133, .75);color:${palette.white};font:600 19px ${palette.font};` +
           'opacity:0;transform:translateY(8px);transition:opacity .2s ease, transform .2s ease;',
       );
-      bubble.textContent = 'Tap again to reset to 0';
+      bubble.textContent = 'Dodirni opet da vratiš na 0';
 
       // Start again, after all 100.
       const againBtn = pill(
         `left:50%;transform:translateX(-50%);color:${palette.white};padding:0 36px;font-size:21px;` +
           `background:${rgba(SKY, 0.16)};border-color:${rgba(SKY, 0.7)};box-shadow:0 0 24px ${rgba(SKY, 0.25)};`,
       );
-      againBtn.textContent = 'Start again';
+      againBtn.textContent = 'Počni ispočetka';
 
       // Phrase arrows, free mode only.
       const arrow = (side, icon) => {
@@ -468,7 +471,7 @@
         arabic.textContent = v.p.ar;
         translit.textContent = v.p.tr;
         translit.style.color = rgba(toWhite(v.rgb, 0.25));
-        meaning.textContent = v.p.en;
+        meaning.textContent = v.p.bs;
         arabic.style.textShadow = `0 0 26px ${rgba(v.rgb, 0.45)}`;
       }
 
@@ -488,7 +491,7 @@
           countOf.textContent = state.done ? '' : `/ ${v.p.n}`;
           if (state.done) countOf.style.display = 'none';
         }
-        totalLine.textContent = state.done ? 'Tasbih complete' : `Total  ${total.toLocaleString('en-US')}`;
+        totalLine.textContent = state.done ? 'Tespih je proučen' : `Ukupno  ${total.toLocaleString(NUM_LOCALE)}`;
         totalLine.style.color = state.done ? rgba(toWhite(SKY, 0.3)) : palette.dim;
         SETS.forEach((s, n) => {
           let f = 0;

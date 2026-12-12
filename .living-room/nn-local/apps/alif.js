@@ -38,36 +38,37 @@
   const KASRA = String.fromCharCode(0x0650);
   const SUKUN = String.fromCharCode(0x0652);
 
-  // [letter, name, note, example word, how it sounds, English, Bosnian, joins the next letter]
+  // [letter, its name as the Bosnian sufara says it, note, example word, how it
+  // sounds (in Bosnian letters), English, Bosnian, joins the next letter]
   const LETTERS = [
-    ['ا', 'Alif', '', 'أَسَد', 'asad', 'lion', 'lav', false],
-    ['ب', 'Ba', '', 'بَيْت', 'bayt', 'house', 'kuća', true],
-    ['ت', 'Ta', '', 'تَمْر', 'tamr', 'dates', 'hurme', true],
-    ['ث', 'Tha', '', 'ثَعْلَب', "tha'lab", 'fox', 'lisica', true],
-    ['ج', 'Jim', '', 'جَمَل', 'jamal', 'camel', 'deva', true],
-    ['ح', 'Ha', 'the deep Ha, from the throat', 'حِصَان', 'hisan', 'horse', 'konj', true],
-    ['خ', 'Kha', '', 'خُبْز', 'khubz', 'bread', 'hljeb', true],
+    ['ا', 'Elif', '', 'أَسَد', 'esed', 'lion', 'lav', false],
+    ['ب', 'Be', '', 'بَيْت', 'bejt', 'house', 'kuća', true],
+    ['ت', 'Te', '', 'تَمْر', 'temr', 'dates', 'hurme', true],
+    ['ث', 'Se', '', 'ثَعْلَب', "sa'leb", 'fox', 'lisica', true],
+    ['ج', 'Džim', '', 'جَمَل', 'džemel', 'camel', 'deva', true],
+    ['ح', 'Ha', 'duboko h, iz grla', 'حِصَان', 'hisan', 'horse', 'konj', true],
+    ['خ', 'Hi', '', 'خُبْز', 'hubz', 'bread', 'hljeb', true],
     ['د', 'Dal', '', 'دُبّ', 'dubb', 'bear', 'medvjed', false],
-    ['ذ', 'Dhal', '', 'ذَهَب', 'dhahab', 'gold', 'zlato', false],
+    ['ذ', 'Zel', '', 'ذَهَب', 'zeheb', 'gold', 'zlato', false],
     ['ر', 'Ra', '', 'رُمَّان', 'rumman', 'pomegranate', 'nar', false],
-    ['ز', 'Zay', '', 'زَيْتُون', 'zaytun', 'olives', 'masline', false],
-    ['س', 'Sin', '', 'سَمَك', 'samak', 'fish', 'riba', true],
-    ['ش', 'Shin', '', 'شَمْس', 'shams', 'sun', 'sunce', true],
+    ['ز', 'Ze', '', 'زَيْتُون', 'zejtun', 'olives', 'masline', false],
+    ['س', 'Sin', '', 'سَمَك', 'semek', 'fish', 'riba', true],
+    ['ش', 'Šin', '', 'شَمْس', 'šems', 'sun', 'sunce', true],
     ['ص', 'Sad', '', 'صَلَاة', 'salah', 'prayer', 'namaz', true],
-    ['ض', 'Dad', '', 'ضَوْء', "daw'", 'light', 'svjetlo', true],
-    ['ط', 'Ta', 'the heavy Ta', 'طَائِرَة', "ta'irah", 'aeroplane', 'avion', true],
-    ['ظ', 'Za', 'the heavy Za', 'ظِلّ', 'zill', 'shade', 'hlad', true],
-    ['ع', 'Ayn', '', 'عَيْن', "'ayn", 'eye', 'oko', true],
-    ['غ', 'Ghayn', '', 'غَيْمَة', 'ghaymah', 'cloud', 'oblak', true],
-    ['ف', 'Fa', '', 'فِيل', 'fil', 'elephant', 'slon', true],
-    ['ق', 'Qaf', '', 'قَمَر', 'qamar', 'moon', 'mjesec', true],
-    ['ك', 'Kaf', '', 'كِتَاب', 'kitab', 'book', 'knjiga', true],
-    ['ل', 'Lam', '', 'لَيْمُون', 'laymun', 'lemon', 'limun', true],
-    ['م', 'Mim', '', 'مَسْجِد', 'masjid', 'mosque', 'džamija', true],
-    ['ن', 'Nun', '', 'نَجْمَة', 'najmah', 'star', 'zvijezda', true],
-    ['ه', 'Ha', 'the light Ha', 'هِلَال', 'hilal', 'crescent', 'polumjesec', true],
-    ['و', 'Waw', '', 'وَرْدَة', 'wardah', 'rose', 'ruža', false],
-    ['ي', 'Ya', '', 'يَد', 'yad', 'hand', 'ruka', true],
+    ['ض', 'Dad', '', 'ضَوْء', "dav'", 'light', 'svjetlo', true],
+    ['ط', 'Ta', 'debelo t', 'طَائِرَة', "ta'ire", 'aeroplane', 'avion', true],
+    ['ظ', 'Za', 'debelo z', 'ظِلّ', 'zill', 'shade', 'hlad', true],
+    ['ع', 'Ajn', '', 'عَيْن', "'ajn", 'eye', 'oko', true],
+    ['غ', 'Gajn', '', 'غَيْمَة', 'gajme', 'cloud', 'oblak', true],
+    ['ف', 'Fe', '', 'فِيل', 'fil', 'elephant', 'slon', true],
+    ['ق', 'Kaf', '', 'قَمَر', 'kamer', 'moon', 'mjesec', true],
+    ['ك', 'Kef', '', 'كِتَاب', 'kitab', 'book', 'knjiga', true],
+    ['ل', 'Lam', '', 'لَيْمُون', 'lejmun', 'lemon', 'limun', true],
+    ['م', 'Mim', '', 'مَسْجِد', 'mesdžid', 'mosque', 'džamija', true],
+    ['ن', 'Nun', '', 'نَجْمَة', 'nedžme', 'star', 'zvijezda', true],
+    ['ه', 'He', 'tanko h', 'هِلَال', 'hilal', 'crescent', 'polumjesec', true],
+    ['و', 'Vav', '', 'وَرْدَة', 'verde', 'rose', 'ruža', false],
+    ['ي', 'Je', '', 'يَد', 'jed', 'hand', 'ruka', true],
   ].map(([ch, name, note, word, say, en, bs, joins]) => ({ ch, name, note, word, say, en, bs, joins }));
 
   // Each letter's recording on Commons: [the hash folder, the speaker], in
@@ -86,9 +87,15 @@
   };
   const voiceCredit = (i) => {
     const who = VOICE[i][1];
-    return `Voice: ${who.replace('_', ' ')}, Lingua Libre (${LICENCE[who]})`;
+    return `Glas: ${who.replace('_', ' ')}, Lingua Libre (${LICENCE[who]})`;
   };
   const STALL_MS = 12000;
+  /** Bosnian counting: 1 put, 2-4 puta, 5+ puta (11-14 count as 5+). */
+  const plural = (n, one, few, many) => {
+    const t = n % 10;
+    const h = n % 100;
+    return t === 1 && h !== 11 ? one : t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+  };
   const ROUND = 5; // right answers for a full row of stars
 
   /** Alone, at the start, in the middle, at the end; tatweel shows the joins. */
@@ -96,13 +103,13 @@
     l.joins
       ? [l.ch, l.ch + TATWEEL, TATWEEL + l.ch + TATWEEL, TATWEEL + l.ch]
       : [l.ch, l.ch, TATWEEL + l.ch, TATWEEL + l.ch];
-  const FORM_NAMES = ['alone', 'start', 'middle', 'end'];
+  const FORM_NAMES = ['samostalno', 'na početku', 'u sredini', 'na kraju'];
 
   const HARAKAT = [
-    { mark: FATHA, sound: 'ba', name: 'Fatha', hint: 'a little line above: a', colour: '#c4603e' },
-    { mark: KASRA, sound: 'bi', name: 'Kasra', hint: 'a little line below: i', colour: '#2f6fa0' },
-    { mark: DAMMA, sound: 'bu', name: 'Damma', hint: 'a little waw above: u', colour: '#3f8f62' },
-    { mark: SUKUN, sound: 'b', name: 'Sukun', hint: 'a little circle: no vowel', colour: '#7a4c7c' },
+    { mark: FATHA, sound: 'ba', name: 'Fetha', hint: 'crtica iznad: a', colour: '#c4603e' },
+    { mark: KASRA, sound: 'bi', name: 'Kesra', hint: 'crtica ispod: i', colour: '#2f6fa0' },
+    { mark: DAMMA, sound: 'bu', name: 'Damma', hint: 'mali vav iznad: u', colour: '#3f8f62' },
+    { mark: SUKUN, sound: 'b', name: 'Sukun', hint: 'kružić: bez samoglasnika', colour: '#7a4c7c' },
   ];
 
   const C = {
@@ -429,7 +436,7 @@
           });
         }
         setSpeaking(true);
-        if (sound.muted()) toast('The sound is off (top right)');
+        if (sound.muted()) toast('Zvuk je isključen (gore desno)');
       }
       /** Stops the voice without telling anyone. */
       function hush() {
@@ -445,7 +452,7 @@
         if (clip !== c) return;
         hush();
         if (c.onFail) c.onFail();
-        else toast(navigator.onLine ? "The voice couldn't play just now. Try again in a little while." : 'Hearing the letters needs the internet');
+        else toast(navigator.onLine ? 'Glas se sad ne može pustiti. Probaj malo kasnije.' : 'Za slušanje harfova treba internet');
       }
       on(document, 'visibilitychange', () => {
         if (document.hidden) hush();
@@ -493,13 +500,13 @@
       const gridView = make('div', 'na-view', root);
       const head = make('div', 'na-head', gridView);
       const title = make('div', 'na-title', head);
-      title.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24"><path d="${star8(12, 12, 10.5)}" fill="${C.saffron}"/></svg><span>Alif Ba Ta</span><svg viewBox="0 0 24 24" width="24" height="24"><path d="${star8(12, 12, 10.5)}" fill="${C.saffron}"/></svg>`;
-      make('div', 'na-sub', head, 'Tap a letter');
+      title.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24"><path d="${star8(12, 12, 10.5)}" fill="${C.saffron}"/></svg><span>Sufara</span><svg viewBox="0 0 24 24" width="24" height="24"><path d="${star8(12, 12, 10.5)}" fill="${C.saffron}"/></svg>`;
+      make('div', 'na-sub', head, 'Dodirni harf');
       const harakatBtn = button('na-pill', gridView, '', () => openHarakat());
       harakatBtn.style.left = '80px';
       make('span', 'ar', harakatBtn, `ب${FATHA} ب${KASRA} ب${DAMMA}`);
-      make('span', '', harakatBtn, 'Harakat');
-      const listenBtn = button('na-pill', gridView, `${ICON.ear}<span>Listen and find</span>`, () => openListen());
+      make('span', '', harakatBtn, 'Hareketi');
+      const listenBtn = button('na-pill', gridView, `${ICON.ear}<span>Slušaj i pronađi</span>`, () => openListen());
       listenBtn.style.right = '150px';
       const tiles = make('div', 'na-tiles', gridView);
 
@@ -540,7 +547,7 @@
       const credit = make('div', 'na-credit', letterView);
 
       const side = make('div', 'na-side', letterView);
-      make('div', 'na-label', side, 'Four forms: how it joins in a word');
+      make('div', 'na-label', side, 'Četiri oblika: kako se spaja u riječi');
       const forms = make('div', 'na-forms', side);
       const formNodes = FORM_NAMES.map((name) => {
         const f = make('div', 'na-form', forms);
@@ -553,14 +560,14 @@
         });
         return g;
       });
-      make('div', 'na-label', side, 'A word with it');
+      make('div', 'na-label', side, 'Riječ s ovim harfom');
       const word = make('div', 'na-word', side);
       const wordAr = make('div', 'w ar', word);
       wordAr.lang = 'ar';
       const wordT = make('div', 't', word);
       const wordSay = make('div', 'say', wordT);
       const wordMean = make('div', 'mean', wordT);
-      button('na-btn na-go', side, `${ICON.pen}<span>Trace it</span>`, () => openTrace());
+      button('na-btn na-go', side, `${ICON.pen}<span>Piši prstom</span>`, () => openTrace());
 
       const prevBtn = button('na-arrow', root, ICON.left, () => turn(-1));
       prevBtn.style.left = '18px';
@@ -572,7 +579,7 @@
 
       function paintLetter() {
         const l = LETTERS[cur];
-        letterCount.textContent = `Letter ${cur + 1} of ${LETTERS.length}`;
+        letterCount.textContent = `Harf ${cur + 1} od ${LETTERS.length}`;
         bigCh.textContent = l.ch;
         bigName.innerHTML = '';
         make('span', '', bigName, l.name);
@@ -585,7 +592,7 @@
         });
         wordAr.textContent = l.word;
         wordSay.textContent = l.say;
-        wordMean.textContent = `${l.en} · ${l.bs}`;
+        wordMean.textContent = l.bs;
       }
 
       function paintArrows() {
@@ -626,20 +633,20 @@
       const traceView = make('div', 'na-view', root);
       const traceHead = make('div', 'na-head', traceView);
       const traceTitle = make('div', 'na-title', traceHead);
-      const traceSub = make('div', 'na-sub', traceHead, 'Follow the letter with your finger');
+      const traceSub = make('div', 'na-sub', traceHead, 'Prstom prati harf');
       const pad = make('div', 'na-pad', traceView);
       const tbar = make('div', 'na-tbar', traceView);
-      button('na-btn ghost', tbar, `${ICON.clear}<span>Start over</span>`, () => {
+      button('na-btn ghost', tbar, `${ICON.clear}<span>Ispočetka</span>`, () => {
         sound.ui.tap();
         startTrace();
       });
       const tright = make('div', '', tbar);
       tright.style.cssText = 'display:flex;gap:14px;';
-      const againBtn = button('na-btn ghost', tright, `${ICON.pen}<span>Again</span>`, () => {
+      const againBtn = button('na-btn ghost', tright, `${ICON.pen}<span>Opet</span>`, () => {
         sound.ui.tap();
         startTrace();
       });
-      const nextLetterBtn = button('na-btn', tright, `<span>Next letter</span>${ICON.right}`, () => turn(1));
+      const nextLetterBtn = button('na-btn', tright, `<span>Sljedeći harf</span>${ICON.right}`, () => turn(1));
       const doneSay = make('div', 'na-say', traceView);
       const hint = make('div', 'na-hint', traceView);
 
@@ -776,10 +783,10 @@
         traced = false;
         const l = LETTERS[cur];
         traceTitle.innerHTML = '';
-        make('span', '', traceTitle, `Trace ${l.name}`);
+        make('span', '', traceTitle, `Harf ${l.name}`);
         const t = make('span', 'ar', traceTitle, l.ch);
         t.style.fontSize = '34px';
-        traceSub.textContent = 'Follow the letter with your finger';
+        traceSub.textContent = 'Prstom prati harf';
         glyph = placeGlyph(fc.ctx);
         brush = clamp(glyph.size * 0.13, 30, 54);
         buildMask();
@@ -875,7 +882,7 @@
         }
         if (outside > total * 1.2) {
           // Mostly off the letter: say so kindly, and give a clean page.
-          hint.textContent = 'Try to stay on the letter';
+          hint.textContent = 'Pokušaj ostati na harfu';
           hint.style.opacity = '1';
           cancel(hintTimer);
           hintTimer = later(() => {
@@ -895,12 +902,12 @@
         drawGuide(look().bg === '#f4e7c9' ? C.terra : look().bg);
         const n = starsOf(cur);
         doneSay.hidden = false;
-        doneSay.innerHTML = `<span>Well done!</span><span style="display:flex;gap:4px;color:${C.saffron}">${starRow(n, 26)}</span>`;
+        doneSay.innerHTML = `<span>Bravo!</span><span style="display:flex;gap:4px;color:${C.saffron}">${starRow(n, 26)}</span>`;
         animate(doneSay, [{ transform: 'translateX(-50%) scale(.6)', opacity: 0 }, { transform: 'translateX(-50%) scale(1)', opacity: 1 }], {
           duration: 320,
           easing: 'cubic-bezier(.3,1.4,.5,1)',
         });
-        traceSub.textContent = r.traced === 1 ? 'You traced it!' : `You have traced it ${r.traced} times`;
+        traceSub.textContent = r.traced === 1 ? 'Prvi put napisano!' : `Napisano ${r.traced} ${plural(r.traced, 'put', 'puta', 'puta')}`;
         againBtn.hidden = false;
         nextLetterBtn.hidden = cur >= LETTERS.length - 1;
         burst();
@@ -948,8 +955,8 @@
 
       const harakatView = make('div', 'na-view', root);
       const hHead = make('div', 'na-head', harakatView);
-      make('div', 'na-title', hHead, 'Harakat: the little marks');
-      make('div', 'na-sub', hHead, 'They tell us which sound to make');
+      make('div', 'na-title', hHead, 'Hareketi: male oznake');
+      make('div', 'na-sub', hHead, 'Govore nam kako se harf čita');
       const hCards = make('div', 'na-hcards', harakatView);
       HARAKAT.forEach((h) => {
         const card = make('div', 'na-hcard', hCards);
@@ -969,10 +976,10 @@
 
       const listenView = make('div', 'na-view', root);
       const lHead = make('div', 'na-head', listenView);
-      make('div', 'na-title', lHead, 'Listen and find');
-      const lSub = make('div', 'na-sub', lHead, 'Which letter do you hear?');
+      make('div', 'na-title', lHead, 'Slušaj i pronađi');
+      const lSub = make('div', 'na-sub', lHead, 'Koji harf čuješ?');
       const lStars = make('div', 'na-lstars', listenView);
-      const hearBtn = button('na-hearbtn', listenView, `${ICON.hear(54)}<span>Again</span>`, () => {
+      const hearBtn = button('na-hearbtn', listenView, `${ICON.hear(54)}<span>Opet</span>`, () => {
         if (target >= 0) speak(target, { onFail: listenOffline });
       });
       const choiceBox = make('div', 'na-choices', listenView);
@@ -980,7 +987,7 @@
       offBox.hidden = true;
       const offTitle = make('div', 't', offBox);
       const offText = make('div', 's', offBox);
-      button('na-btn', offBox, `${ICON.clear}<span>Try again</span>`, () => {
+      button('na-btn', offBox, `${ICON.clear}<span>Pokušaj opet</span>`, () => {
         sound.ui.tap();
         offBox.hidden = true;
         ask();
@@ -1023,7 +1030,7 @@
           const ch = make('div', 'ch ar', b, LETTERS[i].ch);
           ch.lang = 'ar';
         });
-        lSub.textContent = 'Which letter do you hear?';
+        lSub.textContent = 'Koji harf čuješ?';
         paintLStars();
         askTimer = later(() => speak(target, { onFail: listenOffline }), 350);
       }
@@ -1040,14 +1047,14 @@
           listenStats.right = (Number(listenStats.right) || 0) + 1;
           store.set('listen', listenStats);
           if (rightInRow >= ROUND) {
-            lSub.textContent = 'Well done! A full row of stars';
+            lSub.textContent = 'Bravo! Cijeli red zvjezdica';
             burst(lStars);
             askTimer = later(() => {
               rightInRow = 0;
               ask();
             }, 2600);
           } else {
-            lSub.textContent = `Yes, that is ${LETTERS[i].name}!`;
+            lSub.textContent = `Tačno, to je ${LETTERS[i].name}!`;
             askTimer = later(ask, 1500);
           }
           return;
@@ -1059,7 +1066,7 @@
           duration: 260,
           easing: 'ease-out',
         });
-        lSub.textContent = 'Listen again';
+        lSub.textContent = 'Poslušaj ponovo';
         cancel(askTimer);
         askTimer = later(() => speak(target, { onFail: listenOffline }), 450);
       }
@@ -1068,11 +1075,11 @@
       function listenOffline() {
         cancel(askTimer);
         if (navigator.onLine) {
-          offTitle.textContent = "The voice couldn't play just now";
-          offText.textContent = 'Try again in a little while. Tracing works in the meantime.';
+          offTitle.textContent = 'Glas se sad ne može pustiti';
+          offText.textContent = 'Probaj malo kasnije. Do tada možeš pisati prstom.';
         } else {
-          offTitle.textContent = 'Listening needs the internet';
-          offText.textContent = 'The letters are spoken by real people, and their voices come over the internet. Tracing works without it.';
+          offTitle.textContent = 'Za slušanje treba internet';
+          offText.textContent = 'Harfove izgovaraju pravi ljudi, a njihovi glasovi stižu preko interneta. Pisanje prstom radi i bez njega.';
         }
         offBox.hidden = false;
       }

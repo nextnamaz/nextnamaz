@@ -169,21 +169,21 @@
       divider();
       const clearBtn = btn(tray, 'transition:background .2s ease, color .2s ease;');
       clearBtn.innerHTML = ICON_CLEAR;
-      clearBtn.setAttribute('aria-label', 'Clear the board');
+      clearBtn.setAttribute('aria-label', 'Obriši tablu');
       const tuckBtn = btn(tray);
       tuckBtn.innerHTML = ICON_TUCK;
-      tuckBtn.setAttribute('aria-label', 'Hide the tools');
+      tuckBtn.setAttribute('aria-label', 'Sakrij alat');
 
       // Tucked away, the tray leaves a small tab showing the pen in hand.
       const tab = btn(root, `position:absolute;left:50%;bottom:8px;width:96px;margin-left:-48px;gap:6px;z-index:2;background:${TRAY};border:1.5px solid ${TRAY_LINE};box-sizing:border-box;transition:transform .28s cubic-bezier(.2,.7,.2,1), opacity .2s ease;`);
-      tab.setAttribute('aria-label', 'Show the tools');
+      tab.setAttribute('aria-label', 'Pokaži alat');
       const tabPen = document.createElement('span');
       tabPen.style.cssText = 'display:flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;overflow:hidden;';
       tab.appendChild(tabPen);
       tab.insertAdjacentHTML('beforeend', ICON_UNTUCK);
 
       const bubble = document.createElement('div');
-      bubble.textContent = 'Tap again to clear the board';
+      bubble.textContent = 'Dodirni još jednom da obrišeš tablu';
       bubble.style.cssText =
         'position:absolute;bottom:92px;padding:12px 20px;border-radius:24px;white-space:nowrap;pointer-events:none;z-index:3;' +
         `background:${palette.coral};color:#fff;font:600 19px ${palette.font};` +

@@ -10,12 +10,14 @@
  * Several fingers work at once.
  *
  * Built for the Pi's slow screen: the slime is a height grid, one cell per
- * 4 or so screen pixels, drawn into a small canvas that CSS scales up. Its
- * shine is a few flat colour bands picked by each cell's slope, so the
- * highlights move as it deforms. Only parts that are still moving are worked
- * on (16x16-cell tiles, a budget per frame, at most 30 frames a second), only
- * changed tiles are put on screen, and once everything has settled no frames
- * run at all.
+ * 4 or so screen pixels. Its shine is a few flat colour bands picked by the
+ * slope, so the highlights move as it deforms; that is worked out at twice
+ * the grid's resolution and scaled up smoothly onto a full-resolution
+ * canvas. The slab's outline, the bubbles and the glitter are drawn on top as
+ * crisp shapes at full resolution. Only parts that are still moving are
+ * worked on (16x16-cell tiles, a budget per frame, at most 30 frames a
+ * second), only changed tiles are put on screen, and once everything has
+ * settled no frames run at all.
  *
  * Sound: real recordings, streamed from Wikimedia once per page when the toy
  * first opens with sound on (two requests); nothing is saved on the Pi.
@@ -55,7 +57,13 @@
   const DIFFUSE = 0.08;
   const SETTLED = 0.008;
   const TS = 16; // tile size, cells
-  const SETTLE_MS = 1.2; // time per frame for settling (the rest of the frame paints what changed)
+  const SETTLE_MS = 0.8; // time per frame for settling
+  const BUDGET_MS = 1.8; // for settling and painting together (what fingers just did is painted regardless)
+  const SUB = 2; // shade pixels per cell, each way (the shading code assumes 2)
+  const LQ = 8; // light levels per unit of slope light
+  const NL = 64 * LQ;
+  const STEPS = [-13.5, -7.5, -2.5, 2.5, 7.5, 13.5]; // where one band of shine gives way to the next
+  const SOFT = 0.3; // how soft that step is
   const FRAME_MS = 30;
   const SNAP_PX = 150;
   const FOLD_SPEED = 1100; // px/s
@@ -189,53 +197,84 @@
 
       const NB = BANDS.length;
       const NC = COLOURS.length;
-      const TABLE_PIX = pixel(TABLE[0], TABLE[1], TABLE[2]);
-      // per colour, thick then thin: one pixel per band
-      const lut = new Uint32Array(NC * 2 * NB);
+      const TABLE_CSS = `rgb(${TABLE[0]},${TABLE[1]},${TABLE[2]})`;
+      // The shading's colours: for each body colour, thinness (3 steps), the
+      // window's reflection (4 steps of cover) and light (LQ steps per unit).
+      // The light picks a flat band, with a narrow soft step between bands so
+      // their edges stay smooth when scaled up.
+      const BLOCK = 3 * 4 * NL;
+      const lut = new Uint32Array(NC * BLOCK);
       const glitterOf = new Uint8Array(NC);
+      const css = []; // each colour's bands as fill styles, for the shapes drawn on top
+      const shineOf = (b) => (b >= 5 ? b : b >= 3 ? 5 : 4); // the band where the window reflects
       COLOURS.forEach((c, ci) => {
         const base = rgbOf(c.hex);
         glitterOf[ci] = c.glitter ? 1 : 0;
-        BANDS.forEach((k, b) => {
-          const rgb = tone(base, k);
-          lut[ci * 2 * NB + b] = pixel(...rgb);
-          lut[(ci * 2 + 1) * NB + b] = pixel(...mixRgb(rgb, TABLE, c.clear));
-        });
+        const band = BANDS.map((k) => tone(base, k));
+        css.push(band.map(([r, gg, b]) => `rgb(${r},${gg},${b})`));
+        for (let q = 0; q < NL; q++) {
+          const s = (q + 0.5) / LQ - 32;
+          let f = 0;
+          for (const th of STEPS) f += clamp((s - th) / (2 * SOFT) + 0.5, 0, 1);
+          const b0 = Math.min(NB - 2, Math.floor(f));
+          const lit = mixRgb(band[b0], band[b0 + 1], f - b0);
+          const shine = mixRgb(band[shineOf(b0)], band[shineOf(b0 + 1)], f - b0);
+          for (let cl = 0; cl < 4; cl++) {
+            const rgb = mixRgb(lit, shine, cl / 3);
+            for (let tl = 0; tl < 3; tl++) {
+              const [r, gg, b] = mixRgb(rgb, TABLE, (c.clear * tl) / 2);
+              lut[ci * BLOCK + (tl * 4 + cl) * NL + q] = pixel(r, gg, b);
+            }
+          }
+        }
       });
-      // slope (lit side up) to band
-      const SK = 40;
-      const DK = 15;
-      const KR = 30;
-      const bandOf = new Uint8Array(64);
-      for (let q = 0; q < 64; q++) {
-        const s = q - 32;
-        bandOf[q] = s >= 14 ? 6 : s >= 8 ? 5 : s >= 3 ? 4 : s > -3 ? 3 : s > -8 ? 2 : s > -14 ? 1 : 0;
-      }
+      const SK = 40; // light per unit of slope
+      const DK = 15; // a dent is this much darker per unit of depth
+      const KR = 30; // how far (cells) the slope bends the window's reflection
+      const QK = LQ / 16; // (light summed with weights 9:3:3:1) to a level in the table
+      const QM = 32 * LQ;
+      const THICK = THIN + 0.05;
+      const THIN2 = (THIN + EDGE) / 2;
+      const thinOf = (t) => (t >= THIN ? 0 : t >= THIN2 ? 4 * NL : 8 * NL);
+      const coverOf = (d) => {
+        const k = ((0.5 - d * SUB) * 3 + 0.5) | 0; // a shade pixel wide soft edge
+        return (k < 0 ? 0 : k > 3 ? 3 : k) * NL;
+      };
 
       // -------------------------------------------------------- canvas --
 
       const canvas = document.createElement('canvas');
-      canvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;image-rendering:auto;';
+      canvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none;';
       el.appendChild(canvas);
       const g = canvas.getContext('2d', { alpha: false });
       on(canvas, 'contextmenu', (e) => e.preventDefault());
+      // The shading, SUB pixels a cell each way. It is drawn onto the screen
+      // scaled up smoothly, and never put in the page itself.
+      const shade = document.createElement('canvas');
+      const sg = shade.getContext('2d', { alpha: false });
 
       let W = 0;
       let H = 0;
-      let S = 3;
+      let S = 4; // screen pixels per cell
       let GW = 0;
       let GH = 0;
       let TW = 0;
       let TH = 0;
+      let SW = 0; // shade pixels across
       let T = new Float32Array(0); // thickness now
       let T0 = new Float32Array(0); // thickness at rest
       let cm = new Uint8Array(0); // colour of each cell
       let fixed = new Uint8Array(0); // the colour puddles keep their own colour
       let glit = new Uint8Array(0);
-      let win = new Uint8Array(0); // the window the shine reflects
-      let code = new Uint8Array(0); // each cell's shade as painted: band, 8 if thin, 16 for a bubble; 255 bare table
-      let img = null;
-      let pix = null;
+      let Lc = new Float32Array(0); // each cell's light, from its slope
+      let Wd = new Float32Array(0); // how far (cells) each cell's reflection is from the window; inside below 0
+      let simg = null;
+      let spix = null;
+      let sidx = new Uint16Array(0); // each shade pixel's place in its colour's block: all a new colour needs
+      let flecks = new Int32Array(0);
+      let fleckKey = new Uint8Array(0);
+      let FL = 2; // glitter fleck size, px
+      let FJ = 0.5; // and how far flecks sit off their cell's middle
       let R = 6; // finger radius, cells
       // tiles
       let active = new Uint8Array(0);
@@ -243,8 +282,17 @@
       let actCount = 0;
       let actCursor = 0;
       let visited = new Int32Array(0);
-      let dirty = new Uint8Array(0);
+      let dirty = new Uint8Array(0); // 1: settling, to paint when there is time; 2: a finger moved it, paint now
+      let dirtyN = 0;
+      let paintRow = 0;
       let tick = 0;
+      // the window the shine reflects: two rounded panes, each its middle,
+      // half size less the corner, and the corner's radius, in cells
+      const pane = new Float32Array(10);
+      let winX0 = 0;
+      let winX1 = 0;
+      let winY0 = 0;
+      let winY1 = 0;
       // the colour puddles, in cells
       const swX = new Float32Array(COLOURS.length);
       const swY = new Float32Array(COLOURS.length);
@@ -264,17 +312,19 @@
         S = Math.max(2, Math.round(W / 256));
         GW = Math.max(32, Math.round(W / S));
         GH = Math.max(32, Math.round(H / S));
-        canvas.width = GW;
-        canvas.height = GH;
         R = FINGER_PX / S;
+        FL = Math.max(2, S * 0.5);
+        FJ = S * 0.125;
         const n = GW * GH;
         T = new Float32Array(n);
         T0 = new Float32Array(n);
         cm = new Uint8Array(n).fill(colour);
         fixed = new Uint8Array(n);
         glit = new Uint8Array(n);
-        win = new Uint8Array(n);
-        code = new Uint8Array(n).fill(255);
+        Lc = new Float32Array(n);
+        Wd = new Float32Array(n).fill(2);
+        flecks = new Int32Array(n);
+        fleckKey = new Uint8Array(n);
         TW = Math.ceil(GW / TS);
         TH = Math.ceil(GH / TS);
         active = new Uint8Array(TW * TH);
@@ -283,9 +333,27 @@
         actCursor = 0;
         visited = new Int32Array(TW * TH);
         dirty = new Uint8Array(TW * TH);
-        img = g.createImageData(GW, GH);
-        pix = new Uint32Array(img.data.buffer);
-        pix.fill(TABLE_PIX);
+        runs = new Int32Array(TW * TH * 4);
+        dirtyN = 0;
+        paintRow = 0;
+
+        // the screen, at full resolution
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.imageSmoothingEnabled = true;
+        g.imageSmoothingQuality = 'high';
+        g.fillStyle = TABLE_CSS;
+        g.fillRect(0, 0, W, H);
+        SW = GW * SUB;
+        shade.width = SW;
+        shade.height = GH * SUB;
+        simg = sg.createImageData(SW, GH * SUB);
+        spix = new Uint32Array(simg.data.buffer);
+        sidx = new Uint16Array(SW * GH * SUB);
+        spix.fill(lut[colour * BLOCK + 8 * NL + QM]);
+        sg.putImageData(simg, 0, 0);
 
         // the slab: a rounded, slightly lumpy blob with a thick soft edge, and
         // room round it to pull strands out into
@@ -324,22 +392,22 @@
         const paneW = rx * 0.34;
         const paneH = ry * 0.26;
         const gap = 7 / S;
+        const wx0 = cx - rx * 0.72;
         const wy = cy - ry * 0.62;
-        for (const wx of [cx - rx * 0.72, cx - rx * 0.72 + paneW + gap]) {
-          const cr = Math.min(paneW, paneH) * 0.35;
-          for (let y = Math.max(1, Math.floor(wy)); y <= Math.min(GH - 2, Math.ceil(wy + paneH)); y++) {
-            for (let x = Math.max(1, Math.floor(wx)); x <= Math.min(GW - 2, Math.ceil(wx + paneW)); x++) {
-              const ex = Math.max(0, wx + cr - x, x - (wx + paneW - cr));
-              const ey = Math.max(0, wy + cr - y, y - (wy + paneH - cr));
-              if (ex * ex + ey * ey <= cr * cr) win[y * GW + x] = 1;
-            }
-          }
+        const cr = Math.min(paneW, paneH) * 0.35;
+        for (let k = 0; k < 2; k++) {
+          const wx = wx0 + k * (paneW + gap);
+          pane.set([wx + paneW / 2, wy + paneH / 2, paneW / 2 - cr, paneH / 2 - cr, cr], k * 5);
         }
+        winX0 = wx0 - 2;
+        winX1 = wx0 + 2 * paneW + gap + 2;
+        winY0 = wy - 2;
+        winY1 = wy + paneH + 2;
         // the colour puddles, down the right
         swR = 19 / S;
-        const sx = (W - 40) / S;
-        const y0 = (TOP_PX + 30) / S;
-        const y1 = (H - 34) / S;
+        const sx = (W - 40) / S - 0.5;
+        const y0 = (TOP_PX + 30) / S - 0.5;
+        const y1 = (H - 34) / S - 0.5;
         for (let k = 0; k < NC; k++) {
           swX[k] = sx;
           swY[k] = y0 + ((y1 - y0) * k) / (NC - 1);
@@ -373,79 +441,329 @@
       }
 
       // ------------------------------------------------------ drawing --
+      //
+      // Cell x's middle is at screen pixel (x + 0.5) * S. The shading is
+      // worked out SUB times finer than the cells, then drawn scaled up
+      // smoothly; on top, at full resolution: glitter, bubbles, and the bare
+      // table round the slime up to a smooth outline.
 
-      /** Shades cells x0..x1, y0..y1 by their slope, draws the bubbles there, and puts them on screen. */
+      /** How far (cells) the point (x, y) is outside the window; below 0 inside. */
+      function winDist(x, y) {
+        let best = 2;
+        for (let o = 0; o < 10; o += 5) {
+          const qx = Math.abs(x - pane[o]) - pane[o + 2];
+          const qy = Math.abs(y - pane[o + 1]) - pane[o + 3];
+          const ox = qx > 0 ? qx : 0;
+          const oy = qy > 0 ? qy : 0;
+          const d = Math.sqrt(ox * ox + oy * oy) + Math.min(qx > qy ? qx : qy, 0) - pane[o + 4];
+          if (d < best) best = d;
+        }
+        return best < -2 ? -2 : best;
+      }
+
+      /** Shades cells x0..x1, y0..y1 by their slope and puts them on screen, with what lies on top. */
       function paint(x0, y0, x1, y1) {
-        x0 = Math.max(1, x0);
-        y0 = Math.max(1, y0);
-        x1 = Math.min(GW - 2, x1);
-        y1 = Math.min(GH - 2, y1);
+        shadeCells(x0, y0, x1, y1);
+        show(x0, y0, x1, y1);
+      }
+
+      /**
+       * Shades cells x0..x1, y0..y1 into the shade canvas. A frame shades
+       * everything before it draws any of it: writing to the shade canvas
+       * after drawing from it would copy the whole canvas each time.
+       */
+      function shadeCells(x0, y0, x1, y1) {
+        if (x0 < 1) x0 = 1;
+        if (y0 < 1) y0 = 1;
+        if (x1 > GW - 2) x1 = GW - 2;
+        if (y1 > GH - 2) y1 = GH - 2;
         if (x1 < x0 || y1 < y0) return;
-        for (let y = y0; y <= y1; y++) {
-          let i = y * GW + x0;
-          for (let x = x0; x <= x1; x++, i++) {
-            const t = T[i];
-            if (t < EDGE) {
-              pix[i] = TABLE_PIX;
-              code[i] = 255;
-              continue;
-            }
+        // each cell's light, and where its reflection comes from, a little beyond
+        const la = Math.max(1, x0 - 2);
+        const lb = Math.min(GW - 2, x1 + 2);
+        const lyb = Math.min(GH - 2, y1 + 2);
+        for (let y = Math.max(1, y0 - 2); y <= lyb; y++) {
+          let i = y * GW + la;
+          for (let x = la; x <= lb; x++, i++) {
             const gx = T[i + 1] - T[i - 1];
             const gy = T[i + GW] - T[i - GW];
-            // lit by its slope, darker where pressed in
-            const sunk = t - T0[i];
-            let q = ((gx + gy) * SK + (sunk < 0 ? sunk * DK : 0) + 32.5) | 0;
-            q = q < 0 ? 0 : q > 63 ? 63 : q;
-            let b = bandOf[q];
-            if (b < 5) {
-              // the window's reflection, bent by the slope
-              const rx = (x + gx * KR) | 0;
-              const ry = (y + gy * KR) | 0;
-              if (rx > 0 && ry > 0 && rx < GW && ry < GH && win[ry * GW + rx]) b = b >= 3 ? 5 : 4;
-            }
-            const c = cm[i];
-            const thin = t < THIN ? 1 : 0;
-            code[i] = (thin << 3) | b;
-            if (glit[i] && glitterOf[c]) b = b >= 4 ? 6 : b + 1;
-            pix[i] = lut[(c * 2 + thin) * NB + b];
+            const sunk = T[i] - T0[i];
+            Lc[i] = (gx + gy) * SK + (sunk < 0 ? sunk * DK : 0);
+            const wx = x + gx * KR;
+            const wy = y + gy * KR;
+            Wd[i] = wx > winX0 && wx < winX1 && wy > winY0 && wy < winY1 ? winDist(wx, wy) : 2;
           }
+        }
+        // the shade pixels, SUB x SUB (2 x 2) a cell: each weighs its four
+        // nearest cells 9:3:3:1, so light, thinness and reflection run
+        // smoothly from cell to cell
+        const sa = Math.max(1, x0 - 1);
+        const sb = Math.min(GW - 2, x1 + 1);
+        const ta = Math.max(1, y0 - 1);
+        const tb = Math.min(GH - 2, y1 + 1);
+        for (let y = ta; y <= tb; y++) {
+          let i = y * GW + sa;
+          let p = y * SUB * SW + sa * SUB;
+          for (let x = sa; x <= sb; x++, i++, p += SUB) {
+            const n = i - GW;
+            const s = i + GW;
+            const lc3 = 3 * Lc[i];
+            const mw = Lc[i - 1] + lc3;
+            const me = lc3 + Lc[i + 1];
+            const ln3 = 3 * Lc[n];
+            const ls3 = 3 * Lc[s];
+            let q0 = ((Lc[n - 1] + ln3 + 3 * mw) * QK + QM) | 0;
+            let q1 = ((ln3 + Lc[n + 1] + 3 * me) * QK + QM) | 0;
+            let q2 = ((3 * mw + Lc[s - 1] + ls3) * QK + QM) | 0;
+            let q3 = ((3 * me + ls3 + Lc[s + 1]) * QK + QM) | 0;
+            q0 = q0 < 0 ? 0 : q0 >= NL ? NL - 1 : q0;
+            q1 = q1 < 0 ? 0 : q1 >= NL ? NL - 1 : q1;
+            q2 = q2 < 0 ? 0 : q2 >= NL ? NL - 1 : q2;
+            q3 = q3 < 0 ? 0 : q3 >= NL ? NL - 1 : q3;
+            const tc = T[i];
+            if (tc < THICK || T[i - 1] < THICK || T[i + 1] < THICK || T[n] < THICK || T[s] < THICK) {
+              const tc3 = 3 * tc;
+              const tw = T[i - 1] + tc3;
+              const te = tc3 + T[i + 1];
+              const tn3 = 3 * T[n];
+              const ts3 = 3 * T[s];
+              q0 += thinOf((T[n - 1] + tn3 + 3 * tw) * 0.0625);
+              q1 += thinOf((tn3 + T[n + 1] + 3 * te) * 0.0625);
+              q2 += thinOf((3 * tw + T[s - 1] + ts3) * 0.0625);
+              q3 += thinOf((3 * te + ts3 + T[s + 1]) * 0.0625);
+            }
+            const wc = Wd[i];
+            if (wc < 1 || Wd[i - 1] < 1 || Wd[i + 1] < 1 || Wd[n] < 1 || Wd[s] < 1) {
+              const wc3 = 3 * wc;
+              const ww = Wd[i - 1] + wc3;
+              const we = wc3 + Wd[i + 1];
+              const wn3 = 3 * Wd[n];
+              const ws3 = 3 * Wd[s];
+              q0 += coverOf((Wd[n - 1] + wn3 + 3 * ww) * 0.0625);
+              q1 += coverOf((wn3 + Wd[n + 1] + 3 * we) * 0.0625);
+              q2 += coverOf((3 * ww + Wd[s - 1] + ws3) * 0.0625);
+              q3 += coverOf((3 * we + ws3 + Wd[s + 1]) * 0.0625);
+            }
+            const base = cm[i] * BLOCK;
+            sidx[p] = q0;
+            spix[p] = lut[base + q0];
+            sidx[p + 1] = q1;
+            spix[p + 1] = lut[base + q1];
+            sidx[p + SW] = q2;
+            spix[p + SW] = lut[base + q2];
+            sidx[p + SW + 1] = q3;
+            spix[p + SW + 1] = lut[base + q3];
+          }
+        }
+        sg.putImageData(simg, 0, 0, sa * SUB, ta * SUB, (sb - sa + 1) * SUB, (tb - ta + 1) * SUB);
+      }
+
+      /** Puts cells x0..x1, y0..y1 on screen: the shading scaled up, and what lies on top. */
+      function show(x0, y0, x1, y1) {
+        if (x0 < 1) x0 = 1;
+        if (y0 < 1) y0 = 1;
+        if (x1 > GW - 2) x1 = GW - 2;
+        if (y1 > GH - 2) y1 = GH - 2;
+        if (x1 < x0 || y1 < y0) return;
+        g.save();
+        g.beginPath();
+        g.rect(x0 * S, y0 * S, (x1 - x0 + 1) * S, (y1 - y0 + 1) * S);
+        g.clip();
+        drawShade(x0 - 1, y0 - 1, x1 + 1, y1 + 1);
+        overlay(x0, y0, x1, y1);
+        g.restore();
+      }
+
+      /** The shading of cells x0..x1, y0..y1, scaled up onto the screen. */
+      function drawShade(x0, y0, x1, y1) {
+        if (x0 < 0) x0 = 0;
+        if (y0 < 0) y0 = 0;
+        if (x1 > GW - 1) x1 = GW - 1;
+        if (y1 > GH - 1) y1 = GH - 1;
+        const w = x1 - x0 + 1;
+        const h = y1 - y0 + 1;
+        g.drawImage(shade, x0 * SUB, y0 * SUB, w * SUB, h * SUB, x0 * S, y0 * S, w * S, h * S);
+      }
+
+      // The cells overlay() visits on a row: all of x0..x1, or while the
+      // colour spreads, only those in its ring (up to two spans a row).
+      let ringOn = false;
+      let ringX = 0;
+      let ringY = 0;
+      let ringIn = 0;
+      let ringOut = 0;
+      const spanLo = new Int32Array(2);
+      const spanHi = new Int32Array(2);
+      let spanN = 0;
+      function addSpan(a, b, x0, x1) {
+        if (a < x0) a = x0;
+        if (b > x1) b = x1;
+        if (b >= a) {
+          spanLo[spanN] = a;
+          spanHi[spanN] = b;
+          spanN++;
+        }
+      }
+      function rowSpans(y, x0, x1) {
+        spanN = 0;
+        if (!ringOn) {
+          addSpan(x0, x1, x0, x1);
+          return;
+        }
+        const dy = y - ringY;
+        const out = ringOut * ringOut - dy * dy;
+        if (out < 0) return;
+        const ho = Math.sqrt(out);
+        const inn = ringIn > 0 ? ringIn * ringIn - dy * dy : -1;
+        if (inn <= 0) {
+          addSpan(Math.ceil(ringX - ho), Math.floor(ringX + ho), x0, x1);
+          return;
+        }
+        const hi = Math.sqrt(inn);
+        addSpan(Math.ceil(ringX - ho), Math.floor(ringX - hi), x0, x1);
+        addSpan(Math.ceil(ringX + hi), Math.floor(ringX + ho), x0, x1);
+      }
+
+      /** What lies on the shading over cells x0..x1, y0..y1: glitter, bubbles, and the bare table round the slime. */
+      function overlay(x0, y0, x1, y1) {
+        // glitter: a crisp fleck in each glittery cell, brightest where lit
+        let nf = 0;
+        let keys = 0;
+        for (let y = y0; y <= y1; y++) {
+          rowSpans(y, x0, x1);
+          for (let k = 0; k < spanN; k++) {
+            let i = y * GW + spanLo[k];
+            for (let x = spanLo[k]; x <= spanHi[k]; x++, i++) {
+              if (!glit[i] || !glitterOf[cm[i]] || T[i] < THIN) continue;
+              const key = cm[i] * 2 + (Lc[i] > -2.5 ? 1 : 0);
+              flecks[nf] = i;
+              fleckKey[nf++] = key;
+              keys |= 1 << key;
+            }
+          }
+        }
+        for (let key = 0; keys; key++) {
+          if (!(keys & (1 << key))) continue;
+          keys &= ~(1 << key);
+          g.beginPath();
+          for (let k = 0; k < nf; k++) {
+            if (fleckKey[k] !== key) continue;
+            const i = flecks[k];
+            const h = Math.imul(i, 2654435761) >>> 0;
+            const fx = ((i % GW) + 0.5) * S + (((h >>> 5) & 3) - 1.5) * FJ;
+            const fy = (((i / GW) | 0) + 0.5) * S + (((h >>> 9) & 3) - 1.5) * FJ;
+            g.rect(fx - FL / 2, fy - FL / 2, FL, FL);
+          }
+          g.fillStyle = css[key >> 1][key & 1 ? 6 : 4];
+          g.fill();
         }
         for (let k = 0; k < nb; k++) {
           const r = br[k];
-          if (bx[k] + r < x0 || bx[k] - r > x1 || by[k] + r < y0 || by[k] - r > y1) continue;
-          drawBubble(k, x0, y0, x1, y1);
+          if (bx[k] + r < x0 - 1 || bx[k] - r > x1 + 1 || by[k] + r < y0 - 1 || by[k] - r > y1 + 1) continue;
+          if (ringOn) {
+            const d = Math.hypot(bx[k] - ringX, by[k] - ringY);
+            if (d + r < ringIn || d - r > ringOut) continue;
+          }
+          drawBubble(k);
         }
-        g.putImageData(img, 0, 0, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
-      }
-
-      /** An air bubble: a lighter disc with a dark rim and a white glint, clipped to the painted cells. */
-      function drawBubble(k, x0, y0, x1, y1) {
-        const cx = bx[k];
-        const cy = by[k];
-        const r = br[k];
-        const r2 = r * r;
-        const ri = (r - 1.1) * (r - 1.1);
-        const gx = cx - r * 0.38;
-        const gy = cy - r * 0.38;
-        const gr = Math.max(0.7, r * 0.28) ** 2;
-        const ya = Math.max(y0, Math.floor(cy - r));
-        const yb = Math.min(y1, Math.ceil(cy + r));
-        const xa = Math.max(x0, Math.floor(cx - r));
-        const xb = Math.min(x1, Math.ceil(cx + r));
+        // the table, up to where the slime ends: between each four cells'
+        // middles, the part thinner than EDGE, its edge where the thickness
+        // crosses EDGE (whole squares of bare table go in as runs)
+        g.beginPath();
+        const ya = Math.max(0, y0 - 1);
+        const yb = Math.min(GH - 2, y1);
+        const xa = Math.max(0, x0 - 1);
+        const xb = Math.min(GW - 2, x1);
         for (let y = ya; y <= yb; y++) {
-          for (let x = xa; x <= xb; x++) {
-            const d2 = (x - cx) ** 2 + (y - cy) ** 2;
-            if (d2 > r2) continue;
-            const i = y * GW + x;
-            if (T[i] < EDGE) continue;
-            const base = cm[i] * 2 * NB;
-            const glint = (x - gx) ** 2 + (y - gy) ** 2 < gr;
-            // a lighter inside, the rim lit at the top left and shaded at the bottom right
-            const b = glint ? 6 : d2 > ri ? (x - cx + y - cy > 0 ? 1 : 5) : 4;
-            code[i] = 16 | b;
-            pix[i] = lut[base + b];
+          rowSpans(y + 0.5, xa, xb);
+          for (let k = 0; k < spanN; k++) {
+            const hi = spanHi[k];
+            let run = -1;
+            let i = y * GW + spanLo[k];
+            for (let x = spanLo[k]; x <= hi; x++, i++) {
+              const a = T[i] < EDGE;
+              const b = T[i + 1] < EDGE;
+              const c = T[i + GW + 1] < EDGE;
+              const d = T[i + GW] < EDGE;
+              if (a && b && c && d) {
+                if (run < 0) run = x;
+                continue;
+              }
+              if (run >= 0) {
+                g.rect((run + 0.5) * S, (y + 0.5) * S, (x - run) * S, S);
+                run = -1;
+              }
+              if (a || b || c || d) outline(i, x, y, a, b, c, d);
+            }
+            if (run >= 0) g.rect((run + 0.5) * S, (y + 0.5) * S, (hi + 1 - run) * S, S);
           }
         }
+        g.fillStyle = TABLE_CSS;
+        g.fill();
+      }
+
+      /** How far from inside cell ip towards outside cell iq the slime ends, 0..1. */
+      function cut(ip, iq) {
+        const tp = T[ip];
+        let drop = tp - T[iq];
+        // bare table beyond: carry on the slope from further in, as the slime would
+        if (T[iq] <= 0.001) {
+          const d2 = T[2 * ip - iq] - tp;
+          if (d2 > drop) drop = d2;
+        }
+        const f = (tp - EDGE) / drop;
+        return f < 0 ? 0 : f > 1 ? 1 : f;
+      }
+
+      let firstPt = true;
+      function pt(x, y) {
+        if (firstPt) g.moveTo(x, y);
+        else g.lineTo(x, y);
+        firstPt = false;
+      }
+      /** The bare part of the square between cells i, i+1, i+GW+1, i+GW (a..d: which of them are bare). */
+      function outline(i, x, y, a, b, c, d) {
+        const X0 = (x + 0.5) * S;
+        const Y0 = (y + 0.5) * S;
+        const X1 = X0 + S;
+        const Y1 = Y0 + S;
+        const j = i + GW;
+        firstPt = true;
+        if (a) pt(X0, Y0);
+        if (a !== b) pt(a ? X1 - cut(i + 1, i) * S : X0 + cut(i, i + 1) * S, Y0);
+        if (b) pt(X1, Y0);
+        if (b !== c) pt(X1, b ? Y1 - cut(j + 1, i + 1) * S : Y0 + cut(i + 1, j + 1) * S);
+        if (c) pt(X1, Y1);
+        if (c !== d) pt(c ? X0 + cut(j, j + 1) * S : X1 - cut(j + 1, j) * S, Y1);
+        if (d) pt(X0, Y1);
+        if (d !== a) pt(X0, d ? Y0 + cut(i, j) * S : Y1 - cut(j, i) * S);
+        g.closePath();
+      }
+
+      /** An air bubble: a lighter disc, its rim shaded at the bottom right and lit at the top left, and a glint. */
+      function drawBubble(k) {
+        const x = (bx[k] + 0.5) * S;
+        const y = (by[k] + 0.5) * S;
+        const r = br[k] * S;
+        const col = css[cm[Math.round(by[k]) * GW + Math.round(bx[k])]];
+        const lw = clamp(r * 0.16, 1.5, 3);
+        g.fillStyle = col[4];
+        g.beginPath();
+        g.arc(x, y, r, 0, TAU);
+        g.fill();
+        g.lineWidth = lw;
+        g.strokeStyle = col[1];
+        g.beginPath();
+        g.arc(x, y, r - lw / 2, -Math.PI / 4, (Math.PI * 3) / 4);
+        g.stroke();
+        g.strokeStyle = col[5];
+        g.beginPath();
+        g.arc(x, y, r - lw / 2, (Math.PI * 3) / 4, (Math.PI * 7) / 4);
+        g.stroke();
+        g.fillStyle = col[6];
+        g.beginPath();
+        g.arc(x - r * 0.38, y - r * 0.38, Math.max(1.5, r * 0.26), 0, TAU);
+        g.fill();
       }
 
       // -------------------------------------------------------- tiles --
@@ -459,7 +777,8 @@
         for (let ty = ua; ty <= ub; ty++) {
           for (let tx = ta; tx <= tb; tx++) {
             const t = ty * TW + tx;
-            dirty[t] = 1;
+            if (!dirty[t]) dirtyN++;
+            dirty[t] = 2;
             if (!active[t]) {
               active[t] = 1;
               visited[t] = tick;
@@ -504,7 +823,10 @@
             if (a > dev) dev = a;
           }
         }
-        dirty[t] = 1;
+        if (!dirty[t]) {
+          dirty[t] = 1;
+          dirtyN++;
+        }
         if (dev >= SETTLED) return false;
         for (let y = y0; y <= y1; y++) T.set(T0.subarray(y * GW + x0, y * GW + x1 + 1), y * GW + x0);
         return true;
@@ -524,18 +846,44 @@
         }
       }
 
-      /** Puts every changed tile on screen, a run of neighbouring tiles at a time. */
-      function paintDirty() {
-        for (let ty = 0; ty < TH; ty++) {
-          let tx = 0;
-          while (tx < TW) {
-            if (!dirty[ty * TW + tx]) {
-              tx++;
-              continue;
+      /**
+       * Puts changed tiles on screen, a run of neighbouring tiles at a time:
+       * what fingers just moved first, then settling tiles while there is time.
+       */
+      let runs = new Int32Array(0);
+      let nRuns = 0;
+      function paintDirty(until) {
+        nRuns = 0;
+        shadeDirty(until);
+        if (wave) showWave();
+        for (let k = 0; k < nRuns * 4; k += 4) show(runs[k], runs[k + 1], runs[k + 2], runs[k + 3]);
+      }
+      function shadeDirty(until) {
+        for (let pass = 2; pass >= 1; pass--) {
+          for (let k = 0; k < TH; k++) {
+            const ty = pass === 2 ? k : (paintRow + k) % TH;
+            let tx = 0;
+            while (tx < TW) {
+              if (dirty[ty * TW + tx] < pass) {
+                tx++;
+                continue;
+              }
+              const a = tx;
+              while (tx < TW && tx - a < 4 && dirty[ty * TW + tx] >= pass) {
+                dirty[ty * TW + tx++] = 0;
+                dirtyN--;
+              }
+              const o = nRuns++ * 4;
+              runs[o] = a * TS;
+              runs[o + 1] = ty * TS;
+              runs[o + 2] = tx * TS - 1;
+              runs[o + 3] = ty * TS + TS - 1;
+              shadeCells(runs[o], runs[o + 1], runs[o + 2], runs[o + 3]);
             }
-            const a = tx;
-            while (tx < TW && dirty[ty * TW + tx]) dirty[ty * TW + tx++] = 0;
-            paint(a * TS, ty * TS, tx * TS - 1, ty * TS + TS - 1);
+            if (pass === 1 && performance.now() > until) {
+              paintRow = (ty + 1) % TH;
+              return;
+            }
           }
         }
       }
@@ -761,7 +1109,7 @@
       let waveY = 0;
       let waveMax = 0;
 
-      /** The new colour spreads out from the puddle that was tapped. */
+      /** The new colour spreads out from the puddle that was tapped: recoloured, not shaded again. */
       function waveStep() {
         const r0 = waveR;
         const r1 = waveR + 8;
@@ -769,35 +1117,94 @@
         const yb = Math.min(GH - 2, Math.ceil(waveY + r1));
         let xa = GW;
         let xb = 0;
-        for (let y = ya; y <= yb; y++) {
-          const dy = y - waveY;
-          const out = r1 * r1 - dy * dy;
-          if (out < 0) continue;
-          const ho = Math.sqrt(out);
-          const inn = r0 * r0 - dy * dy;
-          const hi = inn > 0 ? Math.sqrt(inn) : -1;
-          // the ring's cells on this row: one span, or two either side of what is done already
-          for (let side = 0; side < 2; side++) {
-            const lo = Math.max(1, Math.ceil(side ? (hi < 0 ? waveX - ho : waveX + hi) : waveX - ho));
-            const up = Math.min(GW - 2, Math.floor(side ? waveX + ho : hi < 0 ? waveX - ho - 1 : waveX - hi));
-            if (up < lo) continue;
-            if (lo < xa) xa = lo;
-            if (up > xb) xb = up;
-            let i = y * GW + lo;
-            for (let x = lo; x <= up; x++, i++) {
-              if (fixed[i]) continue;
-              cm[i] = waveC;
-              const c = code[i];
-              if (c === 255) continue;
-              let band = c & 7;
-              if (!(c & 16) && glit[i] && glitterOf[waveC]) band = band >= 4 ? 6 : band + 1;
-              pix[i] = lut[(waveC * 2 + ((c >> 3) & 1)) * NB + band];
+        ringOn = true;
+        ringX = waveX;
+        ringY = waveY;
+        ringIn = r0;
+        ringOut = r1;
+        for (let ys = ya; ys <= yb; ys += 8) {
+          const ye = Math.min(yb, ys + 7);
+          let la = GW;
+          let lb = -1;
+          let ra = GW;
+          let rb = -1;
+          for (let y = ys; y <= ye; y++) {
+            rowSpans(y, 1, GW - 2);
+            for (let k = 0; k < spanN; k++) {
+              const lo = spanLo[k];
+              const up = spanHi[k];
+              if (k === 0) {
+                if (lo < la) la = lo;
+                if (up > lb) lb = up;
+              } else {
+                if (lo < ra) ra = lo;
+                if (up > rb) rb = up;
+              }
+              let i = y * GW + lo;
+              let p = y * SUB * SW + lo * SUB;
+              for (let x = lo; x <= up; x++, i++, p += SUB) {
+                if (fixed[i]) continue;
+                cm[i] = waveC;
+                const base = waveC * BLOCK;
+                spix[p] = lut[base + sidx[p]];
+                spix[p + 1] = lut[base + sidx[p + 1]];
+                spix[p + SW] = lut[base + sidx[p + SW]];
+                spix[p + SW + 1] = lut[base + sidx[p + SW + 1]];
+              }
             }
           }
+          if (lb >= la) sg.putImageData(simg, 0, 0, la * SUB, ys * SUB, (lb - la + 1) * SUB, (ye - ys + 1) * SUB);
+          if (rb >= ra) sg.putImageData(simg, 0, 0, ra * SUB, ys * SUB, (rb - ra + 1) * SUB, (ye - ys + 1) * SUB);
+          xa = Math.min(xa, la, ra);
+          xb = Math.max(xb, lb, rb);
         }
-        if (xb >= xa) g.putImageData(img, 0, 0, xa, ya, xb - xa + 1, yb - ya + 1);
+        ringOn = false;
+        wave = xb >= xa;
+        wx0 = xa;
+        wx1 = xb;
+        wy0 = ya;
+        wy1 = yb;
+        wr0 = r0;
+        wr1 = r1;
         waveR = r1;
         if (r0 > waveMax) waveR = -1;
+      }
+
+      // the ring the colour spread over this frame, to put on screen
+      let wave = false;
+      let wx0 = 0;
+      let wx1 = 0;
+      let wy0 = 0;
+      let wy1 = 0;
+      let wr0 = 0;
+      let wr1 = 0;
+      /** On screen: only inside the ring (overlapping the last one a little). */
+      function showWave() {
+        wave = false;
+        const xa = wx0;
+        const xb = wx1;
+        const ya = wy0;
+        const yb = wy1;
+        const r0 = wr0;
+        const r1 = wr1;
+        ringOn = true;
+        ringX = waveX;
+        ringY = waveY;
+        {
+          const cx = (waveX + 0.5) * S;
+          const cy = (waveY + 0.5) * S;
+          g.save();
+          g.beginPath();
+          g.arc(cx, cy, r1 * S, 0, TAU);
+          if (r0 > 1) g.arc(cx, cy, (r0 - 1) * S, 0, TAU, true);
+          g.clip();
+          drawShade(xa - 1, ya - 1, xb + 1, yb + 1);
+          ringIn = r0 - 2.5;
+          ringOut = r1 + 1.5;
+          overlay(Math.max(1, xa - 1), Math.max(1, ya - 1), Math.min(GW - 2, xb + 1), Math.min(GH - 2, yb + 1));
+          g.restore();
+        }
+        ringOn = false;
       }
 
       function recolour(k, fromX, fromY) {
@@ -818,6 +1225,8 @@
       const fingers = new Map();
       let raf = 0;
       let lastStep = 0;
+      let frameNow = 0;
+      const workEach = (f) => work(f, frameNow);
       function frame(now) {
         raf = 0;
         if (disposed || !GW) return;
@@ -827,11 +1236,13 @@
         }
         tick += clamp(Math.round((now - lastStep) / 33.3), 1, 4);
         lastStep = now;
-        fingers.forEach((f) => work(f, now));
-        settleSome(performance.now() + SETTLE_MS);
+        frameNow = now;
+        fingers.forEach(workEach);
+        const t0 = performance.now();
+        settleSome(t0 + SETTLE_MS);
         if (waveR >= 0) waveStep();
-        paintDirty();
-        if (fingers.size || actCount || waveR >= 0) raf = requestAnimationFrame(frame);
+        paintDirty(t0 + BUDGET_MS);
+        if (fingers.size || actCount || waveR >= 0 || dirtyN) raf = requestAnimationFrame(frame);
       }
       function wake() {
         if (raf || disposed) return;
@@ -843,6 +1254,8 @@
 
       let rect = canvas.getBoundingClientRect();
       const HIST = 8;
+      const cellX = (cx) => (((cx - rect.left) / rect.width) * W) / S - 0.5;
+      const cellY = (cy) => (((cy - rect.top) / rect.height) * H) / S - 0.5;
 
       const restAt = (x, y) => {
         const xi = Math.round(x);
@@ -898,8 +1311,8 @@
         } catch {
           /* fine without */
         }
-        const x = ((e.clientX - rect.left) * GW) / rect.width;
-        const y = ((e.clientY - rect.top) * GH) / rect.height;
+        const x = cellX(e.clientX);
+        const y = cellY(e.clientY);
         let swatch = -1;
         for (let k = 0; k < NC; k++) if ((x - swX[k]) ** 2 + (y - swY[k]) ** 2 < (swR * 1.5) ** 2) swatch = k;
         const now = performance.now();
@@ -939,8 +1352,8 @@
       on(canvas, 'pointermove', (e) => {
         const f = fingers.get(e.pointerId);
         if (!f) return;
-        const x = ((e.clientX - rect.left) * GW) / rect.width;
-        const y = ((e.clientY - rect.top) * GH) / rect.height;
+        const x = cellX(e.clientX);
+        const y = cellY(e.clientY);
         const now = performance.now();
         const d = Math.hypot(x - f.x, y - f.y) * S;
         const dt = Math.max(1, now - f.lastT);
@@ -1142,6 +1555,8 @@
         });
         voices.clear();
         canvas.remove();
+        shade.width = 0;
+        shade.height = 0;
         ctx.setBusy(false);
       };
     },

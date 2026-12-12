@@ -1928,14 +1928,14 @@
         const burnt = nuts.filter((n) => n.r >= 1.45).length;
         const open = nuts.filter((n) => n.open && n.r < 1.45).length;
         if (burnt >= 3) {
-          banner('A bit too long', 'Burnt kesten go to the birds. Fresh ones are in the pan.');
+          banner('Malo su zagorjeli', 'Zagorjeli kesteni idu pticama. Novi su već u tavi.');
           freshNuts();
         } else if (open >= 6) {
           pan.done = true;
           pan.steam = 25;
           hearth.batches++;
           dirty = true;
-          banner('Kesten, roasted just right', `Batch ${hearth.batches}. Tap the pan to eat them.`);
+          banner('Kesteni su taman pečeni', `${hearth.batches}. tura. Dodirni tavu da ih pojedeš.`);
           readyChime();
         }
       }
@@ -2075,7 +2075,7 @@
       function dzArrived() {
         if (dz.at !== 'rest') return;
         if (dz.over) {
-          banner('It boiled over', 'Fresh water and coffee are in. Take it off when the foam rises.');
+          banner('Kafa je pobjegla', 'Nova voda i kafa su unutra. Skloni džezvu kad se digne pjena.');
           dz.over = false;
           dz.h = 0;
           dz.rang = false;
@@ -2086,7 +2086,7 @@
           dirty = true;
           dz.h = 0;
           dz.rang = false;
-          banner('Coffee is poured', `Fildžan number ${hearth.cups}. Prijatno!`);
+          banner('Kafa je nasuta', `${hearth.cups}. fildžan. Prijatno!`);
           clink();
         }
       }
@@ -2777,7 +2777,7 @@
           g.globalAlpha = clamp(Math.min((11 - hintLife) / 0.6, hintLife / 0.8), 0, 1);
           g.font = L.smallFont;
           g.fillStyle = '#e0bd94';
-          g.fillText('Drag a log onto the fire  ·  tap the pan or the džezva  ·  pet the cat', L.cx, L.clockY);
+          g.fillText('Prevuci cjepanicu u vatru  ·  dodirni tavu ili džezvu  ·  pomazi mačku', L.cx, L.clockY);
           g.globalAlpha = 1;
         } else {
           const sec = Math.floor(Date.now() / 1000);
@@ -2801,7 +2801,7 @@
           g.fillText(noteText, bx, by);
         } else if (lvl < 0.34 && !drag && !toss.on) {
           g.globalAlpha = 0.6 + 0.3 * Math.sin(t * 2.2);
-          g.fillText('Add a log', bx, by);
+          g.fillText('Dodaj cjepanicu', bx, by);
         }
         g.globalAlpha = 1;
       }
@@ -2886,7 +2886,7 @@
         if (!laidOut) {
           laidOut = true;
           lvl = fireTarget();
-          if (loaded.away > 600 && lvl < 0.05) banner('The fire burned down', 'Drag a log from the basket to bring it back.');
+          if (loaded.away > 600 && lvl < 0.05) banner('Vatra se ugasila', 'Prevuci cjepanicu iz korpe da je ponovo upališ.');
         }
         placeCat();
       }
@@ -3189,7 +3189,7 @@
         if (onDz(x, y)) return tapDz();
         if (onCat(x, y)) return tapCat();
         if (inBasket(x, y)) {
-          if (!addLog(L.basketAt.x - 10 * L.s, L.basketAt.y - 100 * L.s)) note('The fire is full');
+          if (!addLog(L.basketAt.x - 10 * L.s, L.basketAt.y - 100 * L.s)) note('Dosta drva za sada');
           return;
         }
         poke(x);
@@ -3239,7 +3239,7 @@
           const held = drag;
           drag = null;
           if (inFire(x, y) && addLog(x, y)) return;
-          if (inFire(x, y)) note('The fire is full');
+          if (inFire(x, y)) note('Dosta drva za sada');
           sendBack(held.x, held.y);
           return;
         }

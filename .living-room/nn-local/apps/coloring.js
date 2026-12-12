@@ -71,7 +71,7 @@
   const PICTURES = [
     {
       id: 'mosque',
-      name: 'Mosque',
+      name: 'Džamija',
       d: [
         'M 6 520 H 794',
         rect(220, 330, 360, 190),
@@ -96,7 +96,7 @@
     },
     {
       id: 'cat',
-      name: 'Cat',
+      name: 'Mačka',
       d: [
         'M 6 540 H 794',
         circle(400, 230, 100),
@@ -116,7 +116,7 @@
     },
     {
       id: 'car',
-      name: 'Car',
+      name: 'Auto',
       d: [
         'M 6 470 H 794',
         'M 120 420 V 345 Q 122 322 150 318 L 252 312 L 320 232 Q 330 222 346 222 L 520 222 Q 538 222 552 238 L 616 312 L 680 318 Q 702 322 704 346 V 420 H 642 A 62 62 0 0 0 518 420 H 302 A 62 62 0 0 0 178 420 Z',
@@ -137,7 +137,7 @@
     },
     {
       id: 'house',
-      name: 'House',
+      name: 'Kuća',
       d: [
         'M 6 500 H 794',
         rect(220, 290, 360, 210),
@@ -158,7 +158,7 @@
     },
     {
       id: 'flower',
-      name: 'Flower',
+      name: 'Cvijet',
       d: (() => {
         const cx = 400;
         const cy = 205;
@@ -184,7 +184,7 @@
     },
     {
       id: 'fish',
-      name: 'Fish',
+      name: 'Riba',
       d: [
         'M 200 300 C 260 180, 480 170, 560 300 C 480 430, 260 420, 200 300 Z',
         'M 555 300 L 690 205 Q 655 300 690 395 Z',
@@ -205,7 +205,7 @@
     },
     {
       id: 'rocket',
-      name: 'Rocket',
+      name: 'Raketa',
       d: [
         'M 340 430 V 230 C 340 150, 370 100, 400 60 C 430 100, 460 150, 460 230 V 430 Z',
         'M 347 166 Q 400 186 453 166',
@@ -228,7 +228,7 @@
     },
     {
       id: 'lantern',
-      name: 'Lantern',
+      name: 'Fenjer',
       d: [
         'M 400 6 V 70',
         circle(400, 88, 18),
@@ -253,7 +253,7 @@
     },
     {
       id: 'tree',
-      name: 'Apple tree',
+      name: 'Jabuka',
       d: [
         'M 6 500 H 794',
         'M 260 340 C 180 340, 165 250, 225 220 C 200 150, 270 110, 330 125 C 360 70, 450 70, 480 120 C 550 100, 620 160, 580 225 C 640 260, 610 345, 540 340 C 510 375, 440 375, 420 345 C 390 375, 300 375, 260 340 Z',
@@ -275,7 +275,7 @@
     },
     {
       id: 'butterfly',
-      name: 'Butterfly',
+      name: 'Leptir',
       d: (() => {
         const left = [
           'M 385 250 C 300 120, 150 100, 130 180 C 115 250, 220 320, 380 320',
@@ -308,7 +308,7 @@
     },
     {
       id: 'hedgehog',
-      name: 'Hedgehog',
+      name: 'Jež',
       d: [
         'M 6 500 H 794',
         `${spikes(400, 400, 170, 150, deg(190), deg(30), 9)} Q 610 330 650 405 Q 620 442 540 455 Q 400 480 232.6 426 Z`,
@@ -328,7 +328,7 @@
     },
     {
       id: 'sun',
-      name: 'Sunny day',
+      name: 'Sunčan dan',
       d: [
         circle(290, 250, 100),
         ...sunRays(290, 250, 116, 186, 10, deg(9)),
@@ -1289,7 +1289,7 @@
         picker = document.createElement('div');
         picker.style.cssText = `position:absolute;inset:0;z-index:10;background:${palette.sky};`;
         const title = document.createElement('div');
-        title.textContent = 'Pick a picture';
+        title.textContent = 'Odaberi sliku';
         title.style.cssText = `position:absolute;left:0;right:0;top:24px;text-align:center;font:600 28px ${palette.font};color:${palette.ink};letter-spacing:.01em;`;
         picker.appendChild(title);
         const close = roundBtn(picker, ICONS.close);

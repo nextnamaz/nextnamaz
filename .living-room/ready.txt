@@ -37,3 +37,4 @@ duas
 spinner
 sand
 salah
+stars

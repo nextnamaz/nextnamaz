@@ -5,9 +5,10 @@
 # media/index.json; anything not listed still goes online.
 #
 # Runs ON the Pi, as pi (see run-on-pi.sh for copying it over):
-#   ./sync.sh [urls.txt] [dest]
-#     urls.txt  default: next to this script
-#     dest      default: /var/www/nextnamaz/nn-local/media
+#   ./sync.sh [--index-only] [urls.txt] [dest]
+#     --index-only  fetch nothing; only write index.json from what is there
+#     urls.txt      default: next to this script
+#     dest          default: /var/www/nextnamaz/nn-local/media
 #
 # Polite: one request at a time, 0.3 s apart, a plain User-Agent. A 429, 403
 # or 503 is retried after growing pauses (or the server's Retry-After); a host
@@ -20,6 +21,8 @@
 set -uo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
+index_only=
+if [ "${1:-}" = --index-only ]; then index_only=1; shift; fi
 list=${1:-$here/urls.txt}
 dest=${2:-/var/www/nextnamaz/nn-local/media}
 UA='nn-local-media-sync/1.0'
@@ -108,9 +111,9 @@ fetch() { # url file -> code, type, size, content-length, retry-after
 
 total=$(grep -cv '^#' "$list" || true)
 n=0
-echo "sync: $total files in $(basename "$list") -> $dest"
+echo "sync: $total files in $(basename "$list") -> $dest${index_only:+ (index only, nothing fetched)}"
 
-while IFS=$'\t' read -r key url _ <&3; do
+[ -n "$index_only" ] || while IFS=$'\t' read -r key url _ <&3; do
   [ -n "$key" ] || continue
   n=$((n + 1))
   host=${key%%/*}

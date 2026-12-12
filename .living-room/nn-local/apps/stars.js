@@ -53,7 +53,7 @@
     ['UMa', 12.257, 57.03, 3.3, 'w', 'megrez', 'Megrez'],
     ['UMa', 12.9, 55.96, 1.75, 'w', 'alioth', 'Alioth'],
     ['UMa', 13.399, 54.93, 2.2, 'w', 'mizar', 'Mizar'],
-    ['UMa', 13.42, 54.99, 4.0, 'w', 'alcor', 'Alcor'],
+    ['UMa', 13.42, 54.99, 4.0, 'w', 'alcor', 'Alkor'],
     ['UMa', 13.792, 49.31, 1.85, 'b', 'alkaid', 'Alkaid'],
     ['UMa', 8.505, 60.72, 3.35, 'y', 'omuma', ''],
     ['UMa', 8.987, 48.04, 3.1, 'w', 'talitha', 'Talitha'],
@@ -67,7 +67,7 @@
     ['UMa', 11.768, 47.78, 3.7, 'o', 'chuma', ''],
     ['UMa', 11.308, 33.09, 3.5, 'o', 'alulab', 'Alula Borealis'],
     ['UMa', 11.304, 31.53, 3.8, 'y', 'alulaa', ''],
-    ['UMi', 2.53, 89.26, 2.0, 'y', 'polaris', 'Polaris'],
+    ['UMi', 2.53, 89.26, 2.0, 'y', 'polaris', 'Sjevernjača'],
     ['UMi', 17.537, 86.59, 4.35, 'w', 'deumi', ''],
     ['UMi', 16.766, 82.04, 4.2, 'y', 'epumi', ''],
     ['UMi', 15.734, 77.79, 4.3, 'w', 'zeumi', ''],
@@ -96,7 +96,7 @@
     ['Dra', 14.073, 64.38, 3.65, 'w', 'thuban', 'Thuban'],
     ['Dra', 12.558, 69.79, 3.85, 'b', 'kadra', ''],
     ['Dra', 11.524, 69.33, 3.85, 'r', 'ladra', ''],
-    ['Boo', 14.261, 19.18, -0.05, 'o', 'arcturus', 'Arcturus'],
+    ['Boo', 14.261, 19.18, -0.05, 'o', 'arcturus', 'Arktur'],
     ['Boo', 14.75, 27.07, 2.4, 'o', 'izar', 'Izar'],
     ['Boo', 13.911, 18.4, 2.7, 'y', 'muphrid', 'Muphrid'],
     ['Boo', 14.535, 38.31, 3.0, 'w', 'gaboo', ''],
@@ -149,7 +149,7 @@
     ['Sco', 16.091, -19.81, 2.6, 'b', 'besco', ''],
     ['Lib', 14.848, -16.04, 2.75, 'w', 'zubenelgenubi', 'Zubenelgenubi'],
     ['Lib', 15.283, -9.38, 2.6, 'b', 'zubeneschamali', 'Zubeneschamali'],
-    ['Vir', 13.42, -11.16, 0.97, 'b', 'spica', 'Spica'],
+    ['Vir', 13.42, -11.16, 0.97, 'b', 'spica', 'Spika'],
     ['Vir', 12.694, -1.45, 2.7, 'w', 'gavir', ''],
     ['Vir', 13.036, 10.96, 2.85, 'y', 'epvir', ''],
     ['Vir', 12.927, -3.4, 3.4, 'r', 'devir', ''],
@@ -159,7 +159,7 @@
     ['Crv', 12.263, -17.54, 2.6, 'b', 'gacrv', ''],
     ['Crv', 12.573, -23.4, 2.65, 'y', 'becrv', ''],
     ['CVn', 12.934, 38.32, 2.9, 'w', 'corcaroli', ''],
-    ['Leo', 10.14, 11.97, 1.35, 'b', 'regulus', 'Regulus'],
+    ['Leo', 10.14, 11.97, 1.35, 'b', 'regulus', 'Regul'],
     ['Leo', 10.122, 16.76, 3.5, 'w', 'etleo', ''],
     ['Leo', 10.333, 19.84, 2.0, 'o', 'algieba', 'Algieba'],
     ['Leo', 10.278, 23.42, 3.4, 'w', 'adhafera', 'Adhafera'],
@@ -169,8 +169,8 @@
     ['Leo', 11.237, 15.43, 3.3, 'w', 'chertan', 'Chertan'],
     ['Leo', 11.818, 14.57, 2.1, 'w', 'denebola', 'Denebola'],
     ['Hya', 9.46, -8.66, 2.0, 'o', 'alphard', 'Alphard'],
-    ['Gem', 7.577, 31.89, 1.6, 'w', 'castor', 'Castor'],
-    ['Gem', 7.755, 28.03, 1.15, 'o', 'pollux', 'Pollux'],
+    ['Gem', 7.577, 31.89, 1.6, 'w', 'castor', 'Kastor'],
+    ['Gem', 7.755, 28.03, 1.15, 'o', 'pollux', 'Poluks'],
     ['Gem', 6.629, 16.4, 1.9, 'w', 'alhena', 'Alhena'],
     ['Gem', 6.732, 25.13, 3.0, 'y', 'mebsuta', 'Mebsuta'],
     ['Gem', 6.383, 22.51, 2.9, 'r', 'mugem', ''],
@@ -178,11 +178,11 @@
     ['Gem', 7.335, 21.98, 3.5, 'w', 'wasat', 'Wasat'],
     ['Gem', 7.741, 24.4, 3.6, 'y', 'kagem', ''],
     ['Gem', 6.755, 12.9, 3.35, 'w', 'xigem', ''],
-    ['CMi', 7.655, 5.22, 0.37, 'w', 'procyon', 'Procyon'],
+    ['CMi', 7.655, 5.22, 0.37, 'w', 'procyon', 'Prokion'],
     ['CMi', 7.453, 8.29, 2.9, 'b', 'gomeisa', 'Gomeisa'],
-    ['CMa', 6.752, -16.72, -1.46, 'w', 'sirius', 'Sirius'],
+    ['CMa', 6.752, -16.72, -1.46, 'w', 'sirius', 'Sirijus'],
     ['CMa', 6.378, -17.96, 1.98, 'b', 'mirzam', 'Mirzam'],
-    ['Ori', 5.919, 7.41, 0.5, 'r', 'betelgeuse', 'Betelgeuse'],
+    ['Ori', 5.919, 7.41, 0.5, 'r', 'betelgeuse', 'Betelgez'],
     ['Ori', 5.242, -8.2, 0.13, 'b', 'rigel', 'Rigel'],
     ['Ori', 5.419, 6.35, 1.64, 'b', 'bellatrix', 'Bellatrix'],
     ['Ori', 5.533, -0.3, 2.25, 'b', 'mintaka', 'Mintaka'],
@@ -192,7 +192,7 @@
     ['Ori', 5.585, 9.93, 3.4, 'b', 'meissa', 'Meissa'],
     ['Ori', 4.83, 6.96, 3.2, 'w', 'piori', ''],
     ['Ori', 5.408, -2.4, 3.35, 'b', 'etori', ''],
-    ['Ori', 5.588, -5.39, 4.0, 'b', 'nebula', 'Orion Nebula'],
+    ['Ori', 5.588, -5.39, 4.0, 'b', 'nebula', 'Orionova maglica'],
     ['Lep', 5.546, -17.82, 2.6, 'y', 'arneb', 'Arneb'],
     ['Lep', 5.471, -20.76, 2.8, 'y', 'nihal', 'Nihal'],
     ['Eri', 5.131, -5.09, 2.8, 'w', 'cursa', 'Cursa'],
@@ -204,13 +204,13 @@
     ['Tau', 4.477, 19.18, 3.5, 'o', 'ain', 'Ain'],
     ['Tau', 4.479, 15.87, 3.4, 'w', 'thtau', ''],
     ['Tau', 4.011, 12.49, 3.4, 'b', 'latau', ''],
-    ['Tau', 3.791, 24.11, 2.85, 'b', 'pleiades', 'Pleiades'],
+    ['Tau', 3.791, 24.11, 2.85, 'b', 'pleiades', 'Vlašići'],
     ['Tau', 3.819, 24.05, 3.6, 'b', 'atlas', ''],
     ['Tau', 3.749, 24.11, 3.7, 'b', 'electra', ''],
     ['Tau', 3.764, 24.37, 3.9, 'b', 'maia', ''],
     ['Tau', 3.772, 23.95, 4.2, 'b', 'merope', ''],
     ['Tau', 3.753, 24.47, 4.3, 'b', 'taygeta', ''],
-    ['Aur', 5.278, 46.0, 0.08, 'y', 'capella', 'Capella'],
+    ['Aur', 5.278, 46.0, 0.08, 'y', 'capella', 'Kapela'],
     ['Aur', 5.992, 44.95, 1.9, 'w', 'menkalinan', 'Menkalinan'],
     ['Aur', 5.995, 37.21, 2.6, 'w', 'thaur', ''],
     ['Aur', 4.95, 33.17, 2.7, 'o', 'ioaur', ''],
@@ -250,129 +250,129 @@
 
   // what the names mean: [Arabic, meaning, a line more]
   const NAMES = {
-    Dubhe: ['dubb', 'the bear', ''],
-    Merak: ['al-maraqq', "the bear's loins", 'With Dubhe it points to the North Star.'],
-    Phecda: ['fakhidh', 'the thigh', ''],
-    Megrez: ['al-maghriz', 'where the tail begins', ''],
-    Alioth: ['alyat', 'the fat tail', 'The brightest star of the Great Bear.'],
-    Mizar: ["mi'zar", 'the waist cloth', 'Look closely: a faint star, Alcor, sits beside it.'],
-    Alcor: ['al-suhā', 'the forgotten one', 'People tested their eyesight on it.'],
-    Alkaid: ["al-qā'id", 'the leader', 'The last star of the handle.'],
-    Talitha: ['al-qafza al-thālitha', 'the third leap', 'Three pairs of stars here are the leaps of a gazelle.'],
-    'Tania Borealis': ['al-qafza al-thāniya', 'the second leap', 'One of the leaps of the gazelle.'],
-    'Tania Australis': ['al-qafza al-thāniya', 'the second leap', 'One of the leaps of the gazelle.'],
-    'Alula Borealis': ['al-qafza al-ūlā', 'the first leap', 'One of the leaps of the gazelle.'],
-    Polaris: ['al-jadī', 'the young goat', 'The North Star: the whole sky turns around it.'],
-    Kochab: ['al-kawkab', 'the star', ''],
-    Pherkad: ['al-farqad', 'the calf', ''],
-    Caph: ['al-kaff al-khaḍīb', 'the hand dyed with henna', ''],
-    Schedar: ['al-ṣadr', 'the chest', ''],
-    Ruchbah: ['al-rukba', 'the knee', ''],
-    Alderamin: ["al-dhirā' al-yamīn", 'the right arm', ''],
-    Alfirk: ['al-firq', 'the flock', ''],
-    Errai: ["al-rā'ī", 'the shepherd', 'In about a thousand years it will be the North Star.'],
-    Eltanin: ['al-tinnīn', 'the dragon', ''],
-    Rastaban: ["ra's al-thu'bān", "the serpent's head", ''],
-    Altais: ['al-tays', 'the goat', ''],
-    Thuban: ["al-thu'bān", 'the serpent', 'It was the North Star when the pyramids were built.'],
-    Arcturus: ['al-simāk al-rāmiḥ', 'the one holding a spear', 'The brightest star in the northern sky.'],
-    Izar: ['al-izār', 'the wrap', ''],
-    Muphrid: ['al-mufrid', 'the one standing alone', ''],
-    Nekkar: ['al-baqqār', 'the cowherd', ''],
-    Alphecca: ['nayyir al-fakka', 'the bright one of the broken ring', 'The jewel in a small crown of stars.'],
-    Rasalgethi: ["ra's al-jāthī", 'the head of the kneeling one', ''],
-    Vega: ["al-nasr al-wāqi'", 'the swooping eagle', 'One of the three stars of the Summer Triangle.'],
-    Sheliak: ['al-shilyāq', 'the harp', ''],
-    Sulafat: ['al-sulaḥfāt', 'the tortoise', ''],
-    Deneb: ['dhanab al-dajāja', "the hen's tail", 'Very far away, and very bright to be seen from here.'],
-    Sadr: ['ṣadr al-dajāja', "the hen's chest", ''],
-    Gienah: ['al-janāḥ', 'the wing', ''],
-    Albireo: ['', '', 'Through a telescope it is two stars: one gold, one blue.'],
-    Altair: ["al-nasr al-ṭā'ir", 'the flying eagle', 'One of the three stars of the Summer Triangle.'],
-    Rasalhague: ["ra's al-ḥawwā'", 'the head of the snake charmer', ''],
-    Cebalrai: ["kalb al-rā'ī", "the shepherd's dog", ''],
-    Sabik: ['al-sābiq', 'the one who goes before', ''],
-    'Yed Prior': ['yad', 'the hand', ''],
-    Unukalhai: ["'unuq al-ḥayya", "the snake's neck", ''],
-    Antares: ["qalb al-'aqrab", "the scorpion's heart", 'A huge red star, low in the south in summer.'],
-    Dschubba: ['al-jabha', 'the forehead', ''],
-    Zubenelgenubi: ['al-zubānā al-janūbiyya', 'the southern claw', ''],
-    Zubeneschamali: ['al-zubānā al-shamāliyya', 'the northern claw', ''],
-    Spica: ["al-simāk al-a'zal", 'the unarmed one', ''],
-    Zavijava: ["zāwiyat al-'awwā'", 'the corner of the barker', ''],
-    Algorab: ['al-ghurāb', 'the crow', ''],
-    Regulus: ['qalb al-asad', "the lion's heart", ''],
-    Algieba: ['al-jabha', "the lion's forehead", ''],
-    Adhafera: ['al-ḍafīra', 'the curl of the mane', ''],
-    Rasalas: ["ra's al-asad", "the lion's head", ''],
-    Chertan: ['al-kharātān', 'the two small ribs', ''],
-    Denebola: ['dhanab al-asad', "the lion's tail", ''],
-    Alphard: ['al-fard', 'the lonely one', 'No other bright star is near it.'],
-    Castor: ["al-taw'amān", 'the twins', 'With Pollux, the two heads of the Twins.'],
-    Pollux: ["al-taw'amān", 'the twins', 'With Castor, the two heads of the Twins.'],
-    Alhena: ["al-han'a", "the mark on a camel's neck", ''],
-    Mebsuta: ['al-mabsūṭa', 'the outstretched paw', ''],
-    Wasat: ['wasaṭ', 'the middle', ''],
-    Procyon: ["al-shi'rā al-shāmiyya", 'the northern Sirius', ''],
-    Gomeisa: ["al-ghumaiṣā'", 'the one with sleepy eyes', ''],
-    Sirius: ["al-shi'rā", 'the brightest star of the night', "Named in the Qur'an, Surah an-Najm 53:49."],
-    Mirzam: ['al-murzim', 'the herald', 'It rises just before Sirius.'],
-    Betelgeuse: ["yad al-jawzā'", "the hand of al-Jawzā'", 'A red giant, far bigger than the Sun.'],
-    Rigel: ["rijl al-jawzā'", "the foot of al-Jawzā'", ''],
-    Bellatrix: ['', '', 'Latin for "woman warrior".'],
-    Mintaka: ['al-minṭaqa', 'the belt', 'One of the three stars of the belt.'],
-    Alnilam: ['al-niẓām', 'the string of pearls', 'The middle star of the belt.'],
-    Alnitak: ['al-niṭāq', 'the girdle', 'One of the three stars of the belt.'],
-    Saiph: ['sayf al-jabbār', 'the sword of the giant', ''],
-    Meissa: ['al-maisān', 'the shining one', ''],
-    'Orion Nebula': ['', '', 'Not a star: a cloud where new stars are being born.'],
-    Arneb: ['al-arnab', 'the hare', ''],
-    Nihal: ['al-nihāl', 'the camels drinking their fill', ''],
-    Cursa: ["kursī al-jawzā'", 'the footstool', ''],
-    Aldebaran: ['al-dabarān', 'the follower', 'It follows the Pleiades across the sky.'],
-    Elnath: ['al-naṭḥ', 'the butting horn', ''],
-    Ain: ["al-'ayn", 'the eye', ''],
-    Pleiades: ['al-thurayyā', 'the many little ones', 'Count them: most people see six or seven.'],
-    Capella: ["al-'ayyūq", '', 'Latin for "little goat". It shines high on winter nights.'],
-    Menkalinan: ["mankib dhī al-'inān", 'the shoulder of the rein-holder', ''],
-    Mirfak: ['al-mirfaq', 'the elbow', ''],
-    Alpheratz: ['surrat al-faras', "the horse's navel", ''],
-    Mirach: ["al-mi'zar", 'the waist cloth', ''],
-    Almach: ["'anāq al-arḍ", 'the caracal, a desert cat', ''],
-    Hamal: ['al-ḥamal', 'the lamb', ''],
-    Sheratan: ['al-sharaṭān', 'the two signs', ''],
-    Markab: ['markab', 'the saddle', ''],
-    Scheat: ['al-sāq', 'the shin', ''],
-    Algenib: ['al-janb', 'the side', ''],
-    Enif: ['anf al-faras', "the horse's nose", ''],
-    Matar: ["sa'd maṭar", 'the lucky star of rain', ''],
-    Menkar: ['al-minkhar', 'the nostril', ''],
-    Diphda: ["al-ḍifdi'", 'the frog', ''],
-    Sadalmelik: ["sa'd al-malik", 'the luck of the king', ''],
-    Sadalsuud: ["sa'd al-su'ūd", 'the luckiest of the lucky', ''],
-    'Deneb Algedi': ['dhanab al-jady', "the goat's tail", ''],
+    Dubhe: ['dubb', 'medvjed', ''],
+    Merak: ['al-maraqq', 'medvjeđi bok', 'Zajedno s Dubhe pokazuje put do Sjevernjače.'],
+    Phecda: ['fakhidh', 'butina', ''],
+    Megrez: ['al-maghriz', 'korijen repa', ''],
+    Alioth: ['alyat', 'debeli rep', 'Najsjajnija zvijezda Velikih kola.'],
+    Mizar: ["mi'zar", 'pojas', 'Pogledaj dobro: tik do nje je slabašni Alkor.'],
+    Alkor: ['al-suhā', 'zaboravljena', 'Na njoj su ljudi nekad provjeravali vid.'],
+    Alkaid: ["al-qā'id", 'vođa', 'Zadnja zvijezda na rudi.'],
+    Talitha: ['al-qafza al-thālitha', 'treći skok', 'Tri para zvijezda ovdje su skokovi gazele.'],
+    'Tania Borealis': ['al-qafza al-thāniya', 'drugi skok', 'Jedan od skokova gazele.'],
+    'Tania Australis': ['al-qafza al-thāniya', 'drugi skok', 'Jedan od skokova gazele.'],
+    'Alula Borealis': ['al-qafza al-ūlā', 'prvi skok', 'Jedan od skokova gazele.'],
+    Sjevernjača: ['al-jadī', 'jare', 'Cijelo nebo se okreće oko nje.'],
+    Kochab: ['al-kawkab', 'zvijezda', ''],
+    Pherkad: ['al-farqad', 'tele', ''],
+    Caph: ['al-kaff al-khaḍīb', 'ruka obojena kanom', ''],
+    Schedar: ['al-ṣadr', 'grudi', ''],
+    Ruchbah: ['al-rukba', 'koljeno', ''],
+    Alderamin: ["al-dhirā' al-yamīn", 'desna ruka', ''],
+    Alfirk: ['al-firq', 'stado', ''],
+    Errai: ["al-rā'ī", 'pastir', 'Za dvije hiljade godina ona će biti Sjevernjača.'],
+    Eltanin: ['al-tinnīn', 'zmaj', ''],
+    Rastaban: ["ra's al-thu'bān", 'zmijina glava', ''],
+    Altais: ['al-tays', 'jarac', ''],
+    Thuban: ["al-thu'bān", 'zmija', 'Bila je Sjevernjača dok su se gradile piramide.'],
+    Arktur: ['al-simāk al-rāmiḥ', 'onaj s kopljem', 'Najsjajnija zvijezda sjevernog neba.'],
+    Izar: ['al-izār', 'ogrtač', ''],
+    Muphrid: ['al-mufrid', 'onaj koji stoji sam', ''],
+    Nekkar: ['al-baqqār', 'govedar', ''],
+    Alphecca: ['nayyir al-fakka', 'sjajna u slomljenom prstenu', 'Dragulj u maloj kruni od zvijezda.'],
+    Rasalgethi: ["ra's al-jāthī", 'glava onoga koji kleči', ''],
+    Vega: ["al-nasr al-wāqi'", 'orao koji se obrušava', 'Jedna od tri zvijezde Ljetnog trougla.'],
+    Sheliak: ['al-shilyāq', 'harfa', ''],
+    Sulafat: ['al-sulaḥfāt', 'kornjača', ''],
+    Deneb: ['dhanab al-dajāja', 'kokošiji rep', 'Jako je daleko, a ipak je vidimo ovako sjajnu.'],
+    Sadr: ['ṣadr al-dajāja', 'kokošije grudi', ''],
+    Gienah: ['al-janāḥ', 'krilo', ''],
+    Albireo: ['', '', 'Kroz teleskop su to dvije zvijezde: zlatna i plava.'],
+    Altair: ["al-nasr al-ṭā'ir", 'orao u letu', 'Jedna od tri zvijezde Ljetnog trougla.'],
+    Rasalhague: ["ra's al-ḥawwā'", 'glava krotitelja zmija', ''],
+    Cebalrai: ["kalb al-rā'ī", 'pastirov pas', ''],
+    Sabik: ['al-sābiq', 'onaj koji ide naprijed', ''],
+    'Yed Prior': ['yad', 'ruka', ''],
+    Unukalhai: ["'unuq al-ḥayya", 'zmijin vrat', ''],
+    Antares: ["qalb al-'aqrab", 'srce škorpije', 'Ogromna crvena zvijezda, ljeti nisko na jugu.'],
+    Dschubba: ['al-jabha', 'čelo', ''],
+    Zubenelgenubi: ['al-zubānā al-janūbiyya', 'južna klješta', ''],
+    Zubeneschamali: ['al-zubānā al-shamāliyya', 'sjeverna klješta', ''],
+    Spika: ["al-simāk al-a'zal", 'nenaoružani', ''],
+    Zavijava: ["zāwiyat al-'awwā'", 'ugao onoga koji laje', ''],
+    Algorab: ['al-ghurāb', 'gavran', ''],
+    Regul: ['qalb al-asad', 'lavlje srce', ''],
+    Algieba: ['al-jabha', 'lavlje čelo', ''],
+    Adhafera: ['al-ḍafīra', 'uvojak grive', ''],
+    Rasalas: ["ra's al-asad", 'lavlja glava', ''],
+    Chertan: ['al-kharātān', 'dva mala rebra', ''],
+    Denebola: ['dhanab al-asad', 'lavlji rep', ''],
+    Alphard: ['al-fard', 'usamljena', 'Blizu nje nema nijedne sjajne zvijezde.'],
+    Kastor: ["al-taw'amān", 'blizanci', 'S Poluksom čini dvije glave Blizanaca.'],
+    Poluks: ["al-taw'amān", 'blizanci', 'S Kastorom čini dvije glave Blizanaca.'],
+    Alhena: ["al-han'a", 'znak na devinom vratu', ''],
+    Mebsuta: ['al-mabsūṭa', 'ispružena šapa', ''],
+    Wasat: ['wasaṭ', 'sredina', ''],
+    Prokion: ["al-shi'rā al-shāmiyya", 'sjeverni Sirijus', ''],
+    Gomeisa: ["al-ghumaiṣā'", 'ona sanjivih očiju', ''],
+    Sirijus: ["al-shi'rā", '', "Najsjajnija zvijezda noći, spomenuta u Kur'anu (En-Nedžm, 53:49)."],
+    Mirzam: ['al-murzim', 'glasnik', 'Izlazi malo prije Sirijusa.'],
+    Betelgez: ["yad al-jawzā'", "ruka al-Jawzā'", 'Crveni div, mnogo veći od Sunca.'],
+    Rigel: ["rijl al-jawzā'", "noga al-Jawzā'", ''],
+    Bellatrix: ['', '', 'Na latinskom: „ratnica“.'],
+    Mintaka: ['al-minṭaqa', 'pojas', 'Jedna od tri zvijezde Orionovog pojasa.'],
+    Alnilam: ['al-niẓām', 'niska bisera', 'Srednja zvijezda Orionovog pojasa.'],
+    Alnitak: ['al-niṭāq', 'opasač', 'Jedna od tri zvijezde Orionovog pojasa.'],
+    Saiph: ['sayf al-jabbār', 'divov mač', ''],
+    Meissa: ['al-maisān', 'ona koja sja', ''],
+    'Orionova maglica': ['', '', 'Nije zvijezda: to je oblak u kojem se rađaju nove zvijezde.'],
+    Arneb: ['al-arnab', 'zec', ''],
+    Nihal: ['al-nihāl', 'deve koje su se napile', ''],
+    Cursa: ["kursī al-jawzā'", 'podnožje', ''],
+    Aldebaran: ['al-dabarān', 'onaj koji slijedi', 'Preko neba ide za Vlašićima.'],
+    Elnath: ['al-naṭḥ', 'rog koji bode', ''],
+    Ain: ["al-'ayn", 'oko', ''],
+    Vlašići: ['al-thurayyā', 'mnoštvo malih', 'Prebroj ih: većina ljudi vidi šest ili sedam.'],
+    Kapela: ["al-'ayyūq", '', 'Na latinskom: „mala koza“. Zimi sja visoko.'],
+    Menkalinan: ["mankib dhī al-'inān", 'rame onoga koji drži uzde', ''],
+    Mirfak: ['al-mirfaq', 'lakat', ''],
+    Alpheratz: ['surrat al-faras', 'konjski pupak', ''],
+    Mirach: ["al-mi'zar", 'pojas', ''],
+    Almach: ["'anāq al-arḍ", 'karakal, pustinjska mačka', ''],
+    Hamal: ['al-ḥamal', 'janje', ''],
+    Sheratan: ['al-sharaṭān', 'dva znaka', ''],
+    Markab: ['markab', 'sedlo', ''],
+    Scheat: ['al-sāq', 'potkoljenica', ''],
+    Algenib: ['al-janb', 'bok', ''],
+    Enif: ['anf al-faras', 'konjska njuška', ''],
+    Matar: ["sa'd maṭar", 'sretna zvijezda kiše', ''],
+    Menkar: ['al-minkhar', 'nozdrva', ''],
+    Diphda: ["al-ḍifdi'", 'žaba', ''],
+    Sadalmelik: ["sa'd al-malik", 'kraljeva sreća', ''],
+    Sadalsuud: ["sa'd al-su'ūd", 'najsretniji od sretnih', ''],
+    'Deneb Algedi': ['dhanab al-jady', 'jarčev rep', ''],
   };
 
   const CON_NAME = {
-    UMa: 'the Great Bear', UMi: 'the Little Bear', Cas: 'Cassiopeia', Cep: 'Cepheus', Dra: 'the Dragon',
-    Boo: 'the Herdsman', CrB: 'the Northern Crown', Her: 'Hercules', Lyr: 'the Lyre', Cyg: 'the Swan',
-    Aql: 'the Eagle', Oph: 'the Serpent Bearer', Ser: 'the Serpent', Sco: 'the Scorpion', Lib: 'the Scales',
-    Vir: 'the Maiden', Crv: 'the Crow', CVn: 'the Hunting Dogs', Leo: 'the Lion', Hya: 'the Water Snake',
-    Gem: 'the Twins', CMi: 'the Little Dog', CMa: 'the Great Dog', Ori: 'Orion', Lep: 'the Hare',
-    Eri: 'the River', Tau: 'the Bull', Aur: 'the Charioteer', Per: 'Perseus', And: 'Andromeda',
-    Tri: 'the Triangle', Ari: 'the Ram', Peg: 'Pegasus', Cet: 'the Whale', Aqr: 'the Water Bearer', Cap: 'the Sea Goat',
+    UMa: 'Veliki medvjed', UMi: 'Mali medvjed', Cas: 'Kasiopeja', Cep: 'Kefej', Dra: 'Zmaj',
+    Boo: 'Volar', CrB: 'Sjeverna kruna', Her: 'Herkul', Lyr: 'Lira', Cyg: 'Labud',
+    Aql: 'Orao', Oph: 'Zmijonosac', Ser: 'Zmija', Sco: 'Škorpija', Lib: 'Vaga',
+    Vir: 'Djevica', Crv: 'Gavran', CVn: 'Lovački psi', Leo: 'Lav', Hya: 'Hidra',
+    Gem: 'Blizanci', CMi: 'Mali pas', CMa: 'Veliki pas', Ori: 'Orion', Lep: 'Zec',
+    Eri: 'Eridan', Tau: 'Bik', Aur: 'Kočijaš', Per: 'Perzej', And: 'Andromeda',
+    Tri: 'Trougao', Ari: 'Ovan', Peg: 'Pegaz', Cet: 'Kit', Aqr: 'Vodolija', Cap: 'Jarac',
   };
 
   // the shapes to find: their lines, and a line about them
   const FIGURES = [
-    { id: 'bigdipper', name: 'The Great Bear', about: 'Its seven bright stars make a big ladle.', lines: [['dubhe', 'merak'], ['merak', 'phecda'], ['phecda', 'megrez'], ['megrez', 'dubhe'], ['megrez', 'alioth'], ['alioth', 'mizar'], ['mizar', 'alkaid']], path: ['alkaid', 'mizar', 'alioth', 'megrez', 'dubhe'] },
-    { id: 'littledipper', name: 'The Little Bear', about: 'The North Star is the tip of its tail.', lines: [['polaris', 'deumi'], ['deumi', 'epumi'], ['epumi', 'zeumi'], ['zeumi', 'kochab'], ['kochab', 'pherkad'], ['pherkad', 'etumi'], ['etumi', 'zeumi']], path: ['polaris', 'deumi', 'epumi', 'zeumi', 'kochab'] },
-    { id: 'cassiopeia', name: 'Cassiopeia', about: 'A big W, across the North Star from the Great Bear.', lines: [['caph', 'schedar'], ['schedar', 'gacas'], ['gacas', 'ruchbah'], ['ruchbah', 'segin']], path: ['caph', 'schedar', 'gacas', 'ruchbah', 'segin'] },
-    { id: 'orion', name: 'Orion', about: "Arabs called this giant al-Jawzā'. Find the three stars of the belt.", lines: [['betelgeuse', 'meissa'], ['meissa', 'bellatrix'], ['betelgeuse', 'bellatrix'], ['betelgeuse', 'alnitak'], ['bellatrix', 'mintaka'], ['mintaka', 'alnilam'], ['alnilam', 'alnitak'], ['alnitak', 'saiph'], ['mintaka', 'rigel']], path: ['betelgeuse', 'alnitak', 'alnilam', 'mintaka', 'rigel'] },
-    { id: 'taurus', name: 'The Bull', about: 'Aldebaran is its red eye; the Pleiades ride on its back.', lines: [['gatau', 'detau'], ['detau', 'ain'], ['ain', 'elnath'], ['gatau', 'thtau'], ['thtau', 'aldebaran'], ['aldebaran', 'zetau'], ['gatau', 'latau']], path: ['elnath', 'ain', 'detau', 'gatau', 'thtau', 'aldebaran'] },
-    { id: 'leo', name: 'The Lion', about: 'A backwards question mark makes its mane.', lines: [['regulus', 'etleo'], ['etleo', 'algieba'], ['algieba', 'adhafera'], ['adhafera', 'rasalas'], ['rasalas', 'epleo'], ['algieba', 'zosma'], ['zosma', 'denebola'], ['denebola', 'chertan'], ['chertan', 'regulus']], path: ['denebola', 'zosma', 'algieba', 'etleo', 'regulus'] },
-    { id: 'cygnus', name: 'The Swan', about: 'Also called the Northern Cross; it flies along the Milky Way.', lines: [['deneb', 'sadr'], ['sadr', 'etcyg'], ['etcyg', 'albireo'], ['decyg', 'sadr'], ['sadr', 'gienah'], ['gienah', 'zecyg']], path: ['deneb', 'sadr', 'etcyg', 'albireo'] },
-    { id: 'triangle', name: 'The Summer Triangle', about: 'Vega, Deneb and Altair: three bright stars of summer nights.', lines: [['vega', 'deneb'], ['deneb', 'altair'], ['altair', 'vega']], path: ['vega', 'deneb', 'altair'] },
+    { id: 'bigdipper', where: 'na sjeveru, cijele godine', name: 'Velika kola', gen: 'Velikih kola', pl: true, about: 'Sedam sjajnih zvijezda: četiri su kola, tri su ruda.', lines: [['dubhe', 'merak'], ['merak', 'phecda'], ['phecda', 'megrez'], ['megrez', 'dubhe'], ['megrez', 'alioth'], ['alioth', 'mizar'], ['mizar', 'alkaid']], path: ['alkaid', 'mizar', 'alioth', 'megrez', 'dubhe'] },
+    { id: 'littledipper', where: 'oko Sjevernjače', name: 'Mala kola', gen: 'Malih kola', pl: true, about: 'Sjevernjača je vrh njihove rude.', lines: [['polaris', 'deumi'], ['deumi', 'epumi'], ['epumi', 'zeumi'], ['zeumi', 'kochab'], ['kochab', 'pherkad'], ['pherkad', 'etumi'], ['etumi', 'zeumi']], path: ['polaris', 'deumi', 'epumi', 'zeumi', 'kochab'] },
+    { id: 'cassiopeia', where: 'visoko na sjeveru', name: 'Kasiopeja', gen: 'Kasiopeje', about: 'Veliko slovo W, preko puta Sjevernjače od Velikih kola.', lines: [['caph', 'schedar'], ['schedar', 'gacas'], ['gacas', 'ruchbah'], ['ruchbah', 'segin']], path: ['caph', 'schedar', 'gacas', 'ruchbah', 'segin'] },
+    { id: 'orion', where: 'na jugu, zimskim večerima', name: 'Orion', gen: 'Oriona', about: "Arapi su ovog diva zvali al-Jawzā'. Nađi tri zvijezde pojasa.", lines: [['betelgeuse', 'meissa'], ['meissa', 'bellatrix'], ['betelgeuse', 'bellatrix'], ['betelgeuse', 'alnitak'], ['bellatrix', 'mintaka'], ['mintaka', 'alnilam'], ['alnilam', 'alnitak'], ['alnitak', 'saiph'], ['mintaka', 'rigel']], path: ['betelgeuse', 'alnitak', 'alnilam', 'mintaka', 'rigel'] },
+    { id: 'taurus', where: 'iznad Oriona, zimi', name: 'Bik', gen: 'Bika', about: 'Aldebaran mu je crveno oko, a Vlašići mu jašu na leđima.', lines: [['gatau', 'detau'], ['detau', 'ain'], ['ain', 'elnath'], ['gatau', 'thtau'], ['thtau', 'aldebaran'], ['aldebaran', 'zetau'], ['gatau', 'latau']], path: ['elnath', 'ain', 'detau', 'gatau', 'thtau', 'aldebaran'] },
+    { id: 'leo', where: 'na jugu, proljetnim večerima', name: 'Lav', gen: 'Lava', about: 'Grivu mu čini obrnut upitnik.', lines: [['regulus', 'etleo'], ['etleo', 'algieba'], ['algieba', 'adhafera'], ['adhafera', 'rasalas'], ['rasalas', 'epleo'], ['algieba', 'zosma'], ['zosma', 'denebola'], ['denebola', 'chertan'], ['chertan', 'regulus']], path: ['denebola', 'zosma', 'algieba', 'etleo', 'regulus'] },
+    { id: 'cygnus', where: 'visoko, krajem ljeta i u jesen', name: 'Labud', gen: 'Labuda', about: 'Zovu ga i Sjeverni krst. Leti duž Kumove slame.', lines: [['deneb', 'sadr'], ['sadr', 'etcyg'], ['etcyg', 'albireo'], ['decyg', 'sadr'], ['sadr', 'gienah'], ['gienah', 'zecyg']], path: ['deneb', 'sadr', 'etcyg', 'albireo'] },
+    { id: 'triangle', where: 'visoko, krajem ljeta i u jesen', name: 'Ljetni trougao', gen: 'Ljetnog trougla', about: 'Vega, Deneb i Altair: tri sjajne zvijezde ljetnih noći.', lines: [['vega', 'deneb'], ['deneb', 'altair'], ['altair', 'vega']], path: ['vega', 'deneb', 'altair'] },
   ];
 
   // meteor showers: when, and where they seem to come from
@@ -383,6 +383,11 @@
     { name: 'Leonids', m: 10, d0: 15, d1: 19, ra: 10.15, dec: 22 },
     { name: 'Geminids', m: 11, d0: 11, d1: 16, ra: 7.55, dec: 32.5 },
   ];
+
+  /** "dan" or "dana", as a number needs it. */
+  const danWord = (n) => (n % 10 === 1 && n % 100 !== 11 ? 'dan' : 'dana');
+  /** 4600 as "4.600". */
+  const thousands = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
   const COL = { b: '#cddcff', w: '#f6f6ee', y: '#fff0c4', o: '#ffd9a6', r: '#ffb08a' };
 
@@ -541,6 +546,7 @@
     const d = wrapPi(az - HOUSE_AZ);
     return 1.3 + 0.8 * Math.sin(3 * az + 2.2) + 0.45 * Math.sin(7 * az + 0.7) + 2.4 * Math.exp(-((d / 0.22) ** 2));
   };
+  const foreHill = (az) => -5.2 + 1.6 * Math.sin(2 * az + 0.4) + 0.7 * Math.sin(5 * az + 1.9) + 0.35 * Math.sin(11 * az + 0.2);
 
   // ------------------------------------------------------------- sound --
 
@@ -784,7 +790,7 @@
       for (let l = 0; l <= 360; l += 6) {
         const lr = l * RAD;
         const cl = Math.cos(lr);
-        const w = (7 + 6 * Math.max(0, cl) ** 2 + 1.5 * Math.sin(lr * 3)) * RAD;
+        const w = (7 + 6 * Math.max(0, cl) ** 2 + 1.5 * Math.sin(lr * 3) + 1.4 * Math.sin(lr * 7 + 1) + 0.8 * Math.sin(lr * 13)) * RAD;
         MW.push([galToEq(lr, w), galToEq(lr, -w * 0.9), galToEq(lr, w * 0.42), galToEq(lr, -w * 0.38)]);
       }
       // which figure each line belongs to, for tracing
@@ -870,6 +876,7 @@
 
       let viewC = null;
       let paintedAt = -1e9;
+      let paintT = -1;
       let paintKey = '';
       const bands = []; // [yTop, colour] of the sky's flat bands
       function full() {
@@ -884,8 +891,49 @@
         gg.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
         return { c, g: gg };
       }
+      const CLOUDS = [];
+      function buildClouds() {
+        CLOUDS.length = 0;
+        const r = rng(5);
+        for (let k = 0; k < 7; k++) {
+          const w = 90 + r() * 90;
+          const h = w * 0.42;
+          const sp = sprite(w, h);
+          const gg = sp.g;
+          const bumps = 3 + Math.floor(r() * 3);
+          gg.fillStyle = '#eef4fa';
+          rrect(gg, 0, h * 0.55, w, h * 0.45, h * 0.22);
+          gg.fill();
+          for (let b = 0; b < bumps; b++) {
+            const bx = w * (0.18 + (0.64 * b) / Math.max(1, bumps - 1));
+            const br = h * (0.28 + r() * 0.22);
+            disc(gg, bx, h - br - h * 0.08, br, '#ffffff');
+          }
+          gg.fillStyle = '#ffffff';
+          rrect(gg, 0, h * 0.5, w, h * 0.3, h * 0.15);
+          gg.fill();
+          gg.fillStyle = '#dfe9f3';
+          rrect(gg, w * 0.05, h * 0.84, w * 0.9, h * 0.16, h * 0.08);
+          gg.fill();
+          CLOUDS.push({ c: sp.c, w, h, az: r() * TAU, alt: (14 + r() * 20) * RAD });
+        }
+      }
+      function drawClouds() {
+        if (dl < 0.15) return;
+        const drift = ((skyMs() / 1000) % 1e6) * 0.0011; // slowly round the sky
+        g.globalAlpha = Math.min(1, (dl - 0.15) * 1.6) * 0.95;
+        for (const c of CLOUDS) {
+          if (!project(c.alt, c.az + drift)) continue;
+          const k = Math.min(1.6, PK);
+          if (PX < X0() - c.w * k || PX > X1() + c.w * k) continue;
+          g.drawImage(c.c, PX - (c.w * k) / 2, PY - (c.h * k) / 2, c.w * k, c.h * k);
+        }
+        g.globalAlpha = 1;
+      }
+
       function build() {
         built = true;
+        buildClouds();
         viewC = full();
         paint();
       }
@@ -914,6 +962,7 @@
       function paint() {
         readSky();
         paintedAt = nowMs();
+        paintT = t;
         paintKey = key();
         const gg = viewC.g;
         gg.setTransform(1, 0, 0, 1, 0, 0);
@@ -1061,8 +1110,11 @@
       }
 
       function drawMoon(gg, x, y, r) {
-        const dark = mix(bands[3] ? bands[3][1] : '#1a2a55', '#ffffff', 0.12);
-        disc(gg, x, y, r, dark);
+        if (dl < 0.5) {
+          gg.globalAlpha = 1 - dl * 2;
+          disc(gg, x, y, r, mix(bandAt(y), '#ffffff', 0.1));
+          gg.globalAlpha = 1;
+        }
         const f = moon.lit;
         if (f < 0.02) return;
         const side = moon.waxing ? 1 : -1;
@@ -1096,9 +1148,10 @@
         for (let i = 0; i < 46; i++) {
           const az = r() * TAU;
           if (Math.abs(wrapPi(az - HOUSE_AZ)) < 0.13) continue;
-          out.push({ az, h: 2.2 + r() * 2.6, far: r() < 0.35 });
+          const k = r();
+          out.push({ az, h: 2.2 + r() * 2.6, far: k < 0.35, fore: k > 0.82 });
         }
-        return out.sort((a, b) => (a.far === b.far ? 0 : a.far ? -1 : 1));
+        return out;
       })();
       let houseAt = null;
       let qiblaAt = null;
@@ -1138,11 +1191,12 @@
 
       function paintLand(gg, x0, x1) {
         const snow = winterLand();
-        const N0 = snow ? ['#26324d', '#1c2740', '#0e1524'] : ['#18233a', '#111a2c', '#0a0f1c'];
-        const D0 = snow ? ['#d6dfe9', '#edf1f6', '#3d5a4a'] : ['#89ad74', '#6a9a55', '#2f5a3a'];
+        const N0 = snow ? ['#24304d', '#2f3d5f', '#0c1322', '#3a4a70'] : ['#141e33', '#192540', '#080d18', '#1f2d4a'];
+        const D0 = snow ? ['#cbd6e3', '#e3e9f1', '#3d5a4a', '#f1f4f8'] : ['#89ad74', '#77a35e', '#2f5a3a', '#86b06a'];
         const far = mix(N0[0], D0[0], dl);
         const near = mix(N0[1], D0[1], dl);
         const tree = mix(N0[2], D0[2], dl);
+        const fore = mix(N0[3], D0[3], dl);
         const treeFar = mix(tree, far, 0.35);
         ridge(gg, x0, x1, farHill, far);
         for (const p of PINES) {
@@ -1193,33 +1247,28 @@
           gg.fillStyle = mix('#2d3346', '#f4efe4', dl);
           gg.fillRect(hx - 4.25 * u, hy - 8 * u, 0.5 * u, 4.2 * u);
           gg.fillRect(hx - 6.5 * u, hy - 6.1 * u, 5 * u, 0.5 * u);
-          if (lightOn && dl < 0.4) {
-            // the window's light on the ground, as a flat shape
-            gg.globalAlpha = 0.22;
-            gg.fillStyle = '#f6cf6e';
-            gg.beginPath();
-            gg.moveTo(hx - 6.5 * u, hy);
-            gg.lineTo(hx - 1.5 * u, hy);
-            gg.lineTo(hx + 1 * u, hy + 7 * u);
-            gg.lineTo(hx - 10 * u, hy + 7 * u);
-            gg.closePath();
-            gg.fill();
-            gg.globalAlpha = 1;
-          }
           houseAt = { x: hx, y: hy - 9 * u, r: 13 * u };
         }
         for (const p of PINES) {
-          if (p.far) continue;
+          if (p.far || p.fore) continue;
           const x = xOfAz(p.az);
           if (x == null || x < x0 - 30 || x > x1 + 30) continue;
           pine(gg, x, hillY(nearHill, p.az) + 4, K * scaleAt(p.az) * p.h * RAD, tree);
+        }
+        // the snow bank (or grass) right in front, with a few big pines on it
+        ridge(gg, x0, x1, foreHill, fore);
+        for (const p of PINES) {
+          if (!p.fore) continue;
+          const x = xOfAz(p.az);
+          if (x == null || x < x0 - 60 || x > x1 + 60) continue;
+          pine(gg, x, hillY(foreHill, p.az) + 6, K * scaleAt(p.az) * (p.h + 3.5) * RAD, tree);
         }
         // the four directions and the Qibla, on the ground
         gg.font = `600 13px ${FONT}`;
         gg.textAlign = 'center';
         gg.textBaseline = 'middle';
         const label = mix('#aab6d0', '#3d4a3a', dl);
-        const names = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+        const names = ['S', 'SI', 'I', 'JI', 'J', 'JZ', 'Z', 'SZ'];
         for (let i = 0; i < 8; i++) {
           const x = xOfAz(i * 45 * RAD);
           if (x == null || x < x0 + 10 || x > x1 - 10) continue;
@@ -1238,7 +1287,7 @@
           gg.fillRect(qx - 7, y - 13, 14, 2);
           gg.fillStyle = label;
           gg.font = `600 12px ${FONT}`;
-          gg.fillText('Qibla', qx, y + 6);
+          gg.fillText('Kibla', qx, y + 6);
           qiblaAt = { x: qx, y: y - 4 };
         }
       }
@@ -1249,7 +1298,7 @@
       function paintUI(gg) {
         const n = S.found.length;
         gg.font = `600 13px ${FONT}`;
-        const text = `Constellations ${n} of ${FIGURES.length}`;
+        const text = `Sazviježđa: ${n} od ${FIGURES.length}`;
         const tw = gg.measureText(text).width;
         UI.fw = tw + 30 + FIGURES.length * 10;
         gg.globalAlpha = 0.82;
@@ -1267,7 +1316,7 @@
           else disc(gg, x, UI.fy + 16, 1.8, '#7c86a3');
         });
         if (S.caught > 0) {
-          const t2 = `Shooting stars ${S.caught}`;
+          const t2 = `Zvijezde padalice: ${S.caught}`;
           const w2 = gg.measureText(t2).width + 44;
           UI.sw = w2;
           UI.sx = 1008 - w2;
@@ -1334,11 +1383,8 @@
         sat.y = sat.y0;
       }
 
-      function say(text, x, y, secs = 3) {
-        tip = { text, x, y, until: t + secs };
-      }
       /** A small card: a title, and up to three lines under it. */
-      function openCard(title, lines, x, y, secs = 7) {
+      function openCard(title, lines, x, y, secs = 7, y2 = null) {
         const gg0 = viewC.g;
         gg0.font = `600 15px ${FONT}`;
         let w = gg0.measureText(title).width + 32;
@@ -1365,8 +1411,44 @@
           gg.fillText(l, 16, 44 + i * 20, w - 28);
         });
         const cx = clamp(x - w / 2, X0() + 10, X1() - 10 - w);
-        const cy = y < 300 ? y + 22 : y - 22 - h;
+        let cy = y < 300 ? y + 22 : y - 22 - h;
+        if (y2 != null) cy = y - 22 - h >= 80 ? y - 22 - h : y2 + 34;
         card = { c: sp.c, w, h, x: cx, y: clamp(cy, 80, 540 - h), until: t + secs };
+      }
+
+      function listCard() {
+        const w = 400;
+        const h = 52 + FIGURES.length * 24;
+        const sp = sprite(w, h);
+        const gg = sp.g;
+        gg.fillStyle = '#0d1428';
+        rrect(gg, 0, 0, w, h, 12);
+        gg.fill();
+        gg.fillStyle = '#f6efdc';
+        rrect(gg, 2, 2, w - 4, h - 4, 10);
+        gg.fill();
+        gg.textAlign = 'left';
+        gg.textBaseline = 'middle';
+        gg.fillStyle = '#1f2a44';
+        gg.font = `600 15px ${FONT}`;
+        gg.fillText(`Pronađena sazviježđa: ${S.found.length} od ${FIGURES.length}`, 16, 22);
+        FIGURES.forEach((F, k) => {
+          const y = 50 + k * 24;
+          const got = S.found.includes(F.id);
+          if (got) star5(gg, 24, y, 7, '#e8b830');
+          else disc(gg, 24, y, 3, '#a9b1c4');
+          gg.font = `600 13px ${FONT}`;
+          gg.fillStyle = got ? '#1f2a44' : '#5b6a88';
+          gg.fillText(F.name, 40, y);
+          if (!got) {
+            const nw = gg.measureText(F.name).width;
+            gg.font = `400 13px ${FONT}`;
+            gg.fillStyle = '#8a93a8';
+            gg.fillText(`· ${F.where}`, 46 + nw, y, w - 60 - nw);
+          }
+        });
+        card = { c: sp.c, w, h, x: UI.fx, y: UI.fy - 10 - h, until: t + 10 };
+        audio.tone(660, { dur: 0.3, vol: 0.025 });
       }
 
       function starCard(i) {
@@ -1374,19 +1456,22 @@
         const name = c[6];
         const figs = figOf(i);
         const F = figs.find((f) => !S.found.includes(f.id)) || figs[0];
-        const where = F ? F.name : `A star in ${CON_NAME[c[0]] || 'the sky'}`;
+        const con = CON_NAME[c[0]] || '';
+        const open = F && !S.found.includes(F.id);
         const lines = [];
         if (name && NAMES[name]) {
           const [ar, mean, more] = NAMES[name];
-          if (ar && mean) lines.push(`${ar}: "${mean}"`);
-          else if (ar) lines.push(ar);
+          if (ar && mean) lines.push(`Od arapskog ${ar}: „${mean}“`);
+          else if (ar) lines.push(`Arapski: ${ar}`);
           if (more) lines.push(more);
-          lines.push(F ? `Part of ${F.name}${S.found.includes(F.id) ? '' : '. Trace it to find it!'}` : `In ${CON_NAME[c[0]] || 'the sky'}`);
+          if (F) lines.push(`Dio ${F.gen}.${open ? ' Spoji zvijezde prstom!' : ''}`);
+          else if (con) lines.push(`Sazviježđe: ${con}`);
           openCard(name, lines, px[i], py[i]);
         } else {
-          if (F && !S.found.includes(F.id)) lines.push('Trace its stars with your finger to find it!');
-          else lines.push(F ? F.about : `One of the stars of ${CON_NAME[c[0]] || 'the sky'}.`);
-          openCard(F ? `A star of ${F.name}` : where, lines, px[i], py[i]);
+          if (open) lines.push('Spoji zvijezde prstom i pronađi sazviježđe!');
+          else if (F) lines.push(F.about);
+          else if (con) lines.push(`Sazviježđe: ${con}`);
+          openCard(F ? `Zvijezda iz ${F.gen}` : 'Zvijezda', lines, px[i], py[i]);
         }
         if (F && !S.found.includes(F.id)) hintLines = { F, until: t + 5 };
         const mag = c[3];
@@ -1398,12 +1483,12 @@
         const f = moon.lit;
         const age = moon.age;
         let phase;
-        if (f < 0.03) phase = 'New moon';
-        else if (f > 0.97) phase = 'Full moon (badr)';
-        else if (moon.waxing) phase = f < 0.45 ? 'New crescent (hilāl)' : f < 0.55 ? 'First quarter' : 'Waxing, growing fuller';
-        else phase = f < 0.45 ? 'Old crescent' : f < 0.55 ? 'Last quarter' : 'Waning, getting thinner';
+        if (f < 0.03) phase = 'Mlađak: Mjesec se skoro ne vidi';
+        else if (f > 0.97) phase = 'Pun mjesec, arapski badr';
+        else if (moon.waxing) phase = f < 0.45 ? 'Hilal, tanki mladi mjesec' : f < 0.55 ? 'Prva četvrt' : 'Raste i svake noći je sve puniji';
+        else phase = f < 0.45 ? 'Stari mjesec, tanki srp' : f < 0.55 ? 'Zadnja četvrt' : 'Opada i svake noći je sve tanji';
         const days = Math.max(1, Math.round(age));
-        openCard('The Moon', [phase, `${Math.round(f * 100)}% lit · about ${days} ${days === 1 ? 'day' : 'days'} into its month`], PX, PY);
+        openCard('Mjesec', [phase, `Osvijetljen ${Math.round(f * 100)}% · ${days} ${danWord(days)} od mlađaka`], PX, PY);
         audio.tone(520, { dur: 0.8, vol: 0.03, attack: 0.02 });
       }
 
@@ -1413,7 +1498,22 @@
         save();
         flash = { F, until: t + 2.5 };
         paint();
-        openCard(`You found ${F.name}!`, [F.about], 512, 300, 8);
+        let top = 1e9;
+        let bot = -1e9;
+        let cx = 0;
+        let n = 0;
+        for (const [a, b] of F.idx) {
+          for (const i of [a, b]) {
+            if (!pa[i]) continue;
+            top = Math.min(top, py[i]);
+            bot = Math.max(bot, py[i]);
+            cx += px[i];
+            n++;
+          }
+        }
+        const title = `Bravo, to ${F.pl ? 'su' : 'je'} ${F.name}!`;
+        if (n) openCard(title, [F.about], cx / n, top, 8, bot);
+        else openCard(title, [F.about], 512, 300, 8);
         audio.tone(660, { dur: 0.5, vol: 0.04 });
         audio.tone(880, { dur: 0.5, vol: 0.035, when: 0.14 });
         audio.tone(1320, { dur: 0.9, vol: 0.03, when: 0.28 });
@@ -1450,11 +1550,13 @@
         note = null;
         if (peek || sunA < -6) return;
         const at = starsOutAt(nowMs());
-        const title = at ? `The stars come out at ${hhmm(at)}` : 'Midsummer: the sky stays light all night';
-        const sub = 'Tap here to peek at tonight’s sky';
+        const title = at ? `Zvijezde izlaze u ${hhmm(at)}` : 'Ljeto je: nebo ostaje svijetlo cijelu noć';
+        const sub = 'Dodirni ovdje i pogledaj večerašnje nebo';
         const gg0 = viewC.g;
         gg0.font = `600 17px ${FONT}`;
-        const w = Math.max(300, gg0.measureText(title).width + 48);
+        let w = Math.max(300, gg0.measureText(title).width + 48);
+        gg0.font = `400 13px ${FONT}`;
+        w = Math.ceil(Math.max(w, gg0.measureText(sub).width + 60));
         const h = 66;
         const sp = sprite(w, h);
         const gg = sp.g;
@@ -1481,7 +1583,7 @@
           d.setHours(23, 59, 0, 0);
           return d.getTime();
         })();
-        peek = { base: at, from: nowMs(), dark: !(note && note.at), label: `Tonight at ${hhmm(at)} · tap here to go back`, until: t + 90 };
+        peek = { base: at, from: nowMs(), dark: !(note && note.at), label: `Večeras u ${hhmm(at)} · dodirni ovdje za povratak`, until: t + 90 };
         note = null;
         card = null;
         paint();
@@ -1522,7 +1624,9 @@
             dirty = true;
           }
         }
-        if (nowMs() - paintedAt > REPAINT_S * 1000 || key() !== paintKey) paint();
+        // while turning, the sky is repainted at most 15 times a second
+        const turning = drag || spin;
+        if (nowMs() - paintedAt > REPAINT_S * 1000 || (key() !== paintKey && (!turning || t - paintT >= 0.065))) paint();
         if (peek && t > peek.until) endPeek();
         noteClock -= dt;
         if (noteClock <= 0) {
@@ -1533,6 +1637,7 @@
         g.setTransform(1, 0, 0, 1, 0, 0);
         g.drawImage(viewC.c, 0, 0);
         setBase(g);
+        drawClouds();
 
         // a few bright stars twinkle: a flat dimming now and then
         if (twinkle.length && lim > 1) {
@@ -1671,7 +1776,7 @@
           g.globalAlpha = 1;
         }
         if (tip && t < tip.until) drawLabel(tip.text, tip.x, tip.y, Math.min(1, (tip.until - t) * 3));
-        if (hint && t > hint.from && t < hint.until && !note) drawLabel(hint.text, 512, 98, Math.min(1, (hint.until - t) * 2, (t - hint.from) * 2));
+        if (hint && t > hint.from && t < hint.until && !note && !peek) drawLabel(hint.text, 512, 98, Math.min(1, (hint.until - t) * 2, (t - hint.from) * 2));
 
         ambience(dt);
         const ms = performance.now() - t0;
@@ -1893,7 +1998,7 @@
         if (sat.on && Math.hypot(x - sat.x, y - sat.y) < 30) {
           S.sats++;
           dirty = true;
-          openCard('A satellite', ['It goes round the whole Earth', 'in about an hour and a half.'], sat.x, sat.y);
+          openCard('Satelit', ['Cijelu Zemlju obiđe', 'za otprilike sat i po.'], sat.x, sat.y);
           audio.tone(1200, { dur: 0.12, vol: 0.03, type: 'triangle' });
           audio.tone(1200, { dur: 0.12, vol: 0.02, type: 'triangle', when: 0.25 });
           return;
@@ -1905,7 +2010,7 @@
         const sn = sunRaDec(skyT);
         altAz(sn.ra, Math.sin(sn.dec), Math.cos(sn.dec), lstOf(skyT), tmp);
         if (!peek && tmp.alt > 0 && project(tmp.alt, tmp.az) && Math.hypot(x - PX, y - PY) < 32) {
-          openCard('The Sun', ['Our own star. The others are suns too,', 'only very, very far away.'], PX, PY);
+          openCard('Sunce', ['Naša zvijezda. I druge zvijezde su sunca,', 'samo su jako, jako daleko.'], PX, PY);
           audio.tone(392, { dur: 0.7, vol: 0.03 });
           return;
         }
@@ -1924,13 +2029,12 @@
         }
         if (qiblaAt && Math.hypot(x - qiblaAt.x, y - qiblaAt.y) < 34) {
           const km = Math.round(QIBLA.km / 100) * 100;
-          openCard('Qibla', ['The direction of the Kaaba in Makkah,', `about ${km.toLocaleString('en-US')} km away.`], qiblaAt.x, qiblaAt.y - 20);
+          openCard('Kibla', ['Smjer Kabe u Mekki,', `udaljene oko ${thousands(km)} km.`], qiblaAt.x, qiblaAt.y - 20);
           audio.tone(587, { dur: 0.6, vol: 0.03 });
           return;
         }
         if (y > UI.fy - 4 && y < UI.fy + 36 && x > UI.fx && x < UI.fx + UI.fw) {
-          const lines = FIGURES.map((F) => (S.found.includes(F.id) ? `${F.name}: found` : '(not found yet)'));
-          openCard(`Constellations found: ${S.found.length} of ${FIGURES.length}`, lines.slice(0, 8), 200, UI.fy, 9);
+          listCard();
           return;
         }
       }
@@ -1955,7 +2059,7 @@
       if (S.hints < 3) {
         S.hints++;
         dirty = true;
-        hint = { text: 'Drag the hills to look around. Draw from star to star to find a constellation.', from: 1, until: 9 };
+        hint = { text: 'Povuci brda da se okreneš. Spajaj zvijezde prstom i pronađi sazviježđa.', from: 1, until: 9 };
       }
 
       // tests only: a read-only look inside, when a test asks for it

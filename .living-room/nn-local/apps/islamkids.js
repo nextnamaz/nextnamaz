@@ -10,9 +10,10 @@
  *     reaching state 1 (playing) with no error 100/101/150.
  * Halal-friendly: no musical instruments. Each item notes why it qualifies:
  * pure recitation, pure speech, or a channel or description that says no
- * music / vocals only. Pure-speech and recitation picks were also listened
- * to as a spectrogram (no music bed under the voice). When in doubt a video
- * was left out.
+ * music / vocals only. Speech and recitation picks with no written "no
+ * music" were also checked as a spectrogram of a stretch of their sound:
+ * one voice with true silences between phrases, no music bed under it.
+ * When in doubt a video was left out.
  *
  * The YouTube frame takes no touches: the app's own buttons play, pause and
  * move on, so a child cannot tap through to YouTube's suggestions or links,
@@ -25,53 +26,53 @@
   const SHELVES = [
     {
       key: 'quran',
-      tab: 'Quran',
-      note: 'Short surahs, recited slowly for children to repeat',
+      tab: "Kur'an",
+      note: 'Kratke sure, polahko, da ih djeca ponavljaju',
       colour: '#1f5a4f',
       items: [
         // Al-Mushaf al-Muallim: the sheikh recites each ayah, then children repeat it. Pure recitation.
-        { id: 'ZGdPnQtf3Z4', title: 'Al-Fatiha', by: 'al-Minshawi · Mushaf Muallim', mins: 4, channel: 'القرآن الكريم | المصحف المعلم للشيخ المنشاوي', check: `Mushaf Muallim recitation, no ads per title; ${OK}; spectrogram: voices only` },
-        { id: '6OHaXfUzvFE', title: 'An-Nas', by: 'al-Husary · Mushaf Muallim', mins: 5, channel: 'المصحف المعلم "جزء عم"', check: `Mushaf Muallim with children repeating; ${OK}` },
-        { id: 'OJJJpVf3WAA', title: 'Al-Falaq', by: 'al-Minshawi · Mushaf Muallim', mins: 3, channel: 'القرآن الكريم | المصحف المعلم للشيخ المنشاوي', check: `Mushaf Muallim recitation; ${OK}` },
-        { id: 'skwZnEfde0c', title: 'Al-Ikhlas', by: 'al-Minshawi · Mushaf Muallim', mins: 2, channel: 'القرآن الكريم | المصحف المعلم للشيخ المنشاوي', check: `Mushaf Muallim recitation; ${OK}` },
-        { id: 'gm05D-PYLM4', title: 'Al-Masad', by: 'al-Minshawi · Mushaf Muallim', mins: 3, channel: 'القرآن الكريم | المصحف المعلم للشيخ المنشاوي', check: `Mushaf Muallim recitation; ${OK}` },
-        { id: 'eYpaueWPuqM', title: 'Al-Kafirun', by: 'al-Minshawi · Mushaf Muallim', mins: 4, channel: 'القرآن الكريم | المصحف المعلم للشيخ المنشاوي', check: `Mushaf Muallim recitation; ${OK}` },
-        { id: 'tirDJxGu_aY', title: 'Al-Kawthar', by: 'al-Husary · Mushaf Muallim', mins: 3, channel: 'المصحف المعلم "جزء عم"', check: `Mushaf Muallim with children repeating; ${OK}` },
-        { id: 'H1RLC8k8dO8', title: "Al-Ma'un", by: 'al-Husary · Mushaf Muallim', mins: 6, channel: 'المصحف المعلم "جزء عم"', check: `Mushaf Muallim recitation; ${OK}` },
-        { id: 'c932gp43_rw', title: 'Quraysh', by: 'al-Husary · Mushaf Muallim', mins: 5, channel: 'المصحف المعلم "جزء عم"', check: `Mushaf Muallim recitation; ${OK}` },
-        { id: '2yN1cLmK46Q', title: 'Al-Asr', by: 'al-Minshawi with children', mins: 8, channel: 'ناصح أمين', check: `Mushaf Muallim with children repeating, 10 times; ${OK}` },
+        { id: 'ZGdPnQtf3Z4', title: 'Sura El-Fatiha', by: 'el-Minšavi · uči, djeca ponavljaju', mins: 4, channel: 'القرآن الكريم | المصحف المعلم للشيخ المنشاوي', check: `Mushaf Muallim recitation, "no ads" per title; ${OK}; spectrogram: voices only` },
+        { id: '6OHaXfUzvFE', title: 'Sura En-Nas', by: 'el-Husari · uči, djeca ponavljaju', mins: 5, channel: 'المصحف المعلم "جزء عم"', check: `Mushaf Muallim with children repeating; ${OK}` },
+        { id: 'OJJJpVf3WAA', title: 'Sura El-Felek', by: 'el-Minšavi · uči, djeca ponavljaju', mins: 3, channel: 'القرآن الكريم | المصحف المعلم للشيخ المنشاوي', check: `Mushaf Muallim recitation; ${OK}` },
+        { id: 'skwZnEfde0c', title: 'Sura El-Ihlas', by: 'el-Minšavi · uči, djeca ponavljaju', mins: 2, channel: 'القرآن الكريم | المصحف المعلم للشيخ المنشاوي', check: `Mushaf Muallim recitation; ${OK}` },
+        { id: 'gm05D-PYLM4', title: 'Sura El-Mesed', by: 'el-Minšavi · uči, djeca ponavljaju', mins: 3, channel: 'القرآن الكريم | المصحف المعلم للشيخ المنشاوي', check: `Mushaf Muallim recitation; ${OK}` },
+        { id: 'eYpaueWPuqM', title: 'Sura El-Kafirun', by: 'el-Minšavi · uči, djeca ponavljaju', mins: 4, channel: 'القرآن الكريم | المصحف المعلم للشيخ المنشاوي', check: `Mushaf Muallim recitation; ${OK}` },
+        { id: 'tirDJxGu_aY', title: 'Sura El-Kevser', by: 'el-Husari · uči, djeca ponavljaju', mins: 3, channel: 'المصحف المعلم "جزء عم"', check: `Mushaf Muallim with children repeating; ${OK}` },
+        { id: 'H1RLC8k8dO8', title: "Sura El-Ma'un", by: 'el-Husari · uči, djeca ponavljaju', mins: 6, channel: 'المصحف المعلم "جزء عم"', check: `Mushaf Muallim recitation; ${OK}` },
+        { id: 'c932gp43_rw', title: 'Sura Kurejš', by: 'el-Husari · uči, djeca ponavljaju', mins: 5, channel: 'المصحف المعلم "جزء عم"', check: `Mushaf Muallim recitation; ${OK}` },
+        { id: '2yN1cLmK46Q', title: 'Sura El-Asr', by: 'el-Minšavi s djecom', mins: 8, channel: 'ناصح أمين', check: `Mushaf Muallim with children repeating, 10 times; ${OK}` },
       ],
     },
     {
       key: 'prophets',
-      tab: 'Prophets',
-      note: 'Stories of the prophets, told for children',
+      tab: 'Poslanici',
+      note: 'Priče o poslanicima za djecu',
       colour: '#2b4a7c',
       items: [
-        { id: '-hKAyAWH6gk', title: 'Prophet Yunus and the whale', by: 'The Little Believers', mins: 9, channel: 'The Little Believers', check: `Description: "no musical instruments were used"; told by Imam Omar Suleiman; ${OK}` },
-        { id: 'oErJewh4lWE', title: 'The first revelation', by: 'The Little Believers', mins: 5, channel: 'The Little Believers', check: `Description: "no musical instruments were used"; told by Mufti Menk; ${OK}` },
-        { id: 'Km8L3zODZyc', title: "The Prophet's family", by: 'IQRA Cartoon', mins: 11, channel: 'IQRA CARTOON - Islamic Prophets & Quran Stories', check: `Title: "Islamic cartoon - No Music"; ${OK}` },
-        { id: '6EXrjclUOEQ', title: "Zaky's 25 prophets", by: 'One4kids', mins: 4, channel: 'One4kids', check: `Description: "(NO MUSIC)"; ${OK}` },
-        { id: '_934EpdEtrI', title: 'Allah and the prophets', by: 'Mufti Menk', mins: 9, channel: 'Mufti Menk', check: `Pure speech (talk to children), official channel; ${OK}; spectrogram: speech only` },
-        { id: 'A29VeG_ACsk', title: 'Loving Allah and His Prophet', by: 'Omar & Hana', mins: 2, channel: 'Omar & Hana - Islamic Cartoons for Kids', check: `Title: "[NO INSTRUMENTS]"; ${OK}` },
+        { id: '-hKAyAWH6gk', title: 'Poslanik Junus i kit', by: 'The Little Believers', mins: 9, channel: 'The Little Believers', check: `Description: "no musical instruments were used"; told by Imam Omar Suleiman; ${OK}` },
+        { id: 'oErJewh4lWE', title: 'Prva objava', by: 'The Little Believers', mins: 5, channel: 'The Little Believers', check: `Description: "no musical instruments were used"; told by Mufti Menk; ${OK}` },
+        { id: 'Km8L3zODZyc', title: 'Poslanikova porodica', by: 'IQRA Cartoon', mins: 11, channel: 'IQRA CARTOON - Islamic Prophets & Quran Stories', check: `Title: "Islamic cartoon - No Music"; ${OK}` },
+        { id: '6EXrjclUOEQ', title: 'Zaki i 25 poslanika', by: 'One4kids', mins: 4, channel: 'One4kids', check: `Description: "(NO MUSIC)"; ${OK}` },
+        { id: '_934EpdEtrI', title: 'Allah i poslanici', by: 'Mufti Menk', mins: 9, channel: 'Mufti Menk', check: `Pure speech (talk to children), official channel; ${OK}; spectrogram of the first minute: speech only` },
+        { id: 'A29VeG_ACsk', title: 'Volimo Allaha i Poslanika', by: 'Omar & Hana', mins: 2, channel: 'Omar & Hana - Islamic Cartoons for Kids', check: `Title: "[NO INSTRUMENTS]"; ${OK}` },
       ],
     },
     {
       key: 'manners',
-      tab: 'Manners & duas',
-      note: 'Duas, good manners, wudu and salah',
+      tab: 'Lijep odgoj i dove',
+      note: 'Dove, lijepo ponašanje, abdest i namaz',
       colour: '#7a4527',
       items: [
-        { id: 'ch_df5mCeAY', title: 'Dua before sleeping', by: 'Omar & Hana', mins: 15, channel: 'Omar & Hana English (No Music Edition)', check: `No Music Edition channel; description: "100% human voice"; ${OK}` },
-        { id: 'IiA0AfqoKMQ', title: 'Bismillah and Alhamdulillah', by: 'Omar & Hana', mins: 8, channel: 'Omar & Hana English (No Music Edition)', check: `Title: "No Music", acapella edition; ${OK}` },
-        { id: '6YHSTrXzVMM', title: 'Assalamu alaikum', by: 'Omar & Hana', mins: 2, channel: 'Omar & Hana - Islamic Cartoons for Kids', check: `Title: "[NO INSTRUMENTS]"; ${OK}` },
-        { id: 'F9Q6d54VX0Y', title: "Let's go to the masjid", by: 'Omar & Hana', mins: 2, channel: 'Omar & Hana - Islamic Cartoons for Kids', check: `Title: "[NO INSTRUMENTS]"; ${OK}` },
-        { id: 'nwag7J_8lGo', title: 'The gift of salah', by: 'Omar & Hana and Zaky', mins: 2, channel: 'Omar & Hana - Islamic Cartoons for Kids', check: `Title: "[NO INSTRUMENTS]"; ${OK}` },
-        { id: 'BvGEhXNJ_DQ', title: 'Wudu in ten steps', by: 'Muslim Kids TV', mins: 4, channel: 'Kids Noise Studio', check: `Title: "No music"; description: no instrumental music; ${OK}` },
-        { id: 'kc44if1R2-M', title: 'The five pillars', by: 'The Little Believers', mins: 4, channel: 'The Little Believers', check: `Title: "Vocals Only"; ${OK}` },
-        { id: 'q1A4wowvDJY', title: 'Bismillah for everything', by: 'Mufti Menk', mins: 6, channel: 'Mufti Menk', check: `Children's Series, pure speech; ${OK}; spectrogram: speech only` },
-        { id: 'pCJ_FrVqscs', title: 'Praying five times a day', by: 'Mufti Menk', mins: 5, channel: 'Mufti Menk', check: `Children's Series, pure speech; ${OK}; spectrogram: speech only` },
-        { id: 'sPOtOfba1x8', title: 'Why we tell the truth', by: 'Mufti Menk', mins: 6, channel: 'Mufti Menk', check: `Children's Series, pure speech; ${OK}; spectrogram: speech only` },
+        { id: 'ch_df5mCeAY', title: 'Dova prije spavanja', by: 'Omar & Hana', mins: 15, channel: 'Omar & Hana English (No Music Edition)', check: `No Music Edition channel; description: "100% human voice"; ${OK}` },
+        { id: 'IiA0AfqoKMQ', title: 'Bismillah i Elhamdulillah', by: 'Omar & Hana', mins: 8, channel: 'Omar & Hana English (No Music Edition)', check: `Title: "No Music", acapella edition; ${OK}` },
+        { id: '6YHSTrXzVMM', title: 'Esselamu alejkum', by: 'Omar & Hana', mins: 2, channel: 'Omar & Hana - Islamic Cartoons for Kids', check: `Title: "[NO INSTRUMENTS]"; ${OK}` },
+        { id: 'F9Q6d54VX0Y', title: 'Idemo u džamiju', by: 'Omar & Hana', mins: 2, channel: 'Omar & Hana - Islamic Cartoons for Kids', check: `Title: "[NO INSTRUMENTS]"; ${OK}` },
+        { id: 'nwag7J_8lGo', title: 'Namaz je poklon', by: 'Omar & Hana and Zaky', mins: 2, channel: 'Omar & Hana - Islamic Cartoons for Kids', check: `Title: "[NO INSTRUMENTS]"; ${OK}` },
+        { id: 'BvGEhXNJ_DQ', title: 'Abdest u deset koraka', by: 'Muslim Kids TV', mins: 4, channel: 'Kids Noise Studio', check: `Title: "No music"; description: no instrumental music; ${OK}` },
+        { id: 'kc44if1R2-M', title: 'Pet islamskih šarta', by: 'The Little Believers', mins: 4, channel: 'The Little Believers', check: `Title: "Vocals Only"; ${OK}` },
+        { id: 'q1A4wowvDJY', title: 'Bismillah prije svega', by: 'Mufti Menk', mins: 6, channel: 'Mufti Menk', check: `Children's Series, pure speech, official channel; ${OK}; spectrogram of the opening: speech only` },
+        { id: 'pCJ_FrVqscs', title: 'Pet namaza svaki dan', by: 'Mufti Menk', mins: 5, channel: 'Mufti Menk', check: `Children's Series, pure speech, official channel; ${OK}; spectrogram of the opening: speech only` },
+        { id: 'sPOtOfba1x8', title: 'Zašto govorimo istinu', by: 'Mufti Menk', mins: 6, channel: 'Mufti Menk', check: `Children's Series, pure speech, official channel; ${OK}; spectrogram of the opening: speech only` },
       ],
     },
     {
@@ -81,17 +82,17 @@
       colour: '#7a2d3b',
       items: [
         // Hafiza Amina Imamović teaches each surah: speech, then slow recitation.
-        { id: '16dJ0oMxroM', title: 'Euzu i bismilla', by: 'Djeca i ja · hafiza Amina', mins: 2, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram: voice only` },
-        { id: 'gL7et2ZVbPA', title: 'Sura El-Fatiha', by: 'Djeca i ja · hafiza Amina', mins: 2, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram: voice only` },
-        { id: 'VREpdyDLyHg', title: 'Sura El-Ihlas', by: 'Djeca i ja · hafiza Amina', mins: 2, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram: voice only` },
-        { id: 'PzuhfhV7ts0', title: 'Sura El-Felek', by: 'Djeca i ja · hafiza Amina', mins: 2, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram: voice only` },
-        { id: 'ixOJgRgjDYQ', title: 'Sura En-Nas', by: 'Djeca i ja · hafiza Amina', mins: 3, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram: voice only` },
-        { id: '2nthgk_JcqA', title: 'Sura El-Kevser', by: 'Djeca i ja · hafiza Amina', mins: 2, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram: voice only` },
+        { id: '16dJ0oMxroM', title: 'Euzu i bismilla', by: 'Djeca i ja · hafiza Amina', mins: 2, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram of a stretch: voice only, silent gaps` },
+        { id: 'gL7et2ZVbPA', title: 'Sura El-Fatiha', by: 'Djeca i ja · hafiza Amina', mins: 2, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram of a stretch: voice only, silent gaps` },
+        { id: 'VREpdyDLyHg', title: 'Sura El-Ihlas', by: 'Djeca i ja · hafiza Amina', mins: 2, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram of a stretch: voice only, silent gaps` },
+        { id: 'PzuhfhV7ts0', title: 'Sura El-Felek', by: 'Djeca i ja · hafiza Amina', mins: 2, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram of a stretch: voice only, silent gaps` },
+        { id: 'ixOJgRgjDYQ', title: 'Sura En-Nas', by: 'Djeca i ja · hafiza Amina', mins: 3, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram of a stretch: voice only, silent gaps` },
+        { id: '2nthgk_JcqA', title: 'Sura El-Kevser', by: 'Djeca i ja · hafiza Amina', mins: 2, channel: 'Djeca i ja', check: `Speech and recitation only; ${OK}; spectrogram of a stretch: voice only, silent gaps` },
         { id: 'hnWZVntRkwk', title: 'Ramazanska halka', by: 'Ehli Iman · ilahija', mins: 3, channel: 'Ehli Iman', check: `Title: "bez muzike"; ${OK}` },
         // Mishary Alafasy recites; the Bosnian translation is on screen.
-        { id: 'N8IOE0uNhsM', title: 'Sura Ed-Duha', by: "Qur'an TV · prijevod", mins: 1, channel: "Qur'an TV", check: `Pure recitation with Bosnian translation; ${OK}` },
-        { id: 'CAhZJ__sTPA', title: 'Sura El-Asr', by: "Qur'an TV · prijevod", mins: 1, channel: "Qur'an TV", check: `Pure recitation with Bosnian translation; ${OK}` },
-        { id: 'aHZwqzKGLZo', title: 'Sura En-Nasr', by: "Qur'an TV · prijevod", mins: 1, channel: "Qur'an TV", check: `Pure recitation with Bosnian translation; ${OK}` },
+        { id: 'N8IOE0uNhsM', title: 'Sura Ed-Duha', by: "Qur'an TV · prijevod", mins: 1, channel: "Qur'an TV", check: `Mishary Alafasy recitation, translation as on-screen text; ${OK}` },
+        { id: 'CAhZJ__sTPA', title: 'Sura El-Asr', by: "Qur'an TV · prijevod", mins: 1, channel: "Qur'an TV", check: `Mishary Alafasy recitation, translation as on-screen text; ${OK}` },
+        { id: 'aHZwqzKGLZo', title: 'Sura En-Nasr', by: "Qur'an TV · prijevod", mins: 1, channel: "Qur'an TV", check: `Mishary Alafasy recitation, translation as on-screen text; ${OK}` },
       ],
     },
   ];
@@ -268,7 +269,7 @@
       }
 
       // ------------------------------------------------ header --
-      const top = h('div', 'nik-top', `<div class="nik-brand">${ICON.star}<span>Quran &amp; stories</span></div><div class="nik-tag">For children: Quran, prophets, manners and duas, and Bosnian</div>`);
+      const top = h('div', 'nik-top', `<div class="nik-brand">${ICON.star}<span>Kur'an i priče</span></div><div class="nik-tag">Za djecu: Kur'an, poslanici, lijep odgoj i dove, i na bosanskom</div>`);
       const tabs = h('div', 'nik-tabs');
       SHELVES.forEach((s, i) => {
         const t = h('div', 'nik-tab', `${ICON[s.key]}<span></span>`);
@@ -292,7 +293,7 @@
 
       function addTick(card) {
         if (card.querySelector('.nik-seen')) return;
-        card.querySelector('.nik-thumb').appendChild(h('div', 'nik-seen', `${ICON.tick}<span>Watched</span>`));
+        card.querySelector('.nik-thumb').appendChild(h('div', 'nik-seen', `${ICON.tick}<span>Pogledano</span>`));
       }
 
       function cardFor(shelf, item, i) {
@@ -427,11 +428,11 @@
 
       // ----------------------------------------------- offline --
       const off = h('div', 'nik-off');
-      off.innerHTML = `${ICON.offline}<h2>Videos need the internet</h2>
+      off.innerHTML = `${ICON.offline}<h2>Za videe treba internet</h2>
         <p>The TV is not online right now. The videos will come back here by themselves when the connection returns.</p>`;
-      const retry = h('div', 'nik-btn nik-btn-main', `${ICON.again}<span>Try again</span>`);
+      const retry = h('div', 'nik-btn nik-btn-main', `${ICON.again}<span>Pokušaj opet</span>`);
       const wait = h('div', 'nik-wait');
-      wait.textContent = 'Checking the connection...';
+      wait.textContent = 'Provjeravam internet…';
       off.appendChild(retry);
       off.appendChild(wait);
       root.appendChild(off);
@@ -508,10 +509,10 @@
       // ------------------------------------------------ player --
       const player = h('div', 'nik-player');
       const bar = h('div', 'nik-bar');
-      const backBtn = h('div', 'nik-btn nik-btn-main', `${ICON.back}<span>Back</span>`);
+      const backBtn = h('div', 'nik-btn nik-btn-main', `${ICON.back}<span>Nazad</span>`);
       const info = h('div', 'nik-info', '<b></b><span></span>');
-      const pauseBtn = h('div', 'nik-btn', `${ICON.pause}<span>Pause</span>`);
-      const nextBtn = h('div', 'nik-btn nik-btn-gold', `${ICON.next}<span>Next</span>`);
+      const pauseBtn = h('div', 'nik-btn', `${ICON.pause}<span>Pauza</span>`);
+      const nextBtn = h('div', 'nik-btn nik-btn-gold', `${ICON.next}<span>Sljedeće</span>`);
       bar.appendChild(backBtn);
       bar.appendChild(info);
       bar.appendChild(pauseBtn);
@@ -519,7 +520,7 @@
       const screen = h('div', 'nik-screen');
       const shield = h('div', 'nik-shield');
       const progress = h('div', 'nik-progress', '<i></i>');
-      const soundBtn = h('div', 'nik-btn nik-btn-gold nik-sound', `${ICON.sound}<span>Tap for sound</span>`);
+      const soundBtn = h('div', 'nik-btn nik-btn-gold nik-sound', `${ICON.sound}<span>Dodirni za zvuk</span>`);
       const cover = h('div', 'nik-cover');
       screen.appendChild(shield);
       screen.appendChild(progress);
@@ -579,7 +580,7 @@
           poster.src = thumbUrl(current.item.id);
           cover.appendChild(poster);
           const msg = h('div', 'nik-msg');
-          msg.textContent = 'Starting the video...';
+          msg.textContent = 'Video se pokreće…';
           cover.appendChild(msg);
         }
         if (kind === 'paused') {
@@ -765,14 +766,14 @@
         } else if (s === 2 && a.started) {
           setPauseLabel(true);
           setBusy(false);
-          showCover('paused', current.item.title, 'Paused');
+          showCover('paused', current.item.title, 'Pauza');
         } else if (s === 0 && a.started) {
           ended(a);
         }
       }
 
       function setPauseLabel(paused) {
-        pauseBtn.innerHTML = paused ? `${ICON.play}<span>Play</span>` : `${ICON.pause}<span>Pause</span>`;
+        pauseBtn.innerHTML = paused ? `${ICON.play}<span>Pusti</span>` : `${ICON.pause}<span>Pauza</span>`;
       }
 
       /** The end: cover YouTube's suggestions at once, and offer the next one. */
@@ -781,9 +782,9 @@
         dropFrame();
         setBusy(false);
         const nxt = itemAt(current.shelf, current.i + 1);
-        showCover('ended', `Watched: ${a.item.title}`, '', [
-          [`Next: ${nxt.title}`, ICON.next, 'nik-btn-gold', 'next'],
-          ['Watch again', ICON.again, '', 'again'],
+        showCover('ended', `Pogledano: ${a.item.title}`, '', [
+          [`Sljedeće: ${nxt.title}`, ICON.next, 'nik-btn-gold', 'next'],
+          ['Pogledaj opet', ICON.again, '', 'again'],
         ]);
       }
 
@@ -804,9 +805,9 @@
       function showNotPlaying() {
         setBusy(false);
         const nxt = itemAt(current.shelf, current.i + 1);
-        showCover('error', 'This video will not play right now', 'YouTube is not showing it at the moment. Try the next one, or this one again later.', [
-          [`Next: ${nxt.title}`, ICON.next, 'nik-btn-gold', 'next'],
-          ['Try again', ICON.again, '', 'again'],
+        showCover('error', 'Ovaj video se sad ne može pustiti', 'YouTube is not showing it at the moment. Try the next one, or this one again later.', [
+          [`Sljedeće: ${nxt.title}`, ICON.next, 'nik-btn-gold', 'next'],
+          ['Pokušaj opet', ICON.again, '', 'again'],
         ]);
       }
 
@@ -814,7 +815,7 @@
         dropFrame();
         setBusy(false);
         waitingOnline = true;
-        showCover('offline', 'Videos need the internet', 'The TV is not online right now. The video will start by itself when the connection returns.', [['Try again', ICON.again, 'nik-btn-main', 'again']]);
+        showCover('offline', 'Za videe treba internet', 'The TV is not online right now. The video will start by itself when the connection returns.', [['Pokušaj opet', ICON.again, 'nik-btn-main', 'again']]);
       }
 
       function closePlayer() {

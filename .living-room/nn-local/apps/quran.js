@@ -33,55 +33,61 @@
   // (measured: the voice ends at 45-64% of the file); Alafasy's do not, so
   // Memorise waits for the child after each of his.
   const VOICES = {
-    husary: { label: 'Husary', dir: 'Husary_Muallim_128kbps', speech: 0.56, pause: true },
-    alafasy: { label: 'Alafasy', dir: 'Alafasy_128kbps', speech: 0.93, pause: false },
+    husary: { label: 'Husari', dir: 'Husary_Muallim_128kbps', speech: 0.56, pause: true },
+    alafasy: { label: 'Afasi', dir: 'Alafasy_128kbps', speech: 0.93, pause: false },
   };
   const TEXT_V = 1;
   const FETCH_MS = 15000;
   const STALL_MS = 15000;
   const REPS = [1, 3, 5];
+  /** Bosnian counting: 1 ajet, 2-4 ajeta, 5+ ajeta (11-14 count as 5+). */
+  const plural = (n, one, few, many) => {
+    const t = n % 10;
+    const h = n % 100;
+    return t === 1 && h !== 11 ? one : t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+  };
 
-  // [number, Latin name, Arabic name, ayat]. The Arabic names are Tanzil's
-  // (via the API), in pausal form.
+  // [number, Latin name (as Bosnian books write it), Arabic name, ayat]. The
+  // Arabic names are Tanzil's (via the API), in pausal form.
   const SURAHS = [
-    [1, 'Al-Fatiha', 'الفَاتِحَة', 7],
-    [78, "An-Naba'", 'النَّبَإِ', 40],
-    [79, "An-Nazi'at", 'النَّازِعَات', 46],
-    [80, "'Abasa", 'عَبَس', 42],
-    [81, 'At-Takwir', 'التَّكْوِير', 29],
-    [82, 'Al-Infitar', 'الانفِطَار', 19],
-    [83, 'Al-Mutaffifin', 'المُطَفِّفِين', 36],
-    [84, 'Al-Inshiqaq', 'الانشِقَاق', 25],
-    [85, 'Al-Buruj', 'البُرُوج', 22],
-    [86, 'At-Tariq', 'الطَّارِق', 17],
-    [87, "Al-A'la", 'الأَعْلَى', 19],
-    [88, 'Al-Ghashiyah', 'الغَاشِيَة', 26],
-    [89, 'Al-Fajr', 'الفَجْر', 30],
-    [90, 'Al-Balad', 'البَلَد', 20],
-    [91, 'Ash-Shams', 'الشَّمْس', 15],
-    [92, 'Al-Layl', 'اللَّيْل', 21],
-    [93, 'Ad-Duha', 'الضُّحَى', 11],
-    [94, 'Ash-Sharh', 'الشَّرْح', 8],
-    [95, 'At-Tin', 'التِّين', 8],
-    [96, "Al-'Alaq", 'العَلَق', 19],
-    [97, 'Al-Qadr', 'القَدْر', 5],
-    [98, 'Al-Bayyinah', 'البَيِّنَة', 8],
-    [99, 'Az-Zalzalah', 'الزَّلْزَلَة', 8],
-    [100, "Al-'Adiyat", 'العَادِيَات', 11],
-    [101, "Al-Qari'ah", 'القَارِعَة', 11],
-    [102, 'At-Takathur', 'التَّكَاثُر', 8],
-    [103, "Al-'Asr", 'العَصْر', 3],
-    [104, 'Al-Humazah', 'الهُمَزَة', 9],
-    [105, 'Al-Fil', 'الفِيل', 5],
-    [106, 'Quraysh', 'قُرَيْش', 4],
-    [107, "Al-Ma'un", 'المَاعُون', 7],
-    [108, 'Al-Kawthar', 'الكَوْثَر', 3],
-    [109, 'Al-Kafirun', 'الكَافِرُون', 6],
-    [110, 'An-Nasr', 'النَّصْر', 3],
-    [111, 'Al-Masad', 'المَسَد', 5],
-    [112, 'Al-Ikhlas', 'الإِخْلَاص', 4],
-    [113, 'Al-Falaq', 'الفَلَق', 5],
-    [114, 'An-Nas', 'النَّاس', 6],
+    [1, 'El-Fatiha', 'الفَاتِحَة', 7],
+    [78, "En-Nebe'", 'النَّبَإِ', 40],
+    [79, "En-Nazi'at", 'النَّازِعَات', 46],
+    [80, "'Abese", 'عَبَس', 42],
+    [81, 'Et-Tekvir', 'التَّكْوِير', 29],
+    [82, 'El-Infitar', 'الانفِطَار', 19],
+    [83, 'El-Mutaffifin', 'المُطَفِّفِين', 36],
+    [84, 'El-Inšikak', 'الانشِقَاق', 25],
+    [85, 'El-Burudž', 'البُرُوج', 22],
+    [86, 'Et-Tarik', 'الطَّارِق', 17],
+    [87, "El-A'la", 'الأَعْلَى', 19],
+    [88, 'El-Gašija', 'الغَاشِيَة', 26],
+    [89, 'El-Fedžr', 'الفَجْر', 30],
+    [90, 'El-Beled', 'البَلَد', 20],
+    [91, 'Eš-Šems', 'الشَّمْس', 15],
+    [92, 'El-Lejl', 'اللَّيْل', 21],
+    [93, 'Ed-Duha', 'الضُّحَى', 11],
+    [94, 'El-Inširah', 'الشَّرْح', 8],
+    [95, 'Et-Tin', 'التِّين', 8],
+    [96, "El-'Alek", 'العَلَق', 19],
+    [97, 'El-Kadr', 'القَدْر', 5],
+    [98, 'El-Bejjine', 'البَيِّنَة', 8],
+    [99, 'Ez-Zelzele', 'الزَّلْزَلَة', 8],
+    [100, "El-'Adijat", 'العَادِيَات', 11],
+    [101, "El-Kari'a", 'القَارِعَة', 11],
+    [102, 'Et-Tekasur', 'التَّكَاثُر', 8],
+    [103, "El-'Asr", 'العَصْر', 3],
+    [104, 'El-Humeze', 'الهُمَزَة', 9],
+    [105, 'El-Fil', 'الفِيل', 5],
+    [106, 'Kurejš', 'قُرَيْش', 4],
+    [107, "El-Ma'un", 'المَاعُون', 7],
+    [108, 'El-Kevser', 'الكَوْثَر', 3],
+    [109, 'El-Kafirun', 'الكَافِرُون', 6],
+    [110, 'En-Nasr', 'النَّصْر', 3],
+    [111, 'El-Mesed', 'المَسَد', 5],
+    [112, 'El-Ihlas', 'الإِخْلَاص', 4],
+    [113, 'El-Felek', 'الفَلَق', 5],
+    [114, 'En-Nas', 'النَّاس', 6],
   ];
   const INFO = new Map(SURAHS.map(([n, latin, arabic, ayat]) => [n, { n, latin, arabic, ayat }]));
   // The order children learn them in: Al-Fatiha, then up from An-Nas.
@@ -425,7 +431,6 @@
         cancel(prefetchTimer);
         prefetchTimer = later(() => {
           prefetchTimer = 0;
-          if (!navigator.onLine) return;
           const n = FIRST.find((k) => !cached(k));
           if (n === undefined) return;
           fetchSurah(n).then(
@@ -502,9 +507,9 @@
         const head = make('div', 'nq-head', listView);
         const title = make('div', 'nq-title', head);
         title.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24"><path d="${star8(12, 12, 10.5)}" fill="${C.saffron}"/></svg>`;
-        make('span', '', title, 'Quran for kids');
+        make('span', '', title, "Kur'an za djecu");
         title.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24" width="24" height="24"><path d="${star8(12, 12, 10.5)}" fill="${C.saffron}"/></svg>`);
-        make('div', 'nq-sub', head, 'Listen, read and learn by heart');
+        make('div', 'nq-sub', head, 'Slušaj, čitaj i uči napamet');
         const grid = make('div', 'nq-grid', listView);
         let i = 0;
         const card = (n) => {
@@ -522,7 +527,7 @@
           make('div', 'lat', b, info.latin);
           const p = progress[n] || {};
           const learned = Math.max(0, Math.min(info.ayat, Number(p.learned) || 0));
-          make('div', 'cnt', b, learned > 0 && !p.memorised ? `${learned} of ${info.ayat} ayat learned` : `${info.ayat} ayat`);
+          make('div', 'cnt', b, learned > 0 && !p.memorised ? `Naučeno ${learned} od ${info.ayat}` : `${info.ayat} ${plural(info.ayat, 'ajet', 'ajeta', 'ajeta')}`);
           const stars = make('div', 'stars', b);
           stars.innerHTML = starsOf(n)
             .map((got) => `<span class="${got ? 'got' : ''}">${starIcon(got, 20)}</span>`)
@@ -530,7 +535,7 @@
           tap(b, () => openSurah(n));
         };
         FIRST.forEach(card);
-        make('div', 'nq-sec', grid, "More from Juz 'Amma");
+        make('div', 'nq-sec', grid, 'Još sura iz Amme džuza');
         MORE.forEach(card);
         listView.scrollTop = top;
       }
@@ -584,15 +589,15 @@
       more.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>';
       on(scroll, 'scroll', () => paintMore(), { passive: true });
       const chip = make('div', 'nq-chip', page);
-      const cue = make('div', 'nq-cue', page, 'Now you say it');
+      const cue = make('div', 'nq-cue', page, 'Sad ti prouči');
 
       // Test: the hidden ayah.
       const cover = make('div', 'nq-cover', page);
       cover.insertAdjacentHTML('beforeend', bandSvg());
-      const coverSay = make('div', 'say', cover, 'Listen to the start, then say the rest');
+      const coverSay = make('div', 'say', cover, 'Poslušaj početak, pa prouči ostatak');
       const coverRow = make('div', 'nq-row', cover);
-      const hearStartBtn = button('nq-btn teal', coverRow, `${ICON.hear}<span>Hear the start</span>`);
-      const showBtn = button('nq-btn', coverRow, `${ICON.show}<span>Show</span>`);
+      const hearStartBtn = button('nq-btn teal', coverRow, `${ICON.hear}<span>Poslušaj početak</span>`);
+      const showBtn = button('nq-btn', coverRow, `${ICON.show}<span>Pokaži</span>`);
       cover.insertAdjacentHTML('beforeend', bandSvg());
 
       // Test: which ayah comes next.
@@ -600,7 +605,7 @@
       const quizQ = make('div', 'nq-q', quiz);
       const quizHear = button('', quizQ, ICON.hear);
       const quizAr = make('div', 'ar', quizQ);
-      const quizAsk = make('div', 'nq-ask', quiz, 'Which ayah comes next?');
+      const quizAsk = make('div', 'nq-ask', quiz, 'Koji ajet slijedi?');
       const choiceBox = make('div', '', quiz);
       choiceBox.style.cssText = 'width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;';
 
@@ -616,9 +621,9 @@
       const bar = make('div', 'nq-bar', read);
       const modeSeg = make('div', 'nq-seg', bar);
       const MODES = [
-        ['read', 'Read'],
-        ['hifz', 'Memorise'],
-        ['test', 'Test me'],
+        ['read', 'Čitaj'],
+        ['hifz', 'Uči napamet'],
+        ['test', 'Preslišaj me'],
       ];
       const modeBtns = MODES.map(([id, label]) => {
         const b = button('', modeSeg);
@@ -821,13 +826,13 @@
 
       function audioFailed() {
         stopAll();
-        toast(navigator.onLine ? "The recitation didn't load. Try again." : 'The recitation needs the internet');
+        toast('Snimak se nije učitao. Probaj opet.');
       }
 
       /** Plays the ayah on the page, darkening its words as it goes. */
       function playPage(opts = {}) {
         const [s, a] = audioOf(pos);
-        if (sound.muted()) toast('The sound is off (top right)');
+        if (sound.muted()) toast('Zvuk je isključen (gore desno)');
         sweepStart();
         medal.classList.add('on');
         playClip(s, a, {
@@ -856,7 +861,7 @@
         }
         meanText.style.fontSize = meanText.textContent.length > 170 ? '19px' : '21px';
         noteText.hidden = !text.sajdah.includes(pos);
-        noteText.textContent = 'A place of sajdah: we prostrate after this ayah';
+        noteText.textContent = 'Ajet sedžde: nakon njega činimo sedždu';
         medal.hidden = isBism;
         medalNum.textContent = isBism ? '' : String(pos);
         medal.classList.remove('on');
@@ -889,7 +894,7 @@
         if (mode === 'hifz') {
           const p = prog(surah);
           const learned = clamp(Number(p.learned) || 0, 0, n);
-          make('span', '', dots, `${learned} of ${n} learned`);
+          make('span', '', dots, `Naučeno ${learned} od ${n}`);
           if (n <= 24) {
             make('span', 'gap', dots);
             for (let k = 1; k <= n; k++) make('i', `${k <= learned ? 'got' : ''}${k === pos ? ' now' : ''}`, dots);
@@ -897,11 +902,11 @@
           return;
         }
         if (mode === 'test' && prefs.test === 'next') {
-          make('span', '', dots, `Ayah ${quizAt} of ${n}`);
+          make('span', '', dots, `Ajet ${quizAt} od ${n}`);
           return;
         }
         if (n > 24) {
-          make('span', '', dots, pos === 0 ? 'Bismillah' : `Ayah ${pos} of ${n}`);
+          make('span', '', dots, pos === 0 ? 'Bismillah' : `Ajet ${pos} od ${n}`);
           return;
         }
         if (firstPos() === 0) make('i', `b${pos === 0 ? ' on' : ''}`, dots);
@@ -935,7 +940,7 @@
         nameAr.textContent = info ? info.arabic : '';
         nameLat.textContent = info ? info.latin : '';
         langBtns.forEach((b) => b.classList.toggle('on', b.dataset.id === prefs.lang));
-        voiceBtn.innerHTML = `${ICON.hear}<span class="k">Voice</span><span>${VOICES[prefs.voice].label}</span>`;
+        voiceBtn.innerHTML = `${ICON.hear}<span class="k">Glas</span><span>${VOICES[prefs.voice].label}</span>`;
         paintMem();
       }
       let memAsk = 0;
@@ -943,7 +948,7 @@
         const got = !!(progress[surah] && progress[surah].memorised);
         memBtn.classList.toggle('on', got && !memAsk);
         memBtn.classList.toggle('ask', !!memAsk);
-        memBtn.innerHTML = memAsk ? '<span>Tap again to undo</span>' : `${starIcon(got, 22)}<span>Memorised</span>`;
+        memBtn.innerHTML = memAsk ? '<span>Poništiti?</span>' : `${starIcon(got, 22)}<span>Znam napamet</span>`;
       }
       tap(memBtn, () => {
         if (!surah) return;
@@ -993,7 +998,7 @@
         const wasHifz = seq && seq.kind === 'hifz';
         stopAll();
         paintTop();
-        toast(prefs.voice === 'husary' ? 'Husary: slow, with a pause to repeat' : 'Alafasy');
+        toast(prefs.voice === 'husary' ? 'Husari: polako, s pauzom za ponavljanje' : 'Afasi');
         if (wasHifz) hifzPlay();
       });
 
@@ -1012,10 +1017,10 @@
         if (!text) return;
         const playing = !!seq;
         if (mode === 'read') {
-          if (seq && seq.kind === 'all') actButton('nq-btn', `${ICON.stop}<span>Stop</span>`, stopAll);
-          else actButton('nq-btn', `${ICON.play}<span>Play all</span>`, playAll);
+          if (seq && seq.kind === 'all') actButton('nq-btn', `${ICON.stop}<span>Zaustavi</span>`, stopAll);
+          else actButton('nq-btn', `${ICON.play}<span>Slušaj sve</span>`, playAll);
         } else if (mode === 'hifz') {
-          make('span', 'k', acts, 'Repeat');
+          make('span', 'k', acts, 'Ponovi');
           const seg = make('div', 'nq-seg small', acts);
           REPS.forEach((r) => {
             const b = button(r === prefs.reps ? 'on' : '', seg);
@@ -1030,14 +1035,14 @@
             });
           });
           const done = hifz.k >= hifzSteps().length;
-          if (done) actButton('nq-btn', `${ICON.again}<span>Start again</span>`, () => hifzRestart());
-          else if (playing) actButton('nq-btn', `${ICON.pause}<span>Pause</span>`, () => stopAll());
-          else actButton('nq-btn', `${ICON.play}<span>${hifz.k > 0 || hifz.rep > 0 ? 'Go on' : 'Start'}</span>`, () => hifzPlay());
+          if (done) actButton('nq-btn', `${ICON.again}<span>Ispočetka</span>`, () => hifzRestart());
+          else if (playing) actButton('nq-btn', `${ICON.pause}<span>Pauza</span>`, () => stopAll());
+          else actButton('nq-btn', `${ICON.play}<span>${hifz.k > 0 || hifz.rep > 0 ? 'Nastavi' : 'Počni'}</span>`, () => hifzPlay());
         } else {
           const seg = make('div', 'nq-seg', acts);
           [
-            ['say', 'Say it'],
-            ['next', 'What comes next?'],
+            ['say', 'Prouči'],
+            ['next', 'Šta slijedi?'],
           ].forEach(([id, label]) => {
             const b = button(prefs.test === id ? 'on' : '', seg);
             b.textContent = label;
@@ -1185,7 +1190,7 @@
         msg.hidden = true;
         if (hifz.k >= steps.length) {
           chip.hidden = true;
-          showMsg('done', 'All ayat learned, mashallah', 'Recite it together. When it is known by heart, tap Memorised at the top.');
+          showMsg('done', 'Svi ajeti su naučeni, mašallah', 'Proučite je zajedno. Kad se nauči napamet, dodirnite gore „Znam napamet”.');
           paintActs();
           paintDots();
           paintArrows();
@@ -1205,9 +1210,9 @@
         if (st.one) {
           const reps = prefs.reps;
           const marks = Array.from({ length: reps }, (_, r) => `<i class="${r < hifz.rep || (seq && r === hifz.rep) ? 'on' : ''}"></i>`);
-          chip.innerHTML = `<span>Ayah ${st.from}</span>${reps > 1 ? marks.join('') : ''}`;
+          chip.innerHTML = `<span>Ajet ${st.from}</span>${reps > 1 ? marks.join('') : ''}`;
         } else {
-          chip.innerHTML = `<span>Together: ayat ${st.from}\u2013${st.to}</span>`;
+          chip.innerHTML = `<span>Zajedno: ajeti ${st.from}\u2013${st.to}</span>`;
         }
       }
 
@@ -1294,7 +1299,7 @@
         cover.hidden = false;
         scroll.style.visibility = 'hidden';
         paintMore();
-        coverSay.textContent = 'Listen to the start, then say the rest';
+        coverSay.textContent = 'Poslušaj početak, pa prouči ostatak';
         paintDots();
         paintArrows();
         seqLater(hearStart, 450);
@@ -1309,7 +1314,7 @@
           const k = Math.max(1, Math.round(n * 0.34));
           cut = words[k - 1].end;
         }
-        if (sound.muted()) toast('The sound is off (top right)');
+        if (sound.muted()) toast('Zvuk je isključen (gore desno)');
         medal.classList.add('on');
         const [s, a] = audioOf(pos);
         seq = { kind: 'start' };
@@ -1318,7 +1323,7 @@
           onEnd: () => {
             seq = null;
             medal.classList.remove('on');
-            coverSay.textContent = 'Now say the rest of the ayah';
+            coverSay.textContent = 'Sad prouči ostatak ajeta';
           },
           onFail: audioFailed,
         });
@@ -1435,7 +1440,7 @@
           if (mode !== 'test' || prefs.test !== 'next') return;
           if (nextAyah >= text.ar.length) {
             quiz.hidden = true;
-            showMsg('done', 'You know the order, mashallah', `Every ayah of ${INFO.get(surah).latin} in its place.`, 'Start again', () => {
+            showMsg('done', 'Znaš redoslijed, mašallah', `Svaki ajet sure ${INFO.get(surah).latin} je na svom mjestu.`, 'Ispočetka', () => {
               quizAt = 1;
               paintQuiz(true);
             });
@@ -1547,12 +1552,10 @@
         load(n);
       }
 
+      // No navigator.onLine gate: the Pi serves the text itself, so try the
+      // fetch and say "offline" only if it really fails.
       function load(n) {
-        if (!navigator.onLine) {
-          offline(n);
-          return;
-        }
-        showMsg('wait', `Opening ${INFO.get(n).latin}`, '');
+        showMsg('wait', `Otvaram suru ${INFO.get(n).latin}`, '');
         fetchSurah(n).then(
           (data) => {
             if (!disposed && surah === n && !text) ready(data);
@@ -1564,7 +1567,7 @@
       }
 
       function offline(n) {
-        showMsg('off', 'Connect to the internet to open this surah the first time', 'After that it opens without internet too.', 'Try again', () => {
+        showMsg('off', 'Poveži se na internet da otvoriš ovu suru', 'Samo prvi put: poslije se otvara i bez interneta.', 'Pokušaj opet', () => {
           sound.ui.tap();
           load(n);
         });
@@ -1580,7 +1583,7 @@
         medal.hidden = false;
         pos = firstPos();
         // The bismillah's words come from Al-Fatiha: fetch it once if it isn't here.
-        if (text.bism && !fatiha && navigator.onLine) {
+        if (text.bism && !fatiha) {
           fetchSurah(1).then(
             (d) => {
               fatiha = d;
@@ -1652,8 +1655,8 @@
           `<svg viewBox="0 0 300 300" width="300" height="300"><path d="${star8(150, 150, 146)}" fill="${C.saffron}"/>` +
           `<path d="${star8(150, 150, 128)}" fill="none" stroke="${C.saffronInk}" stroke-opacity=".35" stroke-width="2"/></svg>`;
         const label = make('span', '', seal);
-        make('b', '', label, 'Mashallah!');
-        make('em', '', label, `${info.latin} is memorised`);
+        make('b', '', label, 'Mašallah!');
+        make('em', '', label, `${info.latin} je naučena napamet`);
         animate(seal, [{ transform: 'scale(.5) rotate(-22deg)', opacity: 0 }, { transform: 'scale(1) rotate(0deg)', opacity: 1 }], {
           duration: 420,
           easing: 'cubic-bezier(.3,1.4,.5,1)',

@@ -68,6 +68,12 @@
   }
 
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  /** Bosnian counting: 1 jabuka, 2-4 jabuke, 5+ jabuka (11-14 count as 5+). */
+  const plural = (n, one, few, many) => {
+    const t = n % 10;
+    const h = n % 100;
+    return t === 1 && h !== 11 ? one : t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+  };
   const lerp = (a, b, t) => a + (b - a) * t;
   const approach = (v, target, step) => (v < target ? Math.min(target, v + step) : Math.max(target, v - step));
 
@@ -225,7 +231,7 @@
 
   const LEVELS = [
     {
-      name: 'Green hills',
+      name: 'Zelena brda',
       width: 180,
       double: false,
       water: true,
@@ -319,7 +325,7 @@
       },
     },
     {
-      name: 'Old bridge',
+      name: 'Stari most',
       width: 200,
       double: true,
       water: true,
@@ -401,7 +407,7 @@
       },
     },
     {
-      name: 'Waterfall forest',
+      name: 'Šuma kod slapa',
       width: 200,
       double: true,
       water: true,
@@ -495,7 +501,7 @@
       },
     },
     {
-      name: 'Mountain snow',
+      name: 'Snježna planina',
       width: 200,
       double: true,
       water: false,
@@ -4426,12 +4432,12 @@
         const title = pill(w, 70, (x) => {
           x.font = fontOf(400, 20);
           x.fillStyle = rgba(C.walnut, 0.7);
-          x.fillText(`Level ${i + 1}`, w / 2, 22);
+          x.fillText(`Nivo ${i + 1}`, w / 2, 22);
           x.font = fontOf(600, 30);
           x.fillStyle = INK;
           x.fillText(name, w / 2, 48);
         });
-        const text = i === 0 ? 'Hold jump to jump higher' : i === 1 ? 'Tap jump again in the air to jump twice' : null;
+        const text = i === 0 ? 'Što duže držiš skok, više skočiš' : i === 1 ? 'U zraku pritisni skok još jednom za dupli skok' : null;
         let hint = null;
         if (text) {
           g.font = fontOf(400, 22);
@@ -4548,10 +4554,10 @@
           x.fillStyle = INK;
           x.textAlign = 'center';
           x.textBaseline = 'middle';
-          x.fillText('Ježko’s Journey', W / 2, 56);
+          x.fillText('Ježkovo putovanje', W / 2, 56);
           x.font = fontOf(400, 22);
           x.fillStyle = rgba(C.walnut, 0.72);
-          x.fillText('Pick a place to visit', W / 2, 96);
+          x.fillText('Kuda idemo danas?', W / 2, 96);
         });
         const cards = [];
         for (let i = 0; i < LEVELS.length; i++) {
@@ -4591,8 +4597,10 @@
             x.textBaseline = 'middle';
             x.font = fontOf(400, 20);
             x.fillStyle = rgba(C.walnut, open ? 0.7 : 0.45);
-            x.fillText(`Level ${i + 1}`, cw / 2, 208);
+            x.fillText(`Nivo ${i + 1}`, cw / 2, 208);
             x.font = fontOf(600, 24);
+            const nameW = x.measureText(LEVELS[i].name).width;
+            if (nameW > cw - 24) x.font = fontOf(600, Math.floor((24 * (cw - 24)) / nameW));
             x.fillStyle = open ? INK : rgba(C.walnut, 0.5);
             x.fillText(LEVELS[i].name, cw / 2, 238);
             if (open) for (let k = 0; k < 3; k++) star(x, cw / 2 + (k - 1) * 36, 276, 14, k < progress.stars[i]);
@@ -4680,8 +4688,8 @@
         const y0 = Math.round(H / 2 - ch / 2 + 12);
         const r = result;
         const btns = r.last
-          ? [{ id: 'levels', label: 'Levels', x: cw / 2 - 206, w: 170, primary: false }, { id: 'again', label: 'Play again', x: cw / 2 - 20, w: 226, primary: true }]
-          : [{ id: 'levels', label: 'Levels', x: cw / 2 - 206, w: 170, primary: false }, { id: 'next', label: 'Next level', x: cw / 2 - 20, w: 226, primary: true }];
+          ? [{ id: 'levels', label: 'Nivoi', x: cw / 2 - 206, w: 170, primary: false }, { id: 'again', label: 'Igraj opet', x: cw / 2 - 20, w: 226, primary: true }]
+          : [{ id: 'levels', label: 'Nivoi', x: cw / 2 - 206, w: 170, primary: false }, { id: 'next', label: 'Sljedeći nivo', x: cw / 2 - 20, w: 226, primary: true }];
         for (const b of btns) {
           b.y = 290;
           b.h = 60;
@@ -4701,10 +4709,10 @@
           x.fillText(LEVELS[r.i].name, cw / 2, 38);
           x.font = fontOf(600, 40);
           x.fillStyle = INK;
-          x.fillText(r.last ? 'Home at last!' : 'You made it!', cw / 2, 80);
+          x.fillText(r.last ? 'Napokon kod kuće!' : 'Stigli smo!', cw / 2, 80);
           x.font = fontOf(400, 24);
-          const line1 = `${r.got} of ${r.total} apples`;
-          const line2 = r.figTotal ? `${r.nFigs} of ${r.figTotal} golden figs` : '';
+          const line1 = `${r.got} od ${r.total} ${plural(r.total, 'jabuke', 'jabuke', 'jabuka')}`;
+          const line2 = r.figTotal ? `${r.nFigs} od ${r.figTotal} ${plural(r.figTotal, 'zlatne smokve', 'zlatne smokve', 'zlatnih smokava')}` : '';
           const w1 = x.measureText(line1).width;
           x.drawImage(spr.apple.img, cw / 2 - w1 / 2 - 38, 210, 30, 30);
           x.textAlign = 'left';

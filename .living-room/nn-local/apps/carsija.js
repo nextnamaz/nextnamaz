@@ -40,14 +40,15 @@
   const ROOFS = ['#c95f3d', '#d46d45', '#bf563a', '#d8784c', '#c4583f'];
   const WALLS = ['#f5ecd8', '#f1e4c8', '#f7f1e3', '#ecdcc0', '#f3e6d0'];
   const SHUTTERS = ['#3f7d5a', '#7a4b2f', '#4a6f9c', '#8a5a3a'];
+  // label: the place as it reads after 'do', 'kod' and 'iz' (genitive): 'do žute kuće'.
   const NAMED = [
-    { id: 'yellow', label: 'yellow house', color: '#f2c230', block: [1, 2, 'N1'], cx: 1080 },
-    { id: 'pink', label: 'pink house', color: '#ef8fb0', block: [2, 3, 'N1'], cx: 1600 },
-    { id: 'blue', label: 'blue house', color: '#4f8fd6', block: [4, 6, 'N1'], cx: 3050 },
-    { id: 'green', label: 'green house', color: '#5fb35f', block: [0, 1, 'N2'], cx: 540 },
-    { id: 'purple', label: 'purple house', color: '#9b7bd6', block: [4, 5, 'N2'], cx: 2980 },
-    { id: 'orange', label: 'orange house', color: '#f08a3c', block: [4, 5, 'S1'], cx: 2960 },
-    { id: 'teal', label: 'teal house', color: '#2fae9f', block: [1, 2, 'S2'], cx: 1100 },
+    { id: 'yellow', label: 'žute kuće', color: '#f2c230', block: [1, 2, 'N1'], cx: 1080 },
+    { id: 'pink', label: 'roze kuće', color: '#ef8fb0', block: [2, 3, 'N1'], cx: 1600 },
+    { id: 'blue', label: 'plave kuće', color: '#4f8fd6', block: [4, 6, 'N1'], cx: 3050 },
+    { id: 'green', label: 'zelene kuće', color: '#5fb35f', block: [0, 1, 'N2'], cx: 540 },
+    { id: 'purple', label: 'ljubičaste kuće', color: '#9b7bd6', block: [4, 5, 'N2'], cx: 2980 },
+    { id: 'orange', label: 'narandžaste kuće', color: '#f08a3c', block: [4, 5, 'S1'], cx: 2960 },
+    { id: 'teal', label: 'tirkizne kuće', color: '#2fae9f', block: [1, 2, 'S2'], cx: 1100 },
   ];
 
   function rng(seed) {
@@ -313,7 +314,7 @@
       });
       placeTree(b.x + 62, ky + 6, 26, 1);
       placeTree(b.x + b.w - 62, ky + 6, 26, 1);
-      pois.market = { id: 'market', label: 'market', kind: 'place', x: kx, y: ky, spot: { x: kx, y: MID_Y + LANE } };
+      pois.market = { id: 'market', label: 'pijace', kind: 'place', x: kx, y: ky, spot: { x: kx, y: MID_Y + LANE } };
       pois._bazaar = { rect: b, kx, ky };
     }
 
@@ -338,7 +339,7 @@
       placeTree(b.x + b.w - 70, b.y + b.h - 46, 24, 0);
       placeTree(b.x + 40, b.y + b.h - 40, 22, 0);
       const sx = hx + hw / 2;
-      pois.mosque = { id: 'mosque', label: 'mosque', kind: 'place', x: sx, y: hy + hh / 2, spot: { x: sx, y: northY(sx) - LANE } };
+      pois.mosque = { id: 'mosque', label: 'džamije', kind: 'place', x: sx, y: hy + hh / 2, spot: { x: sx, y: northY(sx) - LANE } };
     }
 
     // The bakery (buregdžinica), facing the street below its block.
@@ -350,7 +351,7 @@
       const y = b.y + b.h - h - 26 - 4;
       mark(x - 6, y - 6, w + 12, h + 38);
       add({ type: 'store', sign: 'BUREK', x, y, w, h, wallH: 26, roof: '#a85636', awning: '#d9534f', z: y + h + 26, x0: x - 4, y0: y - 30, x1: x + w + 14, y1: y + h + 40, chimney: true });
-      pois.bakery = { id: 'bakery', label: 'bakery', kind: 'shop', x: 1065, y: y + h / 2, chimney: [x + w * 0.78, y + h * 0.3], spot: { x: 1065, y: S1_Y - LANE } };
+      pois.bakery = { id: 'bakery', label: 'pekare', kind: 'shop', x: 1065, y: y + h / 2, chimney: [x + w * 0.78, y + h * 0.3], spot: { x: 1065, y: S1_Y - LANE } };
       fillBlock(b);
     }
 
@@ -369,7 +370,7 @@
         mark(ux - 20, uy - 20, 40, 40);
         add({ type: 'umbrella', x: ux, y: uy, color: i % 2 ? '#3f8f6b' : '#e0a030', z: uy + 20, x0: ux - 24, y0: uy - 24, x1: ux + 30, y1: uy + 30 });
       }
-      pois.grill = { id: 'grill', label: 'grill house', kind: 'shop', x: 2370, y: y + h / 2, chimney: [x + w * 0.22, y + h * 0.3], spot: { x: 2370, y: S2_Y - LANE } };
+      pois.grill = { id: 'grill', label: 'ćevabdžinice', kind: 'shop', x: 2370, y: y + h / 2, chimney: [x + w * 0.22, y + h * 0.3], spot: { x: 2370, y: S2_Y - LANE } };
       fillBlock(b);
     }
 
@@ -386,7 +387,7 @@
       [[px - 40, py - 82, 0], [px + 60, py + 74, 0], [b.x + 200, b.y + 60, 1]].forEach(([x, y, v]) => add({ type: 'bench', x, y, v, z: y + 8, x0: x - 20, y0: y - 10, x1: x + 24, y1: y + 14 }));
       const trees = [[b.x + 24, b.y + b.h - 20], [b.x + 230, b.y + 26], [b.x + 300, b.y + 30], [b.x + b.w - 26, b.y + 30], [b.x + b.w - 30, b.y + 110], [b.x + b.w - 26, b.y + b.h - 30], [b.x + 470, b.y + b.h - 26], [b.x + 230, b.y + 150], [b.x + 24, b.y + 170]];
       trees.forEach(([x, y], i) => placeTree(x, y, 20 + (i % 3) * 4, i % 4 === 0 ? 2 : 0));
-      pois.park = { id: 'park', label: 'park', kind: 'place', x: b.x + b.w / 2, y: b.y + b.h / 2, spot: { x: XS[2] + LANE, y: b.y + b.h / 2 } };
+      pois.park = { id: 'park', label: 'parka', kind: 'place', x: b.x + b.w / 2, y: b.y + b.h / 2, spot: { x: XS[2] + LANE, y: b.y + b.h / 2 } };
       pois._park = { rect: b, pond: [px, py] };
     }
 
@@ -1465,9 +1466,23 @@
   const VAN_W = 28;
   const CAR_L = 44;
   const CAR_W = 24;
-  const FOODS = { bakery: ['burek', 'sirnica', 'somun bread'], grill: ['ćevapi', 'pljeskavica'] };
+  const FOODS = { bakery: ['burek', 'sirnica', 'somun'], grill: ['ćevapi', 'pljeskavica'] };
+  // What you carry, as in 'Uzmi sirnicu', and who rides, as in 'Odvezi nanu Hajru'.
+  const FOOD_ACC = { burek: 'burek', sirnica: 'sirnicu', somun: 'somun', 'ćevapi': 'ćevape', pljeskavica: 'pljeskavicu' };
   const NANAS = ['Nana Hajra', 'Nana Fata', 'Nana Zejna', 'Nana Emina'];
   const DEDOS = ['Dedo Salih', 'Dedo Hasan', 'Dedo Ibro', 'Dedo Mehmed'];
+  const WHO_ACC = {
+    'Nana Hajra': 'nanu Hajru', 'Nana Fata': 'nanu Fatu', 'Nana Zejna': 'nanu Zejnu', 'Nana Emina': 'nanu Eminu',
+    'Dedo Salih': 'dedu Saliha', 'Dedo Hasan': 'dedu Hasana', 'Dedo Ibro': 'dedu Ibru', 'Dedo Mehmed': 'dedu Mehmeda',
+  };
+  /** Bosnian counting: 1 sekunda, 2-4 sekunde, 5+ sekundi (11-14 count as 5+). */
+  const plural = (n, one, few, many) => {
+    const t = n % 10;
+    const h = n % 100;
+    return t === 1 && h !== 11 ? one : t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+  };
+  const seconds = (n) => `${n} ${plural(n, 'sekunda', 'sekunde', 'sekundi')}`;
+  const coinsWord = (n) => plural(n, 'novčić', 'novčića', 'novčića');
   const PLACES = ['mosque', 'market', 'park'];
   const CAR_COLORS = ['#e5534b', '#4f86c6', '#f4f1ea', '#5fae6e', '#9b7ad1', '#4cb8c4', '#e88a3a', '#7d8794'];
   const SHIRTS = ['#e5534b', '#4f86c6', '#f2c230', '#5fae6e', '#9b7ad1', '#e88a3a', '#3f9fb0', '#f4f1ea', '#c0507a'];
@@ -2419,9 +2434,9 @@
         return m;
       }
       function missionText(m) {
-        if (m.type === 'food') return m.stage === 'pick' ? `Pick up ${m.item} at the ${m.from.label}` : `Deliver ${m.item} to the ${m.to.label}`;
-        if (m.stage === 'pick') return `${m.who} waits at the ${m.from.label}`;
-        return `Take ${m.who} to the ${m.to.label}`;
+        if (m.type === 'food') return m.stage === 'pick' ? `Uzmi ${FOOD_ACC[m.item]} iz ${m.from.label}` : `Odnesi ${FOOD_ACC[m.item]} do ${m.to.label}`;
+        if (m.stage === 'pick') return `${m.who} čeka kod ${m.from.label}`;
+        return `Odvezi ${WHO_ACC[m.who]} do ${m.to.label}`;
       }
       const missionTarget = (m) => (m.stage === 'pick' ? m.from : m.to);
       function glyphFor(p, m) {
@@ -2448,7 +2463,7 @@
           }
           if (m.left <= 0 && !m.late) {
             m.late = true;
-            toast('A little late, no problem!', 'Keep going');
+            toast('Malo kasnimo, nema veze!', 'Samo vozi dalje');
           }
         }
         const tgt = missionTarget(m).spot;
@@ -2481,10 +2496,10 @@
           if (m.type === 'ride' && rider) {
             fx.push({ kind: 'board', x: rider.x, y: rider.y, look: rider.look, t0: clock, dur: 0.45 });
             rider = null;
-            toast(`Hop in, ${m.who}!`, `${m.limit} seconds to the ${m.to.label}`);
+            toast(`${m.who} je u kombiju!`, `${seconds(m.limit)} do ${m.to.label}`);
           } else {
             fx.push({ kind: 'item', glyph: m.shop === 'bakery' ? 'burek' : 'cevapi', x: m.from.x, y: m.from.y, t0: clock, dur: 0.5 });
-            toast(`Got the ${m.item}!`, `${m.limit} seconds to the ${m.to.label}`);
+            toast(`${m.item[0].toUpperCase()}${m.item.slice(1)} u kombiju!`, `${seconds(m.limit)} do ${m.to.label}`);
           }
           return;
         }
@@ -2494,7 +2509,7 @@
         round.done += 1;
         round.stars += stars;
         sound.ui.win();
-        toast(m.type === 'ride' ? 'Hvala! Thank you!' : 'Delivered! Hvala!', `+${coins} coins`, stars, 2.8);
+        toast(m.type === 'ride' ? 'Allah razi bio!' : 'Dostavljeno! Hvala!', `+${coins} ${coinsWord(coins)}`, stars, 2.8);
         for (let i = 0; i < 8; i++) fx.push({ kind: 'fly', x: car.x, y: car.y, t0: clock + i * 0.06, dur: 0.75 + i * 0.06, sx: (random() - 0.5) * 90, sy: -40 - random() * 50 });
         if (m.type === 'ride') {
           const p = m.to;
@@ -2526,7 +2541,7 @@
         toasts.length = 0;
         ctx.setBusy(true);
         engineStart();
-        toast('Bismillah, let’s drive!', 'Five jobs or three minutes', 0, 2);
+        toast('Bismillah, krećemo!', 'Pet zadataka ili tri minute', 0, 2);
       }
       function finishRound(allDone) {
         if (round.endAt) return;
@@ -2534,7 +2549,7 @@
         phase = 'ending';
         mission = null;
         rider = null;
-        toast(allDone ? 'Five jobs done!' : 'Time is up!', 'Well driven', 0, 1.8);
+        toast(allDone ? 'Pet zadataka obavljeno!' : 'Vrijeme je isteklo!', 'Odlična vožnja', 0, 1.8);
         engineStop(false);
       }
       function showResults() {
@@ -2946,9 +2961,9 @@
             text(mmss(m.left), px + pw - 47, 41, 24, '#ffffff', 600);
           }
         } else if (phase === 'drive') {
-          text('Next job coming up…', w / 2, 41, 22, 'rgba(255, 255, 255, 0.7)', 400);
+          text('Stiže novi zadatak…', w / 2, 41, 22, 'rgba(255, 255, 255, 0.7)', 400);
         } else {
-          text('Round over', w / 2, 41, 22, '#ffffff', 600);
+          text('Runda je gotova', w / 2, 41, 22, '#ffffff', 600);
         }
         // Round clock and the five jobs as dots.
         pill(w / 2 - 112, 74, 224, 38);
@@ -3063,7 +3078,7 @@
           g.stroke();
         }
         g.lineCap = 'butt';
-        text('BEEP', H.x, hy + 13, 20, DARK, 600);
+        text('BIP', H.x, hy + 13, 20, DARK, 600);
         const pedal = (b, label, col, dark, down) => {
           const dy = down ? 5 : 0;
           g.fillStyle = dark;
@@ -3077,9 +3092,9 @@
             rr(g, b.x + 24, ty, b.w - 48, 6, 3);
             g.fill();
           }
-          text(label, b.x + b.w / 2, b.y + dy + b.h - 28, label.length > 3 ? 22 : 26, '#ffffff', 600);
+          text(label, b.x + b.w / 2, b.y + dy + b.h - 28, label.length > 5 ? 18 : label.length > 3 ? 22 : 26, '#ffffff', 600);
         };
-        pedal(ui.brake, 'BRAKE', '#e0604f', '#b0443a', held.brake || keys.brake);
+        pedal(ui.brake, 'KOČNICA', '#e0604f', '#b0443a', held.brake || keys.brake);
         pedal(ui.gas, 'GAS', '#3fae5f', '#2a8545', held.gas || keys.gas);
       }
 
@@ -3163,10 +3178,10 @@
         g.restore();
         glyph(g, 'burek', w / 2 - 112, y + 62, 40);
         glyph(g, 'mosque', w / 2 + 112, y + 62, 40);
-        text('Čaršija Drive', w / 2, y + 134, 46, '#ffffff', 600);
-        text('Bring burek home and give nana a ride.', w / 2, y + 178, 21, 'rgba(255, 255, 255, 0.75)', 400);
-        button('Drive', w / 2, y + 210, 240);
-        const line = stats.deliveries > 0 ? `${stats.deliveries} deliveries so far  ·  best ${stats.best} coins` : 'Left thumb steers, right thumb drives';
+        text('Čaršijski kombi', w / 2, y + 134, 46, '#ffffff', 600);
+        text('Donesi burek kući i povezi nanu.', w / 2, y + 178, 21, 'rgba(255, 255, 255, 0.75)', 400);
+        button('Vozi', w / 2, y + 210, 240);
+        const line = stats.deliveries > 0 ? `Dostava do sada: ${stats.deliveries}  ·  rekord: ${stats.best} ${coinsWord(stats.best)}` : 'Lijevim palcem upravljaš, desnim voziš';
         text(line, w / 2, y + 314, 20, 'rgba(255, 255, 255, 0.6)', 400);
       }
 
@@ -3176,16 +3191,16 @@
         const x = w / 2 - cw / 2;
         const y = Math.max(92, h / 2 - ch / 2 + 14);
         pill(x, y, cw, ch, PANEL);
-        text(newBest ? 'New best!' : 'Well driven!', w / 2, y + 54, 44, newBest ? GOLD : '#ffffff', 600);
+        text(newBest ? 'Novi rekord!' : 'Odlična vožnja!', w / 2, y + 54, 44, newBest ? GOLD : '#ffffff', 600);
         const n = round.done ? Math.round(round.stars / round.done) : 0;
         for (let i = 0; i < 3; i++) star(w / 2 - 60 + i * 60, y + 116, 24, i < n ? GOLD : 'rgba(255, 255, 255, 0.18)');
-        const cols = [['Deliveries', round.done], ['Coins', round.coins], ['Best', stats.best]];
+        const cols = [['Dostave', round.done], ['Novčići', round.coins], ['Rekord', stats.best]];
         cols.forEach(([label, v], i) => {
           const cx = w / 2 + (i - 1) * 180;
           text(String(v), cx, y + 192, 46, i === 1 ? GOLD : '#ffffff', 600);
           text(label, cx, y + 232, 20, 'rgba(255, 255, 255, 0.66)', 400);
         });
-        button('Drive again', w / 2, y + 278, 300);
+        button('Vozi opet', w / 2, y + 278, 300);
       }
 
       function render(alpha) {
@@ -3213,7 +3228,7 @@
           if (tooFast > 0 && mission) {
             g.globalAlpha = Math.min(1, tooFast * 2);
             pill(w / 2 - 170, h - 196, 340, 44);
-            text('Slow down to stop in the ring', w / 2, h - 173, 20, '#ffffff', 600);
+            text('Uspori i stani u krug', w / 2, h - 173, 20, '#ffffff', 600);
             g.globalAlpha = 1;
           }
           drawToast();

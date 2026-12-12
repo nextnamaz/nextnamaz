@@ -46,7 +46,7 @@
   const SPEAK_WAIT_MS = 12_000; // how long a message waits for its voice to arrive
   const VOICE_MAX_MS = 120_000; // never stuck on a clip that doesn't end
   const HOLD_MAX_MS = 10 * 60_000; // a voice note waits this long for the ezan or the Qur'an to end
-  const CHIME_MS = 1_300;
+  const CHIME_MS = 1_500;
   const MAX_WAITING = 8;
   const RETRY_STEPS_MS = [3_000, 3_000, 3_000, 8_000, 15_000, 25_000]; // plus up to 2-5 s of jitter
   const QUIET_MS = 35_000; // heartbeats come every 15 s
@@ -83,7 +83,9 @@
   };
   const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
   // How loud the chime is (old full level about 0.55) and the spoken messages.
-  const CHIME_LEVEL = { tiho: 0.2 / 0.55, srednje: 0.34 / 0.55, glasno: 0.5 / 0.55 };
+  // The family asked for a sound they actually hear when a message comes:
+  // clearly audible even at Tiho, never harsh.
+  const CHIME_LEVEL = { tiho: 0.6, srednje: 0.8, glasno: 1 };
   const VOICE_LEVEL = { tiho: 0.6, srednje: 0.8, glasno: 1 };
 
   let pendingPhoto = null;
@@ -784,9 +786,9 @@
     if (stopPlaying) stopPlaying();
   }
 
-  // A soft two-note chime (E5 then C5), made here: no sound files. As loud
-  // as the family's Jačina zvuka allows, and never sharp: a slow start and
-  // no bright overtone.
+  // A clear two-note notification (D5 then A5), made here: no sound files.
+  // Follows the family's Jačina zvuka, with a quick soft start so it never
+  // clicks.
   let audio = null;
   let sleepTimer = null;
   function chime() {
@@ -797,8 +799,9 @@
       if (audio.state === 'suspended') audio.resume().catch(() => {});
       const t0 = audio.currentTime + 0.05;
       const scale = level(CHIME_LEVEL);
-      for (const [freq, delay] of [[659.25, 0], [523.25, 0.45]]) {
-        for (const [mult, vol, dur] of [[1, 0.2, 1.7], [2.01, 0.035, 0.8]]) {
+      // A friendly rising ding-ding (D5 then A5), like a message arriving.
+      for (const [freq, delay] of [[587.33, 0], [880, 0.22]]) {
+        for (const [mult, vol, dur] of [[1, 0.5, 1.3], [2.01, 0.1, 0.6], [3, 0.04, 0.35]]) {
           const osc = audio.createOscillator();
           const gain = audio.createGain();
           const t = t0 + delay;

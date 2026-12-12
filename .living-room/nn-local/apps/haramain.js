@@ -24,33 +24,39 @@
    */
   const MOSQUES = {
     makkah: {
-      name: 'Makkah',
-      mosque: 'Masjid al-Haram',
+      name: 'Mekka',
+      nameGen: 'Mekke',
+      nameAcc: 'Mekku',
+      mosque: 'Mesdžid el-Haram',
+      mosqueGen: 'Mesdžid el-Harama',
       other: 'madinah',
       live: [
         { v: 'IsJTAdC3-Jw', by: "Saudi Qur'an TV" },
         { channel: 'UCos52azQNBgW63_9uDJoPDA', by: "Saudi Qur'an TV" },
-        { v: 'NaaqAM4TlNM', by: "Saudi Qur'an TV, carried by Al Quran" },
-        { v: 'UfSM4qrwn-k', by: "Saudi Qur'an TV, carried by Al Quran" },
+        { v: 'NaaqAM4TlNM', by: "Saudi Qur'an TV, preko kanala Al Quran" },
+        { v: 'UfSM4qrwn-k', by: "Saudi Qur'an TV, preko kanala Al Quran" },
       ],
       recorded: [
-        { v: 'K70-Zrz9MYM', by: "Saudi Qur'an TV", when: '24 November 2025' },
-        { v: '5fAVDqiqzys', by: "Saudi Qur'an TV", when: '21 November 2025' },
+        { v: 'K70-Zrz9MYM', by: "Saudi Qur'an TV", when: '24. novembra 2025.' },
+        { v: '5fAVDqiqzys', by: "Saudi Qur'an TV", when: '21. novembra 2025.' },
       ],
     },
     madinah: {
-      name: 'Madinah',
-      mosque: 'Masjid an-Nabawi',
+      name: 'Medina',
+      nameGen: 'Medine',
+      nameAcc: 'Medinu',
+      mosque: 'Poslanikova džamija',
+      mosqueGen: 'Poslanikove džamije',
       other: 'makkah',
       live: [
         { channel: 'UCROKYPep-UuODNwyipe6JMw', by: 'Saudi Sunnah TV' },
-        { v: 'C2jwEyNm6cg', by: 'Saudi Sunnah TV, carried by Ar Rahman' },
-        { v: 'N49rpEA5DiQ', by: 'Saudi Sunnah TV, carried by Naimat' },
-        { v: 'IvsWLohtYoQ', by: 'Saudi Sunnah TV, carried by Ar-Raheem' },
+        { v: 'C2jwEyNm6cg', by: 'Saudi Sunnah TV, preko kanala Ar Rahman' },
+        { v: 'N49rpEA5DiQ', by: 'Saudi Sunnah TV, preko kanala Naimat' },
+        { v: 'IvsWLohtYoQ', by: 'Saudi Sunnah TV, preko kanala Ar-Raheem' },
       ],
       recorded: [
-        { v: 'ATMosZ7Xq1c', by: 'Saudi Sunnah TV', when: '2 June 2026' },
-        { v: 'YVogBZONkpU', by: 'Saudi Sunnah TV', when: '3 May 2026' },
+        { v: 'ATMosZ7Xq1c', by: 'Saudi Sunnah TV', when: '2. juna 2026.' },
+        { v: 'YVogBZONkpU', by: 'Saudi Sunnah TV', when: '3. maja 2026.' },
       ],
     },
   };
@@ -291,13 +297,13 @@
       }
 
       // -------------------------------------------------- choice --
-      const top = h('div', 'nnh-top', `<div class="nnh-title">Makkah &amp; Madinah</div><div class="nnh-tag">Live from the two holy mosques</div>`);
+      const top = h('div', 'nnh-top', `<div class="nnh-title">Mekka i Medina</div><div class="nnh-tag">Uživo iz dvije časne džamije</div>`);
       const pick = h('div', 'nnh-pick');
       for (const key of ['makkah', 'madinah']) {
         const m = MOSQUES[key];
         const card = h('div', 'nnh-card');
         card.dataset.key = key;
-        card.innerHTML = `<div class="nnh-art">${ART[key]()}<div class="nnh-live">LIVE</div></div>
+        card.innerHTML = `<div class="nnh-art">${ART[key]()}<div class="nnh-live">UŽIVO</div></div>
           <div class="nnh-label"><div><b>${m.name}</b><span>${m.mosque}</span></div><div class="nnh-go">${ICON_PLAY}</div></div>`;
         pick.appendChild(card);
       }
@@ -311,9 +317,9 @@
       // -------------------------------------------------- player --
       const player = h('div', 'nnh-player');
       const bar = h('div', 'nnh-bar');
-      const toPick = h('div', 'nnh-btn nnh-btn-main', `${ICON_BACK}<span>Both mosques</span>`);
+      const toPick = h('div', 'nnh-btn nnh-btn-main', `${ICON_BACK}<span>Obje džamije</span>`);
       const info = h('div', 'nnh-info');
-      const soundBtn = h('div', 'nnh-btn nnh-btn-gold', `${ICON_SOUND}<span>Sound on</span>`);
+      const soundBtn = h('div', 'nnh-btn nnh-btn-gold', `${ICON_SOUND}<span>Uključi zvuk</span>`);
       const swap = h('div', 'nnh-btn', `${ICON_PLAY}<span></span>`);
       soundBtn.style.display = 'none';
       bar.appendChild(toPick);
@@ -341,7 +347,7 @@
         b.textContent = `${m.mosque}, ${m.name}`;
         const s = h('span');
         const tag = h('i', `nnh-pill${recorded ? ' is-rec' : ''}`);
-        tag.textContent = recorded ? 'RECORDING' : 'LIVE';
+        tag.textContent = recorded ? 'SNIMAK' : 'UŽIVO';
         const by = h('em');
         by.style.fontStyle = 'normal';
         by.textContent = src ? (recorded ? `${src.by}, ${src.when}` : src.by) : '';
@@ -455,8 +461,8 @@
       function connecting(recorded) {
         const m = MOSQUES[mosque];
         setInfo(null, recorded);
-        if (recorded) showCover(`Opening a recording from ${m.mosque}`, 'Starting the film...', [], true);
-        else showCover(`Opening ${m.mosque}`, 'Connecting to the live broadcast...', [], true);
+        if (recorded) showCover(`Otvaram snimak: ${m.mosque}`, 'Snimak počinje...', [], true);
+        else showCover(`Otvaram: ${m.mosque}`, 'Spajam se na prijenos uživo...', [], true);
       }
 
       function startLive(idx) {
@@ -620,14 +626,14 @@
         const o = MOSQUES[m.other];
         setInfo(null, false, false);
         const acts = [];
-        if (!noRecording) acts.push(['Watch a recording', ICON_FILM, 'rec', () => tryRecorded(0)]);
-        acts.push([`${o.name} live`, ICON_PLAY, 'other', () => switchTo(m.other)]);
-        acts.push(['Try again', ICON_RETRY, 'retry', () => startLive(0)]);
+        if (!noRecording) acts.push(['Gledaj snimak', ICON_FILM, 'rec', () => tryRecorded(0)]);
+        acts.push([`${o.name} uživo`, ICON_PLAY, 'other', () => switchTo(m.other)]);
+        acts.push(['Pokušaj ponovo', ICON_RETRY, 'retry', () => startLive(0)]);
         showCover(
-          `The live picture from ${m.name} is not coming through`,
+          `Prijenos uživo iz ${m.nameGen} ne stiže`,
           noRecording
-            ? `YouTube is not playing ${m.mosque} at the moment. ${o.name} may be on, or try again in a little while.`
-            : `This happens now and then and usually passes. You can watch a recording from ${m.mosque} meanwhile, or go to ${o.name}.`,
+            ? `Prijenos iz ${m.mosqueGen} trenutno nije na YouTubeu. Možda ide prijenos iz ${o.nameGen}, ili pokušaj malo kasnije.`
+            : `Ovo se ponekad desi i obično brzo prođe. U međuvremenu možeš gledati snimak iz ${m.mosqueGen} ili ${o.nameAcc} uživo.`,
           acts,
           false,
         );
@@ -638,9 +644,9 @@
         setInfo(null, false, false);
         waitingOnline = true;
         showCover(
-          'Makkah and Madinah need the internet',
-          'The TV is not online right now. The broadcast will start by itself when the connection returns.',
-          [['Try again', ICON_RETRY, 'retry', () => startLive(0)]],
+          'Za Mekku i Medinu treba internet',
+          'TV trenutno nije spojen na internet. Prijenos će sam krenuti čim veza proradi.',
+          [['Pokušaj ponovo', ICON_RETRY, 'retry', () => startLive(0)]],
           false,
         );
       }

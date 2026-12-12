@@ -63,6 +63,9 @@
 
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  // Thousands with a dot, as in Bosnian (12.345). Chromium's ICU has no 'bs'
+  // number data and would print 12,345; 'hr' writes numbers the same way.
+  const NUM_LOCALE = 'hr-HR';
   const easeIn = (a, b, t) => a + (b - a) * t * t;
   const easeInOut = (a, b, t) => a + (b - a) * (-Math.cos(t * Math.PI) / 2 + 0.5);
 
@@ -688,7 +691,7 @@
     q.font = `600 64px ${font}`;
     q.textAlign = 'center';
     q.textBaseline = 'middle';
-    q.fillText('CHECKPOINT', w / 2, h / 2 + 4);
+    q.fillText('KONTROLA', w / 2, h / 2 + 4);
     return c;
   }
 
@@ -1310,7 +1313,7 @@
           const bars = Math.max(2, Math.floor((b.h - 86) / 26));
           for (let k = 0; k < bars; k++) rect(q, 24, 24 + k * 26, b.w - 48, 10, lit ? 'rgba(11, 20, 48, 0.28)' : 'rgba(240, 249, 255, 0.22)', 5);
           q.fillStyle = ink;
-          q.font = `600 ${label.length > 3 ? 23 : 28}px ${FONT}`;
+          q.font = `600 ${label.length > 5 ? 18 : label.length > 3 ? 23 : 28}px ${FONT}`;
           q.textAlign = 'center';
           q.textBaseline = 'middle';
           q.fillText(label, b.w / 2, b.h - 34);
@@ -1324,8 +1327,8 @@
           size: Math.ceil((r + 4) * 2),
           gas: pedal(gasBtn, 'GAS', '#6ee7b7', false),
           gasLit: pedal(gasBtn, 'GAS', '#6ee7b7', true),
-          brake: pedal(brakeBtn, 'BRAKE', '#fb7185', false),
-          brakeLit: pedal(brakeBtn, 'BRAKE', '#fb7185', true),
+          brake: pedal(brakeBtn, 'KOČNICA', '#fb7185', false),
+          brakeLit: pedal(brakeBtn, 'KOČNICA', '#fb7185', true),
         };
       }
 
@@ -1797,7 +1800,7 @@
           if (countLeft <= 0) {
             phase = 'race';
             sfx.go();
-            bonusText = 'GO!';
+            bonusText = 'KRENI!';
             bonusLeft = 0.9;
             lastSegAbs = Math.floor((abs() + playerZ) / SEG);
           }
@@ -2224,15 +2227,15 @@
         const h = 56;
         const cy = top + h / 2;
         // Score and coins, left.
-        const sc = score().toLocaleString('en-US');
+        const sc = score().toLocaleString(NUM_LOCALE);
         const cn = String(coins);
-        const wl = measure('Score', 20, 400);
+        const wl = measure('Bodovi', 20, 400);
         const ws = measure(sc, 30);
         const wc = measure(cn, 26);
         const pw = 22 + wl + 10 + ws + 22 + 28 + 8 + wc + 22;
         rect(g, 84, top, pw, h, PILL, h / 2);
         let x = 84 + 22;
-        text('Score', x, cy + 1, 20, P.dim, 400, 'left');
+        text('Bodovi', x, cy + 1, 20, P.dim, 400, 'left');
         x += wl + 10;
         const pop = 1 + 0.18 * scorePop;
         g.save();
@@ -2249,7 +2252,7 @@
         const tw = 176;
         const tx = W / 2 - tw / 2;
         rect(g, tx, top, tw, h, low ? '#e11d48' : PILL, h / 2);
-        text('Time', tx + 26, cy + 1, 20, low ? '#ffe4e6' : P.dim, 400, 'left');
+        text('Vrijeme', tx + 22, cy + 1, 20, low ? '#ffe4e6' : P.dim, 400, 'left');
         const ts = 1 + (low ? 0.08 * Math.max(0, Math.sin((timeLeft % 1) * Math.PI)) : 0);
         g.save();
         g.translate(tx + tw - 30, cy + 2);
@@ -2348,8 +2351,9 @@
         const cx = W / 2;
         const top = 80;
         card(cx, top, 580, 232);
-        text('Mountain Road', cx, top + 54, 50, P.white, 600);
-        text('Drive the valley road. Reach each flag in time.', cx, top + 98, 22, P.dim, 400);
+        text('Planinski put', cx, top + 54, 50, P.white, 600);
+        const intro = 'Vozi kroz dolinu i stigni do svake zastavice na vrijeme.';
+        text(intro, cx, top + 98, Math.min(22, Math.floor((22 * 540) / measure(intro, 22, 400))), P.dim, 400);
         playBtn.w = 236;
         playBtn.h = 76;
         playBtn.x = cx - 270;
@@ -2358,7 +2362,7 @@
         goldButton(playBtn, '', pressed);
         // A play triangle and the word, centred together.
         const k = pressed ? 0.95 : 1;
-        const lw = measure('Drive', 30);
+        const lw = measure('Vozi', 30);
         const gx = playBtn.x + playBtn.w / 2 - (lw + 34) / 2;
         const gy = playBtn.y + playBtn.h / 2 + 1;
         g.fillStyle = DARK;
@@ -2368,7 +2372,7 @@
         g.lineTo(gx, gy + 13 * k);
         g.closePath();
         g.fill();
-        text('Drive', gx + 34, gy + 1, 30 * k, DARK, 600, 'left');
+        text('Vozi', gx + 34, gy + 1, 30 * k, DARK, 600, 'left');
         // Auto-gas switch.
         toggleBtn.w = 284;
         toggleBtn.h = 76;
@@ -2381,7 +2385,7 @@
         rect(g, swx, swy, 72, 36, autoGas ? P.mint : 'rgba(240, 249, 255, 0.3)', 18);
         circle(g, autoGas ? swx + 54 : swx + 18, swy + 18, 14, autoGas ? DARK : '#f0f9ff');
         if (best > 0) {
-          const label = `Best ${best.toLocaleString('en-US')}`;
+          const label = `Rekord: ${best.toLocaleString(NUM_LOCALE)}`;
           const w = measure(label, 22) + 44;
           rect(g, cx - w / 2, top + 246, w, 42, PILL, 21);
           text(label, cx, top + 268, 22, P.gold, 600);
@@ -2399,9 +2403,9 @@
         const cx = W / 2;
         const top = Math.round(H * 0.13) + (1 - a) * 14;
         card(cx, top, 480, 380);
-        text("Time's up!", cx, top + 46, 26, P.dim, 400);
-        text(finalScore.toLocaleString('en-US'), cx, top + 116, 84, P.white, 600);
-        const km = `${(meters / 1000).toFixed(1)} km`;
+        text('Vrijeme je isteklo!', cx, top + 46, 26, P.dim, 400);
+        text(finalScore.toLocaleString(NUM_LOCALE), cx, top + 116, 84, P.white, 600);
+        const km = `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
         const cn = `${coins}`;
         const w1 = measure(km, 24, 400);
         const w2 = measure(cn, 24, 600);
@@ -2411,13 +2415,13 @@
         x += w1 + 40;
         coinIcon(x + 12, top + 179, 13);
         text(cn, x + 30, top + 180, 24, P.gold, 600, 'left');
-        if (newBest) text('New best!', cx, top + 228, 30, P.gold, 600);
-        else if (best > 0) text(`Best ${best.toLocaleString('en-US')}`, cx, top + 228, 24, P.dim, 400);
+        if (newBest) text('Novi rekord!', cx, top + 228, 30, P.gold, 600);
+        else if (best > 0) text(`Rekord: ${best.toLocaleString(NUM_LOCALE)}`, cx, top + 228, 24, P.dim, 400);
         againBtn.w = 280;
         againBtn.h = 76;
         againBtn.x = cx - 140;
         againBtn.y = top + 274;
-        goldButton(againBtn, 'Race again', pressedBtn === 'again');
+        goldButton(againBtn, 'Vozi opet', pressedBtn === 'again');
         g.globalAlpha = 1;
       }
 

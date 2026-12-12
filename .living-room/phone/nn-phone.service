@@ -13,6 +13,9 @@ Group=pi
 ExecStart=/usr/bin/python3 /opt/nn-phone/server.py
 Environment=PYTHONUNBUFFERED=1
 Environment=NN_PHONE_PORT=8090
+# https for the microphone ("Drži i pričaj"); its certificate is made with
+# /usr/bin/openssl into /var/lib/nn-phone/tls on first start. 0 turns it off.
+Environment=NN_PHONE_HTTPS_PORT=8443
 Environment=NN_PHONE_STATE=/var/lib/nn-phone
 Environment=NN_PHONE_APPS_INDEX=/var/www/nextnamaz/nn-local/apps/index.json
 Restart=always
@@ -25,7 +28,7 @@ StateDirectoryMode=0750
 UMask=0027
 
 # Hardening: read-only system, writable state dir only, no privileges.
-# Port 8090 needs no capabilities; reading index.json, games.js and the fonts
+# Ports 8090 and 8443 need no capabilities; reading index.json, games.js and the fonts
 # is allowed. Outbound HTTPS (ElevenLabs, only with a key) and .local names
 # (avahi, over its unix socket) work within these limits.
 NoNewPrivileges=yes

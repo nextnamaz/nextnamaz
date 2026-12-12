@@ -17,6 +17,8 @@
 
   const FONT = '"URW Gothic", "Century Gothic", "DejaVu Sans", sans-serif';
   const NAMES = ['Mačka', 'Mačak Mile', 'Cica', 'Maza', 'Garo', 'Tigrica'];
+  /** Names that take the masculine verb ("Garo je porastao"); the rest are feminine. */
+  const MALE = ['Mačak Mile', 'Garo'];
   const GROW_DAYS = 14;
   const HOUR = 3600 * 1000;
 
@@ -775,7 +777,7 @@
       const growth = () => clamp((st.days.length - 1) / (GROW_DAYS - 1), 0, 1);
       const stage = () => {
         const gr = growth();
-        return gr >= 1 ? 'Cat' : gr >= 0.34 ? 'Young cat' : 'Kitten';
+        return gr >= 1 ? 'Mačka' : gr >= 0.34 ? 'Mlada mačka' : 'Mače';
       };
       const save = () => {
         store.set('state', {
@@ -841,7 +843,7 @@
       const paintName = () => {
         nameText.textContent = st.name;
         const d = Math.min(st.days.length, GROW_DAYS);
-        stageText.textContent = growth() >= 1 ? 'Cat, all grown up' : `${stage()} · day ${d} of ${GROW_DAYS}`;
+        stageText.textContent = growth() >= 1 ? 'Odrasla mačka' : `${stage()} · ${d}. dan od ${GROW_DAYS}`;
       };
       paintName();
 
@@ -895,7 +897,7 @@
         'position:absolute;inset:0;background:#070b1c;display:none;align-items:center;justify-content:center;pointer-events:auto;z-index:3;',
       );
       const panel = make('div', 'display:flex;flex-direction:column;align-items:center;gap:26px;', picker);
-      make('div', `font:600 30px ${FONT};color:#f2f4fa;`, panel).textContent = 'What shall we call it?';
+      make('div', `font:600 30px ${FONT};color:#f2f4fa;`, panel).textContent = 'Kako će se zvati?';
       const chips = make('div', 'display:grid;grid-template-columns:repeat(3, 230px);gap:16px;', panel);
       const chipEls = NAMES.map((n) => {
         const b = make(
@@ -1474,7 +1476,8 @@
           greeted = true;
           later(() => meow(wasHungry ? 2 : 0), 700);
           if (newDay && st.days.length > 1) {
-            later(() => announce(growth() >= 1 && st.days.length === GROW_DAYS ? `${st.name} is all grown up!` : `${st.name} grew a little since last time`), 900);
+            const m = MALE.includes(st.name);
+            later(() => announce(growth() >= 1 && st.days.length === GROW_DAYS ? `${st.name} je ${m ? 'odrastao' : 'odrasla'}!` : `${st.name} je ${m ? 'porastao' : 'porasla'} od prošlog puta`), 900);
           }
         }
 

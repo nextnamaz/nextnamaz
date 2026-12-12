@@ -408,7 +408,7 @@
       root.appendChild(table);
       const hint = document.createElement('div');
       hint.style.cssText = `position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:7px 18px;border-radius:999px;background:#3e2415;color:#f6e7cf;font:600 18px ${FONT};pointer-events:none;transition:opacity .6s;white-space:nowrap;`;
-      hint.textContent = 'Shake the globe';
+      hint.textContent = 'Protresi kuglu';
       if (store.get('shaken', false) === true) hint.style.opacity = '0';
       root.appendChild(hint);
 

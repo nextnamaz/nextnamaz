@@ -2338,17 +2338,17 @@
         drawWeather();
         resetT();
         c.globalAlpha = e;
-        text('Lantern Night', w / 2, h * 0.26 + (1 - e) * 12, 56, '#fff6e0', 600, 'center', '#070b1e');
-        text('Tap the lanterns to set them free', w / 2, h * 0.26 + 52, 22, 'rgba(240, 236, 255, 0.82)', 400, 'center', '#070b1e');
+        text('Noć fenjera', w / 2, h * 0.26 + (1 - e) * 12, 56, '#fff6e0', 600, 'center', '#070b1e');
+        text('Dodirni fenjere i pusti ih u nebo', w / 2, h * 0.26 + 52, 22, 'rgba(240, 236, 255, 0.82)', 400, 'center', '#070b1e');
         const b = buttons.play;
         playButton(b.x, b.y, b.r, pressed === 'play');
         if (best > 0) {
           const y = b.y + b.r + 46;
           c.fillStyle = 'rgba(7, 10, 28, 0.6)';
           c.beginPath();
-          c.roundRect(w / 2 - 70, y - 20, 140, 40, 20);
+          c.roundRect(w / 2 - 90, y - 20, 180, 40, 20);
           c.fill();
-          text('Best', w / 2 - 8, y + 1, 22, 'rgba(240, 236, 255, 0.75)', 400, 'right');
+          text('Rekord', w / 2 - 8, y + 1, 22, 'rgba(240, 236, 255, 0.75)', 400, 'right');
           text(String(best), w / 2 + 4, y + 1, 24, P.gold, 600, 'left');
         }
         c.globalAlpha = 1;
@@ -2371,7 +2371,7 @@
         const top = h / 2 - CARD_H / 2 + drop;
         c.globalAlpha = e;
         c.drawImage(card, w / 2 - CARD_W / 2, top, CARD_W, CARD_H);
-        text('Lanterns set free', w / 2, top + 70, 22, 'rgba(240, 236, 255, 0.75)', 400);
+        text('Fenjera u nebu', w / 2, top + 70, 22, 'rgba(240, 236, 255, 0.75)', 400);
         const pop = t < 0.35 ? 0.6 + 0.5 * easeOut(t / 0.35) : 1.1 - 0.1 * clamp01((t - 0.35) / 0.2);
         c.save();
         c.translate(w / 2, top + 126);
@@ -2381,17 +2381,17 @@
         if (newBest) {
           const shine = 0.85 + 0.15 * Math.sin(t * 5);
           c.globalAlpha = e * shine;
-          text('New best!', w / 2, top + 182, 28, P.gold, 600);
+          text('Novi rekord!', w / 2, top + 182, 28, P.gold, 600);
           c.globalAlpha = e;
         } else {
-          text('Best', w / 2 - 8, top + 182, 22, 'rgba(240, 236, 255, 0.7)', 400, 'right');
+          text('Rekord', w / 2 - 8, top + 182, 22, 'rgba(240, 236, 255, 0.7)', 400, 'right');
           text(String(best), w / 2 + 4, top + 182, 24, P.gold, 600, 'left');
         }
         const ready = t > 0.7;
         c.globalAlpha = e * (ready ? 1 : 0.5);
         const b = buttons.again;
         b.y = top + CARD_H - 92;
-        pillButton(b.x, b.y, b.w, b.h, 'Play again', pressed === 'again');
+        pillButton(b.x, b.y, b.w, b.h, 'Igraj opet', pressed === 'again');
         c.globalAlpha = 1;
         drawParticles();
         resetT();

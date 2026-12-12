@@ -21,6 +21,13 @@
 (() => {
   'use strict';
 
+  /** Bosnian counting: 1 okret, 2-4 okreta, 5+ okreta (11-14 count as 5+). */
+  const plural = (n, one, few, many) => {
+    const t = n % 10;
+    const h = n % 100;
+    return t === 1 && h !== 11 ? one : t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+  };
+
   const BG = '#14213d';
   const MAT = '#1a2a4c';
   const BODY = '#f6802f';
@@ -267,7 +274,7 @@
         const warm = document.createElement('canvas').getContext('2d');
         for (const f of [BIG, SMALL]) {
           warm.font = f;
-          warm.fillText('0123456789 spins! best', 0, 20);
+          warm.fillText('0123456789 okreta! rekord', 0, 20);
         }
         shown = -1;
         shownBest = -1;
@@ -308,12 +315,12 @@
         if (now > 0) {
           g.fillStyle = INK;
           g.font = BIG;
-          g.fillText(now === 1 ? '1 spin!' : `${now} spins!`, cx, textY);
+          g.fillText(`${now} ${plural(now, 'okret', 'okreta', 'okreta')}!`, cx, textY);
         }
         if (best > 0) {
           g.fillStyle = now >= best && now > 0 ? GOLD : DIM;
           g.font = SMALL;
-          g.fillText(`best ${best}`, cx, now > 0 ? bestY : textY);
+          g.fillText(`rekord ${best}`, cx, now > 0 ? bestY : textY);
         }
       }
 

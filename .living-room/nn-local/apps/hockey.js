@@ -39,8 +39,8 @@
   const TO_WIN = 7;
 
   const TEAMS = [
-    { name: 'Red', main: '#e63946', dark: '#a91d2b', light: '#ff7a83', tint: '#fbe2e4', ink: '#ffffff' },
-    { name: 'Blue', main: '#2563eb', dark: '#1640a8', light: '#6f9bff', tint: '#dfe8fd', ink: '#ffffff' },
+    { name: 'Crveni', main: '#e63946', dark: '#a91d2b', light: '#ff7a83', tint: '#fbe2e4', ink: '#ffffff' },
+    { name: 'Plavi', main: '#2563eb', dark: '#1640a8', light: '#6f9bff', tint: '#dfe8fd', ink: '#ffffff' },
   ];
   const C = {
     bg: '#0a1128',
@@ -66,6 +66,13 @@
 
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const clamp01 = (v) => clamp(v, 0, 1);
+  /** Bosnian counting: 1 gol, 2-4 gola, 5+ golova (11-14 count as 5+). */
+  const plural = (n, one, few, many) => {
+    const t = n % 10;
+    const h = n % 100;
+    return t === 1 && h !== 11 ? one : t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+  };
+  const LEVEL_NAMES = { easy: 'Lagano', normal: 'Srednje', hard: 'Teško' };
   const easeOut = (t) => 1 - (1 - t) * (1 - t) * (1 - t);
 
   /** Keeps a circle of radius r inside the field's rounded corners. Returns the normal it was pushed along, or null. */
@@ -273,7 +280,7 @@
       let boardCache = null;
       /** The score at the top, repainted only when it changes. */
       function scoreboard() {
-        const names = mode === 'cpu' ? ['You', 'Computer'] : ['Red', 'Blue'];
+        const names = mode === 'cpu' ? ['Ti', 'Računar'] : ['Crveni', 'Plavi'];
         const key = `${score[0]}|${score[1]}|${names.join()}|${dpr * scale}`;
         if (boardCache && boardCache.key === key) return boardCache.c;
         const px = dpr * scale;
@@ -830,16 +837,16 @@
         g.fillStyle = TEAMS[1].main;
         g.fillRect(x + w / 2, y, w / 2, 10);
         g.restore();
-        text(g, 'Air Hockey', DW / 2, y + 62, 42, C.white, 600);
-        text(g, `First to ${TO_WIN} goals wins`, DW / 2, y + 104, 19, C.dim, 400);
-        button('two', x + 40, y + 136, w - 80, 76, 'Two players', C.gold, C.ink, 28);
-        text(g, 'Against the computer', DW / 2, y + 248, 18, C.dim, 600);
+        text(g, 'Zračni hokej', DW / 2, y + 62, 42, C.white, 600);
+        text(g, `Pobjeđuje ko prvi postigne ${TO_WIN} ${plural(TO_WIN, 'gol', 'gola', 'golova')}`, DW / 2, y + 104, 19, C.dim, 400);
+        button('two', x + 40, y + 136, w - 80, 76, 'Dva igrača', C.gold, C.ink, 28);
+        text(g, 'Protiv računara', DW / 2, y + 248, 18, C.dim, 600);
         const bw = (w - 80 - 24) / 3;
         ['easy', 'normal', 'hard'].forEach((lv, i) => {
           const on = mode === 'cpu' && level === lv;
-          button(lv, x + 40 + i * (bw + 12), y + 272, bw, 68, lv[0].toUpperCase() + lv.slice(1), on ? TEAMS[1].main : C.panel2, C.white, 22);
+          button(lv, x + 40 + i * (bw + 12), y + 272, bw, 68, LEVEL_NAMES[lv], on ? TEAMS[1].main : C.panel2, C.white, 22);
         });
-        text(g, 'You are red, on the left', DW / 2, y + 376, 16, C.dim, 400);
+        text(g, 'Ti si crveni, na lijevoj strani', DW / 2, y + 376, 16, C.dim, 400);
       }
 
       function drawGoalBanner() {
@@ -875,7 +882,7 @@
         g.fillRect(-60, cy + h / 2 + 12, DW + 120, 8);
         g.translate(DW / 2, cy + 4);
         g.transform(1, 0, -0.2, 1, 0, 0);
-        text(g, 'GOAL!', 0, 0, 92, team.ink, 600);
+        text(g, 'GOL!', 0, 0, 92, team.ink, 600);
         g.restore();
       }
 
@@ -898,14 +905,14 @@
         g.fillStyle = team.main;
         g.fillRect(x, y, w, 120);
         g.restore();
-        let title = `${team.name} wins!`;
-        if (mode === 'cpu') title = win === 0 ? 'You win!' : 'The computer wins';
+        let title = `${team.name} pobjeđuje!`;
+        if (mode === 'cpu') title = win === 0 ? 'Pobjeda!' : 'Računar je pobijedio';
         text(g, title, DW / 2, y + 60, title.length > 12 ? 34 : 42, team.ink, 600);
         text(g, String(score[0]), DW / 2 - 70, y + 172, 60, TEAMS[0].light, 600);
         text(g, '-', DW / 2, y + 170, 40, C.dim, 600);
         text(g, String(score[1]), DW / 2 + 70, y + 172, 60, TEAMS[1].light, 600);
-        button('again', x + 30, y + h - 96, 190, 66, 'Play again', C.gold, C.ink, 24);
-        button('menu', x + w - 220, y + h - 96, 190, 66, 'Menu', C.panel2, C.white, 24);
+        button('again', x + 30, y + h - 96, 190, 66, 'Igraj opet', C.gold, C.ink, 24);
+        button('menu', x + w - 220, y + h - 96, 190, 66, 'Meni', C.panel2, C.white, 24);
         g.globalAlpha = 1;
       }
 
@@ -916,10 +923,10 @@
         g.fillStyle = C.panel;
         rrect(g, x, y, 400, 220, 22);
         g.fill();
-        text(g, 'Paused', DW / 2, y + 56, 36, C.white, 600);
+        text(g, 'Pauza', DW / 2, y + 56, 36, C.white, 600);
         text(g, `${score[0]} - ${score[1]}`, DW / 2, y + 98, 22, C.dim, 600);
-        button('resume', x + 24, y + 134, 170, 62, 'Resume', C.gold, C.ink, 22);
-        button('quit', x + 206, y + 134, 170, 62, 'End match', C.panel2, C.white, 22);
+        button('resume', x + 24, y + 134, 170, 62, 'Nastavi', C.gold, C.ink, 22);
+        button('quit', x + 206, y + 134, 170, 62, 'Završi meč', C.panel2, C.white, 22);
       }
 
       function draw(now) {
