@@ -21,10 +21,13 @@ export const metadata: Metadata = {
 
 interface TvPageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function TvPage({ params }: TvPageProps) {
+export default async function TvPage({ params, searchParams }: TvPageProps) {
   const { id } = await params;
+  // A touchscreen TV opts into its triple-tap games in its own address.
+  const games = (await searchParams).games === '1';
   const screen = await getScreen(id);
   // Unknown id (e.g. deleted screen) → back to setup, which clears the
   // stale id from localStorage and offers a fresh start.
@@ -49,6 +52,7 @@ export default async function TvPage({ params }: TvPageProps) {
       todayTimes={todayTimes}
       place={place}
       slides={slides}
+      games={games}
       settingsUrl={`${proto}://${host}/s/${screen.id}`}
     />
   );

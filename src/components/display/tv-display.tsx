@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
 import { Settings } from 'lucide-react';
@@ -25,6 +26,24 @@ import { useBlackout, useControlQr, useSlideshow } from './use-schedule';
 import { startingPrayer } from '@/lib/display-schedule';
 import { awaitingIqamah, withIqamah } from '@/lib/iqamah';
 import type { ScreenPlace } from '@/lib/screen-place';
+import {
+  GAMES_IDLE_MS,
+  TAP_MAX_MS,
+  TAP_SLOP_PX,
+  gamesAllowed,
+  minutesUntil,
+  nextTaps,
+} from '@/lib/games/gestures';
+import type { TapPoint } from '@/lib/games/gestures';
+import { GamesBoundary } from './games/games-boundary';
+
+const GAMES_BACKGROUND = '#050816';
+/** Only TVs with games switched on ever download this. */
+const loadGames = () => import('./games/games-layer');
+const GamesLayer = dynamic(() => import('./games/games-layer'), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 z-60" style={{ background: GAMES_BACKGROUND }} />,
+});
 
 /**
  * hidden: the display alone. button: a small Settings button, shown while a
@@ -89,6 +108,8 @@ interface PrayerNow {
   starting: PrayerTimeEntry | null;
   /** The prayer that has begun and whose congregation has yet to stand. */
   awaiting: PrayerTimeEntry | null;
+  /** Whole minutes until the next prayer begins. */
+  minutesToNext: number | null;
 }
 
 /**
@@ -101,18 +122,21 @@ function usePrayerNow(prayers: PrayerTimeEntry[]): PrayerNow {
   const [next, setNext] = useState<PrayerTimeEntry | null>(null);
   const [starting, setStarting] = useState<PrayerTimeEntry | null>(null);
   const [awaiting, setAwaiting] = useState<PrayerTimeEntry | null>(null);
+  const [minutesToNext, setMinutesToNext] = useState<number | null>(null);
   useEffect(() => {
     const update = () => {
       const now = new Date();
-      setNext(getNextPrayer(prayers, now));
+      const nextPrayer = getNextPrayer(prayers, now);
+      setNext(nextPrayer);
       setStarting(startingPrayer(prayers, now));
       setAwaiting(awaitingIqamah(prayers, now));
+      setMinutesToNext(nextPrayer ? minutesUntil(nextPrayer.time, now) : null);
     };
     update();
     const id = setInterval(update, 1000);
     return () => clearInterval(id);
   }, [prayers]);
-  return { next, starting, awaiting };
+  return { next, starting, awaiting, minutesToNext };
 }
 
 interface TvDisplayProps {
@@ -123,14 +147,23 @@ interface TvDisplayProps {
   place: ScreenPlace | null;
   /** Announcement media with any Google Slides deck already split into its slides. */
   slides?: SlideItem[];
+  /**
+   * Games on a triple tap, for a touchscreen TV. Off unless the TV's own
+   * address asks for them (?games=1), so no other screen changes.
+   */
+  games?: boolean;
 }
 
-export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: TvDisplayProps) {
+export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides, games = false }: TvDisplayProps) {
   const router = useRouter();
   const isPortrait = useViewportPortrait();
   const [overlay, setOverlayState] = useState<OverlayState>('hidden');
   const overlayRef = useRef<OverlayState>('hidden');
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [gamesOpen, setGamesOpenState] = useState(false);
+  const gamesOpenRef = useRef(false);
+  const gamesAllowedRef = useRef(false);
+  const gamesIdleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Live updates: saving on the phone broadcasts on screen:<id>. Refreshing
   // on every SUBSCRIBED also catches up after a websocket drop, when
@@ -239,6 +272,8 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
       if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > OVERLAY_HOLD_SLOP_PX) cancelHold();
     };
     const onPointerMove = (e: PointerEvent) => {
+      // A game is being played: no settings until it closes.
+      if (gamesOpenRef.current) return;
       if (e.pointerType === 'touch') {
         onTouchMove(e);
         return;
@@ -254,6 +289,10 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
       if (overlayRef.current !== 'hidden' || e.timeStamp - startedAt >= OVERLAY_INTENT_MS) stay();
     };
     const onPointerDown = (e: PointerEvent) => {
+      if (gamesOpenRef.current) {
+        cancelHold();
+        return;
+      }
       if (e.pointerType !== 'touch') {
         stay();
         return;
@@ -280,7 +319,9 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
     const onContextMenu = (e: MouseEvent) => {
       if ((e as PointerEvent).pointerType === 'touch') e.preventDefault();
     };
-    const onKeyDown = () => setOverlay('open');
+    const onKeyDown = () => {
+      if (!gamesOpenRef.current) setOverlay('open');
+    };
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointerup', onPointerEnd);
@@ -317,8 +358,81 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
     () => withIqamah(prayerTimesMapToEntries(todayTimes, displayLocale.prayerNames), fitConfig.iqamah),
     [todayTimes, displayLocale, fitConfig.iqamah]
   );
-  const { next: nextPrayer, starting, awaiting } = usePrayerNow(prayers);
+  const { next: nextPrayer, starting, awaiting, minutesToNext } = usePrayerNow(prayers);
   const blackout = useBlackout(prayers, fitConfig.blackout.enabled, fitConfig.blackout.minutes);
+
+  // Games: a triple tap switches between them and the prayer times. They give
+  // the screen back by themselves after a while without a touch, never open
+  // in the last minutes before a prayer, and step aside the moment one nears.
+  const allowGames = gamesAllowed({ minutesToNext, prayerUnderway: blackout || !!starting || !!awaiting });
+  const showGames = games && gamesOpen && allowGames;
+  useEffect(() => {
+    gamesAllowedRef.current = allowGames;
+  }, [allowGames]);
+
+  // Opening (or any touch while open) re-arms the way back; closing clears it.
+  const setGamesOpen = useCallback((open: boolean) => {
+    gamesOpenRef.current = open;
+    setGamesOpenState(open);
+    if (gamesIdleTimer.current) clearTimeout(gamesIdleTimer.current);
+    gamesIdleTimer.current = open
+      ? setTimeout(() => {
+          gamesOpenRef.current = false;
+          gamesIdleTimer.current = null;
+          setGamesOpenState(false);
+        }, GAMES_IDLE_MS)
+      : null;
+  }, []);
+  const closeGames = useCallback(() => setGamesOpen(false), [setGamesOpen]);
+
+  useEffect(() => {
+    if (!games || !screen.configured) return;
+    // Fetch the games now, while online, so a triple tap works offline too.
+    loadGames().catch(() => {});
+    let taps: TapPoint[] = [];
+    let down: { pointerId: number; x: number; y: number; t: number } | null = null;
+    const onPointerDown = (e: PointerEvent) => {
+      if (gamesOpenRef.current) setGamesOpen(true);
+      if (e.pointerType !== 'touch' || !e.isPrimary) return;
+      down = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (!down || e.pointerId !== down.pointerId) return;
+      const start = down;
+      down = null;
+      // A hold or a swipe isn't a tap, and breaks any run of taps.
+      if (e.timeStamp - start.t > TAP_MAX_MS || Math.hypot(e.clientX - start.x, e.clientY - start.y) > TAP_SLOP_PX) {
+        taps = [];
+        return;
+      }
+      taps = nextTaps(taps, { x: start.x, y: start.y, t: start.t });
+      if (taps.length < 3) return;
+      taps = [];
+      if (gamesOpenRef.current) {
+        setGamesOpen(false);
+      } else if (gamesAllowedRef.current) {
+        setOverlay('hidden');
+        setGamesOpen(true);
+      }
+    };
+    const onPointerCancel = (e: PointerEvent) => {
+      if (down && e.pointerId === down.pointerId) down = null;
+    };
+    const onKeyDown = () => {
+      if (gamesOpenRef.current) setGamesOpen(true);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
+      window.removeEventListener('keydown', onKeyDown);
+      if (gamesIdleTimer.current) clearTimeout(gamesIdleTimer.current);
+    };
+  }, [games, screen.configured, setGamesOpen, setOverlay]);
   const controlQrVisible = useControlQr(prayers, fitConfig.controlQr.enabled);
   const { slide, onMediaEnd } = useSlideshow(
     slides ?? fitConfig.announcements.items,
@@ -450,12 +564,14 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
               ...rotationStyle,
             }}
           >
-            {/* Split view shares the screen between times and announcement. */}
+            {/* Split view shares the screen between times and announcement.
+                Taken out of the page while a game is open, so its clock and
+                animations stop drawing underneath. */}
             <div
               style={{
                 width: '100%',
                 height: '100%',
-                display: 'flex',
+                display: showGames ? 'none' : 'flex',
                 flexDirection: displayPortrait ? 'column' : 'row',
               }}
             >
@@ -481,7 +597,7 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
             </div>
 
             {/* Full-screen announcement takeover. */}
-            {slideVisible && !splitActive && (
+            {slideVisible && !splitActive && !showGames && (
               <div className="absolute inset-0 z-40 bg-black">{slideMedia}</div>
             )}
 
@@ -580,6 +696,12 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
                   </div>
                 </div>
               </div>
+            )}
+
+            {showGames && (
+              <GamesBoundary onError={closeGames}>
+                <GamesLayer onExit={closeGames} />
+              </GamesBoundary>
             )}
           </div>
         </div>
