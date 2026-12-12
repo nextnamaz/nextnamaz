@@ -1,0 +1,6 @@
+[Unit]
+Description=NextNamaz: reconnect the Wi-Fi if it has no address
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/nn-wifi-watchdog.sh

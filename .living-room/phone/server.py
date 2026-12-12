@@ -2298,7 +2298,16 @@ def main():
     servers = [server]
     if HTTPS_PORT:
         try:
-            tls.ensure()
+            try:
+                tls.ensure()
+            except (OSError, subprocess.SubprocessError, ssl.SSLError) as e:
+                # Right after a restart the Pi's clock can be an hour behind (it
+                # has no clock battery), and openssl then refuses to sign. The
+                # certificate already here still serves; a new one is made later
+                # (check_soon) once the clock and the address have settled.
+                if not all(os.path.isfile(tls.path(n)) for n in ('ca.crt', 'tls.crt', 'tls.key')):
+                    raise
+                log('https certificate not renewed yet, using the one already here:', type(e).__name__)
             secure = TlsServer((HOST, HTTPS_PORT), Handler, tls.context())
             servers.append(secure)
             threading.Thread(target=secure.serve_forever, kwargs={'poll_interval': 1}, daemon=True).start()
