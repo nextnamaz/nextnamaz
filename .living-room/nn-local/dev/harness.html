@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>nn app harness</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #050816; overflow: hidden; }
+  #stage { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+  /* Where the launcher's buttons sit over every app: keep these corners clear. */
+  .slot { position: fixed; top: 12px; height: 56px; border-radius: 28px; background: rgba(255,255,255,.14);
+          border: 1px dashed rgba(255,255,255,.4); pointer-events: none; z-index: 10; }
+</style>
+<script src="../kit.js"></script>
+</head>
+<body>
+<div id="stage"></div>
+<div class="slot" style="left:12px;width:56px"></div>
+<div class="slot" style="right:12px;width:124px"></div>
+<script>
+  // Dev only: mounts one app the way the launcher does. ?app=<id>
+  const id = new URLSearchParams(location.search).get('app');
+  const stage = document.getElementById('stage');
+  const H = (window.__harness = { busy: false, backs: 0, mounted: false, error: null });
+  const ctx = NNKit.contextFor(id, {
+    setBusy: (b) => { H.busy = b; },
+    back: () => { H.backs++; },
+  });
+  let cleanup = null;
+  H.mount = async () => {
+    const def = await NNKit.loadApp(id);
+    stage.innerHTML = '';
+    cleanup = def.mount(stage, ctx);
+    H.mounted = true;
+  };
+  H.unmount = () => {
+    if (typeof cleanup === 'function') cleanup();
+    cleanup = null;
+    H.left = stage.childElementCount;
+    stage.innerHTML = '';
+    H.mounted = false;
+  };
+  H.mount().catch((e) => { H.error = String(e); });
+</script>
+</body>
+</html>

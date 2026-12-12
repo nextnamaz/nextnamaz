@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Math Stars: a folded gold star with a plus, and a small constellation. -->
+  <path d="M14 22 L33 12 L56 16" fill="none" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M14.0 16.0 L15.6 19.8 L19.7 20.1 L16.6 22.8 L17.5 26.9 L14.0 24.7 L10.5 26.9 L11.4 22.8 L8.3 20.1 L12.4 19.8 Z" fill="#a78bfa" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M33.0 7.0 L34.3 10.2 L37.8 10.5 L35.1 12.7 L35.9 16.0 L33.0 14.2 L30.1 16.0 L30.9 12.7 L28.2 10.5 L31.7 10.2 Z" fill="#7dd3fc" stroke="#7dd3fc" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M82.0 16.0 L84.1 21.1 L89.6 21.5 L85.4 25.1 L86.7 30.5 L82.0 27.6 L77.3 30.5 L78.6 25.1 L74.4 21.5 L79.9 21.1 Z" fill="#6ee7b7" stroke="#6ee7b7" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M46.0 21.0 L56.3 41.8 L79.3 45.2 L62.6 61.4 L66.6 84.3 L46.0 73.5 L25.4 84.3 L29.4 61.4 L12.7 45.2 L35.7 41.8 Z" fill="#f59e0b" stroke="#f59e0b" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M46 56 L35.7 41.8 L46.0 21.0 Z M46 56 L56.3 41.8 L79.3 45.2 Z M46 56 L62.6 61.4 L66.6 84.3 Z M46 56 L46.0 73.5 L25.4 84.3 Z M46 56 L29.4 61.4 L12.7 45.2 Z" fill="#fcd34d"/>
+  <path d="M46 47 V67 M36 57 H56" stroke="#0b1430" stroke-width="6.5" stroke-linecap="round"/>
+</svg>

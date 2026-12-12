@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Hills behind the river -->
+  <path d="M3 74 C10 63 19 59 29 62 C39 55 55 54 67 59 C77 62 86 66 93 74 Z" fill="#a78bfa" opacity="0.5"/>
+  <!-- A rising gold sun that is also the play button -->
+  <circle cx="48" cy="27" r="17" fill="#fbbf24"/>
+  <path d="M42.5 18.5 L57.5 27 L42.5 35.5 Z" fill="#0b1430"/>
+  <!-- Stari Most: one steep stone arch -->
+  <path d="M6 76 L17 76 C22 59 33 50 48 50 C63 50 74 59 79 76 L90 76 L90 67 C79 51 65 43 48 43 C31 43 17 51 6 67 Z" fill="#f0f9ff"/>
+  <!-- The river -->
+  <path d="M10 85 q6.5 -4.5 13 0 t13 0 t13 0 t13 0 t13 0 t13 0" fill="none" stroke="#7dd3fc" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

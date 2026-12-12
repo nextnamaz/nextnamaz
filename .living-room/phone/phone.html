@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b1c">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TV">
+<title>Living room TV</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f2b33d'/%3E%3Cpath d='M20.5 19.5A7.5 7.5 0 0 1 12.5 9a7.5 7.5 0 1 0 8 10.5z' fill='%23070b1c'/%3E%3C/svg%3E">
+<style>
+/* The TV's own face (URW Gothic), served by the Pi; system fonts otherwise. */
+@font-face { font-family: 'NN Gothic'; src: url(/font/book.otf) format('opentype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'NN Gothic'; src: url(/font/demi.otf) format('opentype'); font-weight: 600; font-display: swap; }
+
+:root {
+  --bg: #070b1c;
+  --panel: #0e1530;
+  --panel-2: #141d3a;
+  --line: #1f2a4d;
+  --ink: #f2f4fa;
+  --soft: #c3c9dc;
+  --mute: #8f98b3;
+  --amber: #f2b33d;
+  --amber-ink: #1c1405;
+  --amber-dim: #3a2c12;
+  --red: #ff6b5e;
+  --green: #45c486;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --font: 'NN Gothic', 'URW Gothic', 'Century Gothic', 'Avenir Next', Avenir, Futura, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; font: 400 16px/1.4 var(--font); -webkit-tap-highlight-color: transparent; }
+button, input, textarea { font: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:focus-visible { outline: 2.5px solid var(--amber); outline-offset: 2px; }
+
+h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -.015em; line-height: 1.15; }
+h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color: var(--soft); }
+.lead { margin: 6px 0 22px; color: var(--mute); font-size: 16px; }
+
+/* ---------------------------------------------------------- buttons -- */
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; padding: 0 20px;
+  border-radius: 16px; background: var(--panel-2); color: var(--ink); font-size: 18px; font-weight: 600; transition: transform .08s ease, opacity .15s; }
+.btn:active { transform: scale(.98); }
+.btn[disabled] { opacity: .38; pointer-events: none; }
+.btn.primary { background: var(--amber); color: var(--amber-ink); }
+.btn.ghost { background: transparent; color: var(--amber); box-shadow: inset 0 0 0 2px var(--amber); }
+.btn.danger { color: var(--red); }
+.btn.danger.solid { background: var(--red); color: #1d0705; }
+.btn.big { min-height: 64px; font-size: 19px; }
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--amber); font-weight: 600; font-size: 16px; }
+.link svg.i { width: 20px; height: 20px; }
+
+/* ---------------------------------------------------------- pairing -- */
+.pair { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px calc(32px + var(--safe-b)); max-width: 440px; margin: 0 auto; }
+.pair-art { width: 112px; height: 84px; margin-bottom: 26px; color: var(--amber); }
+.pair-art svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pair .lead { margin-bottom: 28px; }
+.pair .lead b { color: var(--ink); font-weight: 600; }
+.pin { width: 100%; height: 84px; border: 0; border-radius: 20px; background: var(--panel); box-shadow: inset 0 0 0 2px var(--line);
+  text-align: center; font-size: 44px; font-weight: 600; letter-spacing: .55em; text-indent: .55em; font-variant-numeric: tabular-nums; caret-color: var(--amber); }
+.pin::placeholder { color: #3a4566; letter-spacing: .55em; }
+.pin:focus { outline: none; box-shadow: inset 0 0 0 2px var(--amber); }
+.msg { min-height: 24px; margin: 12px 2px 14px; color: var(--soft); font-size: 15px; }
+.msg.bad { color: var(--red); }
+.hint { margin: 22px 0 0; color: var(--mute); font-size: 14px; text-align: center; }
+.connecting { display: flex; align-items: center; gap: 12px; color: var(--soft); font-size: 17px; }
+.spin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--amber); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ------------------------------------------------------------- main -- */
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px; background: var(--bg); border-bottom: 1px solid var(--panel); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.01em; }
+.mark { width: 32px; height: 32px; border-radius: 9px; background: var(--amber); display: grid; place-items: center; }
+.mark svg { width: 20px; height: 20px; fill: var(--bg); }
+.status { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 13px; border-radius: 16px; background: var(--panel); color: var(--soft); font-size: 14px; white-space: nowrap; }
+.status i { width: 9px; height: 9px; border-radius: 50%; background: var(--mute); }
+.status[data-state="on"] i { background: var(--green); }
+.status[data-state="prayer"] i { background: var(--amber); }
+.status[data-state="off"] i { background: transparent; box-shadow: inset 0 0 0 2px var(--mute); }
+
+.tab { padding: 24px 20px calc(110px + var(--safe-b)); max-width: 560px; margin: 0 auto; }
+
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(3, 1fr);
+  padding: 8px 12px calc(8px + var(--safe-b)); background: var(--bg); border-top: 1px solid var(--panel); }
+.tabs button { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 58px; justify-content: center;
+  border-radius: 16px; color: var(--mute); font-size: 13px; font-weight: 600; letter-spacing: .01em; }
+.tabs button svg.i { width: 26px; height: 26px; }
+.tabs button[aria-selected="true"] { color: var(--amber); }
+.tabs button[aria-selected="true"] .pill { background: var(--amber-dim); }
+.tabs .pill { display: grid; place-items: center; width: 60px; height: 32px; border-radius: 16px; transition: background .15s; }
+
+/* ---------------------------------------------------------- message -- */
+.presets { display: grid; gap: 10px; }
+.preset { display: grid; grid-template-columns: 52px 1fr 28px; align-items: center; gap: 16px; min-height: 76px; padding: 12px 18px 12px 12px;
+  border-radius: 20px; background: var(--panel); text-align: left; font-size: 19px; font-weight: 600; letter-spacing: -.005em; transition: transform .08s ease, background .15s; }
+.preset:active { transform: scale(.985); background: var(--panel-2); }
+.preset .ico { width: 52px; height: 52px; border-radius: 15px; background: var(--amber); color: var(--amber-ink); display: grid; place-items: center; }
+.preset .ico svg.i { width: 28px; height: 28px; stroke-width: 2; }
+.preset .go { color: var(--mute); display: grid; place-items: center; }
+.preset.sent .go { color: var(--green); }
+.preset[aria-busy="true"] { opacity: .6; }
+.section-gap { height: 30px; }
+.compose { margin-top: 12px; border-radius: 20px; background: var(--panel); box-shadow: inset 0 0 0 2px var(--line); transition: box-shadow .15s; }
+.compose:focus-within { box-shadow: inset 0 0 0 2px var(--amber); }
+.compose textarea { display: block; width: 100%; min-height: 108px; resize: none; border: 0; background: transparent; padding: 16px 18px 4px; font-size: 18px; line-height: 1.4; }
+.compose textarea:focus { outline: none; }
+.compose textarea::placeholder { color: #56617f; }
+.compose-foot { display: flex; justify-content: flex-end; padding: 0 16px 10px; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+.compose-foot.full { color: var(--amber); }
+.field { display: flex; align-items: center; gap: 14px; margin: 12px 0 14px; padding: 0 6px 0 18px; min-height: 56px; border-radius: 16px; background: var(--panel); }
+.field span { color: var(--mute); font-size: 15px; white-space: nowrap; }
+.field input { flex: 1; min-width: 0; height: 52px; border: 0; background: transparent; font-size: 17px; }
+.field input:focus { outline: none; }
+.field:focus-within { box-shadow: inset 0 0 0 2px var(--amber); }
+
+/* ----------------------------------------------------------- photos -- */
+.upload { margin-top: 14px; padding: 16px 18px; border-radius: 20px; background: var(--panel); }
+.upload-row { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 600; }
+.upload-row span:last-child { color: var(--mute); font-weight: 400; font-variant-numeric: tabular-nums; }
+.upload-note { margin: 6px 0 0; color: var(--mute); font-size: 14px; }
+.bar { height: 8px; margin-top: 12px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--amber); border-radius: 4px; transition: width .2s ease; }
+.upload .btn { margin-top: 14px; }
+.grid-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 30px 0 12px; }
+.grid-head h2 span { color: var(--mute); font-weight: 400; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.cell { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--panel); }
+.cell img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity .25s; }
+.cell img.on { opacity: 1; }
+.cell:active { transform: scale(.97); }
+.empty { margin: 8px 0 0; padding: 26px 20px; border-radius: 20px; background: var(--panel); color: var(--mute); text-align: center; font-size: 16px; }
+
+/* ----------------------------------------------------------- remote -- */
+.notice { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; padding: 16px 18px; border-radius: 20px; background: var(--amber-dim); color: #f6dfae; }
+.notice svg.i { color: var(--amber); margin-top: 1px; }
+.notice b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
+.notice span { font-size: 15px; }
+.wide { display: grid; grid-template-columns: 52px 1fr; align-items: center; gap: 16px; width: 100%; min-height: 80px; padding: 12px 18px 12px 12px;
+  border-radius: 20px; background: var(--panel); text-align: left; transition: transform .08s ease; }
+.wide:active { transform: scale(.985); }
+.wide .ico { width: 52px; height: 52px; border-radius: 15px; background: var(--amber); color: var(--amber-ink); display: grid; place-items: center; }
+.wide .ico svg.i { width: 28px; height: 28px; stroke-width: 2; }
+.wide b { display: block; font-size: 19px; font-weight: 600; }
+.wide small { display: block; color: var(--mute); font-size: 14px; margin-top: 1px; }
+.apps-section h2 { margin: 28px 0 12px; }
+.apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.app { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; min-height: 124px; padding: 14px 6px 12px;
+  border-radius: 20px; background: var(--panel); transition: transform .08s ease, opacity .15s; }
+.app:active { transform: scale(.96); }
+.app[aria-busy="true"] { opacity: .5; }
+.app .face { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 18px; }
+.app .face img { width: 64px; height: 64px; }
+.app .face svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.app .face.letter { background: var(--panel-2); font-size: 28px; font-weight: 600; }
+.app .name { font-size: 14px; font-weight: 600; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.center { display: flex; margin: 26px auto 0; }
+
+/* ------------------------------------------------------------ sheet -- */
+.sheet-bg { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: rgba(3, 5, 14, .72); }
+.sheet { position: relative; width: 100%; max-width: 560px; max-height: 92vh; overflow: auto; padding: 18px 18px calc(18px + var(--safe-b));
+  border-radius: 26px 26px 0 0; background: var(--panel); animation: up .22s cubic-bezier(.2, .8, .2, 1); }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+.sheet-img { display: grid; place-items: center; height: min(52vh, 420px); border-radius: 16px; background: #050816; overflow: hidden; }
+.sheet-img img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.sheet-date { margin: 14px 4px 14px; color: var(--soft); font-size: 15px; }
+.sheet-actions { display: grid; gap: 10px; }
+.sheet-actions p { margin: 0 4px 4px; font-size: 17px; font-weight: 600; }
+.sheet-close { position: absolute; top: 26px; right: 26px; width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; background: rgba(7, 11, 28, .8); }
+
+/* ------------------------------------------------------------ toast -- */
+.toast { position: fixed; left: 16px; right: 16px; bottom: calc(92px + var(--safe-b)); z-index: 30; display: flex; justify-content: center; pointer-events: none; }
+.toast div { display: flex; align-items: flex-start; gap: 12px; max-width: 420px; padding: 14px 18px; border-radius: 18px; background: var(--ink); color: #10152a;
+  font-size: 16px; font-weight: 600; line-height: 1.35; animation: pop .2s ease; }
+.toast div.kind { background: var(--amber); color: var(--amber-ink); }
+.toast svg.i { width: 22px; height: 22px; margin-top: 1px; }
+@keyframes pop { from { transform: translateY(10px); opacity: 0; } }
+.pair-mode .toast { bottom: calc(24px + var(--safe-b)); }
+
+@media (min-width: 420px) { .apps { grid-template-columns: repeat(4, 1fr); } .grid { grid-template-columns: repeat(4, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<section id="pair" class="pair" hidden>
+  <div class="pair-art" aria-hidden="true">
+    <svg viewBox="0 0 112 84"><rect x="3" y="6" width="78" height="52" rx="7"/><path d="M28 72h28M42 58v14"/><rect x="74" y="30" width="34" height="51" rx="6" fill="#070b1c"/><path d="M87 74h8"/><path d="M48.5 36.5A10.5 10.5 0 0 1 37.4 22a10.5 10.5 0 1 0 11.1 14.5z"/></svg>
+  </div>
+  <h1>Connect to the TV</h1>
+  <p class="lead">On the TV, open <b>Connect a phone</b>. Scan its code with the camera, or type the PIN shown there.</p>
+  <form id="pair-form" novalidate>
+    <label for="pin" class="sr">PIN from the TV</label>
+    <input id="pin" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="one-time-code" placeholder="····" aria-describedby="pair-msg">
+    <p id="pair-msg" class="msg" role="alert"></p>
+    <button class="btn primary big" id="pair-go" type="submit">Connect</button>
+  </form>
+  <div id="pair-wait" class="connecting" hidden><span class="spin"></span>Connecting to the TV…</div>
+  <p class="hint">Phone and TV must be on the same Wi-Fi.</p>
+</section>
+
+<div id="main" hidden>
+  <header class="top">
+    <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 15.6A7 7 0 0 1 10 5.2a7 7 0 1 0 7.5 10.4z"/></svg></span>Living room TV</div>
+    <span class="status" id="status" data-state="unknown"><i></i><span>Looking…</span></span>
+  </header>
+
+  <section class="tab" id="tab-message" role="tabpanel" aria-labelledby="t-message">
+    <h1>Send a message</h1>
+    <p class="lead">It pops up on the TV with a soft chime.</p>
+    <div class="presets" id="presets"></div>
+    <div class="section-gap"></div>
+    <h2>Write your own</h2>
+    <div class="compose">
+      <label for="text" class="sr">Your message</label>
+      <textarea id="text" maxlength="200" rows="3" placeholder="Type a message for the TV…"></textarea>
+      <div class="compose-foot" id="count">0 / 200</div>
+    </div>
+    <label class="field"><span>Sign as</span><input id="from" maxlength="24" placeholder="Your name (optional)" autocomplete="nickname" enterkeyhint="done"></label>
+    <button class="btn primary" id="send" disabled></button>
+  </section>
+
+  <section class="tab" id="tab-photos" role="tabpanel" aria-labelledby="t-photos" hidden>
+    <h1>Family photos</h1>
+    <p class="lead">They play as a slideshow on the TV, under Calm. It keeps the newest 300.</p>
+    <button class="btn primary big" id="choose"></button>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="upload" id="upload" hidden>
+      <div class="upload-row"><span id="up-text"></span><span id="up-count"></span></div>
+      <div class="bar" id="up-track"><i id="up-bar"></i></div>
+      <p class="upload-note" id="up-note" hidden></p>
+      <button class="btn ghost" id="up-show" hidden></button>
+    </div>
+    <div class="grid-head">
+      <h2>On the TV <span id="ph-count"></span></h2>
+      <button class="link" id="show-all" hidden></button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="grid-empty" hidden>No photos on the TV yet. Choose a few from your gallery.</p>
+  </section>
+
+  <section class="tab" id="tab-remote" role="tabpanel" aria-labelledby="t-remote" hidden>
+    <h1>Remote</h1>
+    <p class="lead">Open something on the TV from here.</p>
+    <div class="notice" id="prayer-note" hidden></div>
+    <button class="wide" id="home"></button>
+    <div id="apps"></div>
+    <button class="link center" id="pair-another" hidden>Show the pairing code on the TV</button>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="t-message" data-tab="message" aria-selected="true"></button>
+    <button role="tab" id="t-photos" data-tab="photos" aria-selected="false"></button>
+    <button role="tab" id="t-remote" data-tab="remote" aria-selected="false"></button>
+  </nav>
+</div>
+
+<div class="sheet-bg" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Photo on the TV">
+    <div class="sheet-img"><img id="sheet-img" alt=""></div>
+    <p class="sheet-date" id="sheet-date"></p>
+    <div class="sheet-actions" id="sheet-main">
+      <button class="btn primary" id="sheet-show"></button>
+      <button class="btn danger" id="sheet-del"></button>
+    </div>
+    <div class="sheet-actions" id="sheet-confirm" hidden>
+      <p>Delete this photo from the TV? It can't be brought back.</p>
+      <button class="btn danger solid" id="sheet-yes">Delete</button>
+      <button class="btn" id="sheet-no">Keep it</button>
+    </div>
+    <button class="sheet-close" id="sheet-close" aria-label="Close"></button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ------------------------------------------------------------ bits --
+
+  const $ = (id) => document.getElementById(id);
+  const ICONS = {
+    message: '<path d="M20.5 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.6A8 8 0 1 1 20.5 11.5z"/>',
+    photos: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m21 15.5-4.8-4.8L7 19.5"/>',
+    remote: '<rect x="7" y="2.5" width="10" height="19" rx="3.2"/><circle cx="12" cy="8.2" r="2"/><path d="M10 13.6h.01M14 13.6h.01M10 17h.01M14 17h.01"/>',
+    dinner: '<path d="M4 3v6a2.5 2.5 0 0 0 5 0V3M6.5 3v18"/><path d="M19.5 14.5V3c-2.8 1.2-4 3.9-4 7v4.5zm0 0V21"/>',
+    pray: '<path d="M12 3.5c-3 2-5 4-5 7h10c0-3-2-5-5-7z"/><path d="M5 20.5v-8h14v8"/><path d="M10 20.5v-4a2 2 0 0 1 4 0v4"/><path d="M3 20.5h18"/>',
+    downstairs: '<path d="M3 20.5h5v-4.5h4.5v-4.5H17V7h4"/><path d="M8.5 3v7M5.8 7.5l2.7 2.7 2.7-2.7"/>',
+    goodnight: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><path d="M17 3.5v3M15.5 5h3"/>',
+    tvoff: '<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M8 20.5h8"/><path d="M12 7.8v3.4"/><path d="M9.6 9.1a3.3 3.3 0 1 0 4.8 0"/>',
+    send: '<path d="M4.5 12h14M13 6l6 6-6 6"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    tv: '<rect x="3" y="4.5" width="18" height="12.5" rx="2.5"/><path d="M8 20.5h8"/><path d="M10.3 8v5.5l4.5-2.75z"/>',
+    trash: '<path d="M4 6.5h16M9.5 6.5V4h5v2.5M6 6.5l1 13a1.8 1.8 0 0 0 1.8 1.6h6.4a1.8 1.8 0 0 0 1.8-1.6l1-13M10 10.5v6.5M14 10.5v6.5"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+    wifi: '<path d="M2.5 8.8a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.6 15.7a5 5 0 0 1 6.8 0"/><path d="M12 19.5h.01"/>',
+  };
+  const icon = (name) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
+  const PRESETS = [
+    ['dinner', 'Dinner is ready'],
+    ['pray', 'Time to pray'],
+    ['downstairs', 'Come downstairs'],
+    ['goodnight', 'Good night'],
+    ['tvoff', 'Turn off the TV please'],
+  ];
+  const REASONS = {
+    prayer: "It's nearly prayer time, so the TV is keeping the prayer times up. Try again after the prayer.",
+    offline: "The TV isn't listening right now. Is it switched on?",
+    missing: "That isn't on this TV yet.",
+    nocatalog: "The TV isn't on its prayer screen right now.",
+  };
+
+  const TOKEN_KEY = 'nn-phone-token';
+  const NAME_KEY = 'nn-phone-name';
+  let token = '';
+  try {
+    token = localStorage.getItem(TOKEN_KEY) || '';
+  } catch {
+    token = '';
+  }
+  const keep = (key, value) => {
+    try {
+      if (value) localStorage.setItem(key, value);
+      else localStorage.removeItem(key);
+    } catch {
+      /* private mode: pairs again next time */
+    }
+  };
+
+  class ApiError extends Error {
+    constructor(status, code, data) {
+      super(code || `HTTP ${status}`);
+      this.status = status;
+      this.code = code || '';
+      this.data = data || {};
+    }
+  }
+
+  async function api(path, { method = 'GET', json } = {}) {
+    const headers = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    let body;
+    if (json !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify(json);
+    }
+    let res;
+    try {
+      res = await fetch(path, { method, headers, body, cache: 'no-store' });
+    } catch {
+      throw new ApiError(0, 'network');
+    }
+    let data = null;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+    if (res.status === 401 && path !== '/api/pair') unpaired();
+    if (!res.ok) throw new ApiError(res.status, data && data.error, data);
+    return data || {};
+  }
+
+  // ----------------------------------------------------------- toast --
+
+  let toastTimer = null;
+  function toast(text, kind = '') {
+    const box = $('toast');
+    const div = document.createElement('div');
+    if (kind) div.className = 'kind';
+    if (kind === 'prayer') div.innerHTML = icon('moon');
+    const span = document.createElement('span');
+    span.textContent = text;
+    div.appendChild(span);
+    box.replaceChildren(div);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.replaceChildren(), kind ? 6500 : 3200);
+  }
+
+  function trouble(e) {
+    if (e.status === 401) return;
+    if (e.status === 0) toast("Can't reach the TV. Is this phone on the home Wi-Fi?");
+    else if (e.status === 429) toast('That was a lot at once. Wait a moment, then try again.');
+    else toast('Something went wrong. Please try again.');
+  }
+
+  // --------------------------------------------------------- pairing --
+
+  function showPairing(message = '') {
+    document.body.classList.add('pair-mode');
+    $('main').hidden = true;
+    $('pair').hidden = false;
+    $('pair-form').hidden = false;
+    $('pair-wait').hidden = true;
+    setPairMessage(message, !!message);
+    setTimeout(() => $('pin').focus(), 50);
+  }
+
+  function setPairMessage(text, bad) {
+    const m = $('pair-msg');
+    m.textContent = text;
+    m.classList.toggle('bad', !!bad);
+  }
+
+  let lockTimer = null;
+  function lockedFor(seconds) {
+    clearInterval(lockTimer);
+    let left = seconds;
+    const paint = () => setPairMessage(`Too many tries. Wait ${left} s, then try again.`, true);
+    paint();
+    $('pair-go').disabled = true;
+    lockTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(lockTimer);
+        $('pair-go').disabled = false;
+        setPairMessage('', false);
+        return;
+      }
+      paint();
+    }, 1000);
+  }
+
+  let pairing = false;
+  async function pair(pin) {
+    if (pairing) return;
+    pairing = true;
+    $('pair-form').hidden = true;
+    $('pair-wait').hidden = false;
+    try {
+      const data = await api('/api/pair', { method: 'POST', json: { pin } });
+      token = data.token;
+      keep(TOKEN_KEY, token);
+      enterMain();
+      toast('Connected. Say salam to the TV.');
+    } catch (e) {
+      $('pair-form').hidden = false;
+      $('pair-wait').hidden = true;
+      $('pin').value = '';
+      if (e.code === 'locked') lockedFor(e.data.wait || 60);
+      else if (e.code === 'wrong-pin') {
+        const left = e.data.left;
+        setPairMessage(`That PIN didn't match. ${left} ${left === 1 ? 'try' : 'tries'} left before a short wait.`, true);
+      } else if (e.status === 0) setPairMessage("Can't reach the TV. Is this phone on the home Wi-Fi?", true);
+      else setPairMessage('Something went wrong. Please try again.', true);
+      $('pin').focus();
+    } finally {
+      pairing = false;
+    }
+  }
+
+  $('pair-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pin = $('pin').value.replace(/\D/g, '');
+    if (pin.length !== 4) {
+      setPairMessage('The PIN has 4 digits.', true);
+      return;
+    }
+    pair(pin);
+  });
+  $('pin').addEventListener('input', () => {
+    const el = $('pin');
+    el.value = el.value.replace(/\D/g, '').slice(0, 4);
+    if (el.value.length === 4 && !$('pair-go').disabled) pair(el.value);
+  });
+
+  function unpaired() {
+    token = '';
+    keep(TOKEN_KEY, '');
+    stopPolling();
+    showPairing('This phone needs to connect again.');
+  }
+
+  // ------------------------------------------------------------ tabs --
+
+  const TABS = [
+    ['message', 'Message'],
+    ['photos', 'Photos'],
+    ['remote', 'Remote'],
+  ];
+  let tab = 'message';
+  for (const [id, label] of TABS) {
+    const b = $(`t-${id}`);
+    b.innerHTML = `<span class="pill">${icon(id)}</span>${label}`;
+    b.setAttribute('aria-controls', `tab-${id}`);
+    b.addEventListener('click', () => showTab(id));
+  }
+  function showTab(id) {
+    tab = id;
+    for (const [t] of TABS) {
+      $(`tab-${t}`).hidden = t !== id;
+      $(`t-${t}`).setAttribute('aria-selected', String(t === id));
+    }
+    window.scrollTo(0, 0);
+    if (id === 'photos') loadPhotos();
+    if (id === 'remote') refresh();
+  }
+
+  function enterMain() {
+    document.body.classList.remove('pair-mode');
+    $('pair').hidden = true;
+    $('main').hidden = false;
+    showTab(tab);
+    refresh();
+    startPolling();
+  }
+
+  // ---------------------------------------------------- TV and status --
+
+  let tv = { online: null, allowed: null };
+  let appsKey = '';
+  async function refresh() {
+    if (!token) return;
+    try {
+      const data = await api('/api/apps');
+      tv = data.tv || tv;
+      paintStatus();
+      const key = JSON.stringify([data.sections, data.pairing]);
+      if (key !== appsKey) {
+        appsKey = key;
+        paintApps(data.sections || [], !!data.pairing);
+      }
+    } catch (e) {
+      if (e.status === 0) {
+        tv = { online: false, allowed: null, unreachable: true };
+        paintStatus();
+      }
+    }
+  }
+  function paintStatus() {
+    const s = $('status');
+    let state = 'off';
+    let text = 'TV offline';
+    if (tv.unreachable) text = 'No connection';
+    else if (tv.online && tv.allowed === false) {
+      state = 'prayer';
+      text = 'Prayer soon';
+    } else if (tv.online) {
+      state = 'on';
+      text = 'TV on';
+    }
+    s.dataset.state = state;
+    s.lastElementChild.textContent = text;
+    $('prayer-note').hidden = !(tv.online && tv.allowed === false);
+  }
+  let poll = null;
+  function startPolling() {
+    stopPolling();
+    poll = setInterval(() => {
+      if (document.visibilityState === 'visible') refresh();
+    }, 20000);
+  }
+  function stopPolling() {
+    clearInterval(poll);
+    poll = null;
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && token && !$('main').hidden) {
+      refresh();
+      if (tab === 'photos') loadPhotos();
+    }
+  });
+
+  // --------------------------------------------------------- message --
+
+  const presetBox = $('presets');
+  for (const [id, text] of PRESETS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'preset';
+    b.innerHTML = `<span class="ico">${icon(id)}</span><span></span><span class="go">${icon('send')}</span>`;
+    b.children[1].textContent = text;
+    b.addEventListener('click', () => send({ preset: id }, b));
+    presetBox.appendChild(b);
+  }
+
+  const textBox = $('text');
+  const fromBox = $('from');
+  const sendBtn = $('send');
+  sendBtn.innerHTML = `${icon('send')}<span>Send to the TV</span>`;
+  try {
+    fromBox.value = localStorage.getItem(NAME_KEY) || '';
+  } catch {
+    /* fine */
+  }
+  fromBox.addEventListener('change', () => keep(NAME_KEY, fromBox.value.trim()));
+  const paintCount = () => {
+    const n = textBox.value.length;
+    $('count').textContent = `${n} / 200`;
+    $('count').classList.toggle('full', n >= 200);
+    sendBtn.disabled = !textBox.value.trim();
+  };
+  textBox.addEventListener('input', paintCount);
+  sendBtn.addEventListener('click', () => send({ text: textBox.value }, sendBtn));
+
+  async function send(payload, button) {
+    if (button.getAttribute('aria-busy') === 'true') return;
+    const from = fromBox.value.trim();
+    if (from) payload.from = from;
+    button.setAttribute('aria-busy', 'true');
+    try {
+      const r = await api('/api/message', { method: 'POST', json: payload });
+      if (payload.text !== undefined) {
+        textBox.value = '';
+        paintCount();
+        textBox.blur();
+      }
+      if (r.delivered) toast('On the TV now.');
+      else toast("The TV is away for a moment. It'll show it as soon as it's back.");
+      if (button.classList.contains('preset')) {
+        button.classList.add('sent');
+        button.querySelector('.go').innerHTML = icon('check');
+        setTimeout(() => {
+          button.classList.remove('sent');
+          button.querySelector('.go').innerHTML = icon('send');
+        }, 2200);
+      }
+    } catch (e) {
+      trouble(e);
+    } finally {
+      button.removeAttribute('aria-busy');
+    }
+  }
+
+  // ---------------------------------------------------------- photos --
+
+  $('choose').innerHTML = `${icon('plus')}<span>Choose photos</span>`;
+  $('choose').addEventListener('click', () => $('file').click());
+  $('show-all').innerHTML = `${icon('tv')}<span>Show on TV now</span>`;
+  $('show-all').addEventListener('click', () => showOnTv(null));
+  $('up-show').innerHTML = `${icon('tv')}<span>Show on TV now</span>`;
+
+  let photoList = [];
+  const thumbs = new Map(); // name -> blob URL
+  const MAX_PICK = 40;
+
+  const when = (at) => {
+    const d = new Date(at);
+    const now = new Date();
+    const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    if (at >= day) return `Sent today at ${time}`;
+    if (at >= day - 86400000) return `Sent yesterday at ${time}`;
+    const opts = { weekday: 'long', day: 'numeric', month: 'long' };
+    if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+    return `Sent ${d.toLocaleDateString([], opts)}, ${time}`;
+  };
+
+  let loadingPhotos = false;
+  async function loadPhotos() {
+    if (!token || loadingPhotos) return;
+    loadingPhotos = true;
+    try {
+      const data = await api('/api/photos');
+      photoList = data.photos || [];
+      paintGrid();
+    } catch (e) {
+      if (e.status === 0) toast("Can't reach the TV. Is this phone on the home Wi-Fi?");
+    } finally {
+      loadingPhotos = false;
+    }
+  }
+
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const en of entries) {
+        if (!en.isIntersecting) continue;
+        seen.unobserve(en.target);
+        wantThumb(en.target.dataset.name, en.target.firstChild);
+      }
+    },
+    { rootMargin: '300px 0px' }
+  );
+
+  function paintGrid() {
+    const grid = $('grid');
+    const names = new Set(photoList.map((p) => p.name));
+    for (const [name, url] of thumbs) {
+      if (!names.has(name)) {
+        URL.revokeObjectURL(url);
+        thumbs.delete(name);
+      }
+    }
+    seen.disconnect();
+    grid.replaceChildren(
+      ...photoList.map((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cell';
+        b.dataset.name = p.name;
+        b.setAttribute('aria-label', when(p.at));
+        const img = document.createElement('img');
+        img.alt = '';
+        img.addEventListener('load', () => img.classList.add('on'));
+        b.appendChild(img);
+        if (thumbs.has(p.name)) img.src = thumbs.get(p.name);
+        else seen.observe(b);
+        b.addEventListener('click', () => openSheet(p));
+        return b;
+      })
+    );
+    $('ph-count').textContent = photoList.length ? `· ${photoList.length}` : '';
+    $('grid-empty').hidden = photoList.length > 0;
+    $('show-all').hidden = photoList.length === 0;
+  }
+
+  const thumbJobs = [];
+  let thumbActive = 0;
+  function wantThumb(name, img) {
+    thumbJobs.push({ name, img });
+    pumpThumbs();
+  }
+  function pumpThumbs() {
+    while (thumbActive < 4 && thumbJobs.length) {
+      const job = thumbJobs.shift();
+      thumbActive += 1;
+      fetchThumb(job).finally(() => {
+        thumbActive -= 1;
+        pumpThumbs();
+      });
+    }
+  }
+  async function fetchThumb({ name, img }) {
+    if (!thumbs.has(name)) {
+      try {
+        const res = await fetch(`/photos/${encodeURIComponent(name)}?thumb=1`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) return;
+        thumbs.set(name, URL.createObjectURL(await res.blob()));
+      } catch {
+        return;
+      }
+    }
+    if (img.isConnected) img.src = thumbs.get(name);
+  }
+
+  // Picking, shrinking and sending.
+  $('file').addEventListener('change', () => {
+    const files = Array.from($('file').files || []).slice(0, MAX_PICK);
+    const extra = ($('file').files || []).length - files.length;
+    $('file').value = '';
+    if (files.length) sendPhotos(files, extra);
+  });
+
+  let sending = false;
+  async function sendPhotos(files, extra) {
+    if (sending) return;
+    sending = true;
+    $('choose').disabled = true;
+    const box = $('upload');
+    box.hidden = false;
+    $('up-show').hidden = true;
+    $('up-note').hidden = true;
+    $('up-track').hidden = false;
+    const sent = [];
+    let unreadable = 0;
+    let stopped = null;
+    const paint = (i, fraction) => {
+      $('up-text').textContent = `Sending ${Math.min(i + 1, files.length)} of ${files.length}…`;
+      const pct = Math.round(((i + fraction) / files.length) * 100);
+      $('up-count').textContent = `${pct}%`;
+      $('up-bar').style.width = `${pct}%`;
+    };
+    for (let i = 0; i < files.length; i++) {
+      paint(i, 0);
+      let shrunk;
+      try {
+        shrunk = await shrink(files[i]);
+      } catch {
+        unreadable += 1;
+        continue;
+      }
+      paint(i, 0.1);
+      try {
+        const r = await uploadJpeg('/api/photo', shrunk.photo, (f) => paint(i, 0.1 + f * 0.85));
+        sent.push(r.name);
+        thumbs.set(r.name, URL.createObjectURL(shrunk.thumb));
+        await uploadJpeg(`/api/photos/${r.name}/thumb`, shrunk.thumb, () => {}).catch(() => {});
+      } catch (e) {
+        stopped = e;
+        break;
+      }
+    }
+    sending = false;
+    $('choose').disabled = false;
+    $('up-track').hidden = true;
+    $('up-count').textContent = '';
+    if (sent.length) {
+      $('up-text').textContent = `${sent.length} ${sent.length === 1 ? 'photo' : 'photos'} sent to the TV`;
+      $('up-show').hidden = false;
+      $('up-show').onclick = () => showOnTv(sent[0]);
+    } else {
+      $('up-text').textContent = 'Nothing was sent';
+    }
+    const notes = [];
+    if (unreadable) notes.push(`${unreadable} ${unreadable === 1 ? "photo couldn't" : "photos couldn't"} be read.`);
+    if (extra > 0) notes.push(`Only ${MAX_PICK} at a time: choose the rest next.`);
+    if (stopped) {
+      if (stopped.status === 507) notes.push('The TV is out of space.');
+      else if (stopped.status === 0) notes.push("Lost the connection to the TV. Is this phone on the home Wi-Fi?");
+      else if (stopped.status !== 401) notes.push('The TV said no to one of them. Please try again.');
+    }
+    $('up-note').textContent = notes.join(' ');
+    $('up-note').hidden = notes.length === 0;
+    if (token) loadPhotos();
+  }
+
+  function uploadJpeg(path, blob, onProgress) {
+    return new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', path);
+      x.setRequestHeader('Authorization', `Bearer ${token}`);
+      x.setRequestHeader('Content-Type', 'image/jpeg');
+      x.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+      x.onload = () => {
+        let data = null;
+        try {
+          data = JSON.parse(x.responseText);
+        } catch {
+          data = null;
+        }
+        if (x.status === 401) unpaired();
+        if (x.status >= 200 && x.status < 300) resolve(data || {});
+        else reject(new ApiError(x.status, data && data.error, data));
+      };
+      x.onerror = () => reject(new ApiError(0, 'network'));
+      x.send(blob);
+    });
+  }
+
+  /** EXIF orientation and the stored pixel size of a JPEG, from its head. */
+  async function jpegInfo(file) {
+    const out = { orientation: 1, w: 0, h: 0 };
+    let v;
+    try {
+      v = new DataView(await file.slice(0, 262144).arrayBuffer());
+    } catch {
+      return out;
+    }
+    if (v.byteLength < 4 || v.getUint16(0) !== 0xffd8) return out;
+    let off = 2;
+    while (off + 4 <= v.byteLength) {
+      if (v.getUint8(off) !== 0xff) break;
+      const marker = v.getUint8(off + 1);
+      if (marker === 0xff) {
+        off += 1;
+        continue;
+      }
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
+        off += 2;
+        continue;
+      }
+      const len = v.getUint16(off + 2);
+      if (marker === 0xe1 && off + 10 <= v.byteLength && v.getUint32(off + 4) === 0x45786966) {
+        out.orientation = exifOrientation(v, off + 10, Math.min(v.byteLength, off + 2 + len)) || 1;
+      } else if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        if (off + 9 <= v.byteLength) {
+          out.h = v.getUint16(off + 5);
+          out.w = v.getUint16(off + 7);
+        }
+        break;
+      } else if (marker === 0xda) break;
+      off += 2 + len;
+    }
+    return out;
+  }
+  function exifOrientation(v, tiff, end) {
+    if (tiff + 8 > end) return 0;
+    const le = v.getUint16(tiff) === 0x4949;
+    const u16 = (o) => v.getUint16(o, le);
+    if (u16(tiff + 2) !== 42) return 0;
+    const ifd = tiff + v.getUint32(tiff + 4, le);
+    if (ifd + 2 > end) return 0;
+    const n = u16(ifd);
+    for (let i = 0; i < n; i++) {
+      const e = ifd + 2 + i * 12;
+      if (e + 12 > end) return 0;
+      if (u16(e) === 0x0112) {
+        const o = u16(e + 8);
+        return o >= 1 && o <= 8 ? o : 0;
+      }
+    }
+    return 0;
+  }
+
+  /** Did the browser already turn the photo upright when it decoded it? */
+  function browserTurned(info, img) {
+    if (info.orientation === 1) return true;
+    if (info.w && info.h && info.w !== info.h && info.orientation >= 5) {
+      return img.naturalWidth === info.h && img.naturalHeight === info.w;
+    }
+    return !!(window.CSS && CSS.supports && CSS.supports('image-orientation', 'from-image'));
+  }
+
+  function loadImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => resolve({ img, url });
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('unreadable'));
+      };
+      img.src = url;
+    });
+  }
+
+  function canvasOf(w, h) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    return { c, g };
+  }
+
+  /** Halves a canvas until it is `scale` of its size (one big jump looks rough). */
+  function halveTo(c, k, scale, w, h) {
+    while (k > scale * 1.0001) {
+      const nk = Math.max(scale, k / 2);
+      const next = canvasOf(w * nk, h * nk);
+      next.g.drawImage(c, 0, 0, next.c.width, next.c.height);
+      c.width = 0;
+      c.height = 0;
+      c = next.c;
+      k = nk;
+    }
+    return c;
+  }
+
+  const toJpeg = (c, quality) =>
+    new Promise((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error('encode'))), 'image/jpeg', quality));
+
+  /** At most 1920 px on the long side, upright, JPEG 0.85, plus a small thumbnail. */
+  async function shrink(file) {
+    const info = await jpegInfo(file);
+    const { img, url } = await loadImage(file);
+    try {
+      const o = browserTurned(info, img) ? 1 : info.orientation;
+      const rw = img.naturalWidth;
+      const rh = img.naturalHeight;
+      if (!rw || !rh) throw new Error('unreadable');
+      const swap = o >= 5;
+      const ow = swap ? rh : rw;
+      const oh = swap ? rw : rh;
+      const scale = Math.min(1, 1920 / Math.max(ow, oh));
+      // First draw at up to twice the final size, kept under what phones allow in one canvas.
+      let k = scale;
+      while (k * 2 <= 1 && ow * oh * k * k * 4 <= 16e6) k *= 2;
+      const first = canvasOf(ow * k, oh * k);
+      const dw = rw * k;
+      const dh = rh * k;
+      first.g.fillStyle = '#fff';
+      first.g.fillRect(0, 0, first.c.width, first.c.height);
+      switch (o) {
+        case 2: first.g.transform(-1, 0, 0, 1, dw, 0); break;
+        case 3: first.g.transform(-1, 0, 0, -1, dw, dh); break;
+        case 4: first.g.transform(1, 0, 0, -1, 0, dh); break;
+        case 5: first.g.transform(0, 1, 1, 0, 0, 0); break;
+        case 6: first.g.transform(0, 1, -1, 0, dh, 0); break;
+        case 7: first.g.transform(0, -1, -1, 0, dh, dw); break;
+        case 8: first.g.transform(0, -1, 1, 0, 0, dw); break;
+        default: break;
+      }
+      first.g.drawImage(img, 0, 0, dw, dh);
+      const full = halveTo(first.c, k, scale, ow, oh);
+      let photo = await toJpeg(full, 0.85);
+      if (photo.size > 3.8 * 1024 * 1024) photo = await toJpeg(full, 0.7);
+      const tScale = Math.min(1, 360 / Math.max(full.width, full.height));
+      let tk = tScale;
+      while (tk * 2 <= 1) tk *= 2;
+      const tFirst = canvasOf(full.width * tk, full.height * tk);
+      tFirst.g.drawImage(full, 0, 0, tFirst.c.width, tFirst.c.height);
+      const thumbCanvas = halveTo(tFirst.c, tk, tScale, full.width, full.height);
+      const thumb = await toJpeg(thumbCanvas, 0.72);
+      full.width = 0;
+      full.height = 0;
+      thumbCanvas.width = 0;
+      thumbCanvas.height = 0;
+      return { photo, thumb };
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function showOnTv(name) {
+    try {
+      const r = await api('/api/photos/show', { method: 'POST', json: name ? { name } : {} });
+      if (r.ok) toast(r.unconfirmed ? 'Sent to the TV.' : 'Showing on the TV now.');
+      else toast(REASONS[r.reason] || "The TV didn't show it.", r.reason === 'prayer' ? 'prayer' : '');
+    } catch (e) {
+      if (e.code === 'no-photos') toast('Send a photo first.');
+      else if (e.status === 404) toast('That photo is no longer on the TV.');
+      else trouble(e);
+    }
+  }
+
+  // The sheet for one photo: bigger, show it, or delete it.
+  let sheetPhoto = null;
+  let sheetUrl = null;
+  $('sheet-show').innerHTML = `${icon('tv')}<span>Show on TV now</span>`;
+  $('sheet-del').innerHTML = `${icon('trash')}<span>Delete from the TV</span>`;
+  $('sheet-close').innerHTML = icon('close');
+
+  async function openSheet(p) {
+    sheetPhoto = p;
+    $('sheet-main').hidden = false;
+    $('sheet-confirm').hidden = true;
+    $('sheet-date').textContent = when(p.at);
+    const img = $('sheet-img');
+    img.src = thumbs.get(p.name) || '';
+    $('sheet').hidden = false;
+    try {
+      const res = await fetch(`/photos/${encodeURIComponent(p.name)}`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok || sheetPhoto !== p) return;
+      const url = URL.createObjectURL(await res.blob());
+      if (sheetPhoto !== p) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      if (sheetUrl) URL.revokeObjectURL(sheetUrl);
+      sheetUrl = url;
+      img.src = url;
+    } catch {
+      /* the thumbnail will do */
+    }
+  }
+  function closeSheet() {
+    $('sheet').hidden = true;
+    $('sheet-img').removeAttribute('src');
+    if (sheetUrl) URL.revokeObjectURL(sheetUrl);
+    sheetUrl = null;
+    sheetPhoto = null;
+  }
+  $('sheet-close').addEventListener('click', closeSheet);
+  $('sheet').addEventListener('click', (e) => {
+    if (e.target === $('sheet')) closeSheet();
+  });
+  $('sheet-show').addEventListener('click', () => {
+    const p = sheetPhoto;
+    closeSheet();
+    if (p) showOnTv(p.name);
+  });
+  $('sheet-del').addEventListener('click', () => {
+    $('sheet-main').hidden = true;
+    $('sheet-confirm').hidden = false;
+  });
+  $('sheet-no').addEventListener('click', () => {
+    $('sheet-main').hidden = false;
+    $('sheet-confirm').hidden = true;
+  });
+  $('sheet-yes').addEventListener('click', async () => {
+    const p = sheetPhoto;
+    closeSheet();
+    if (!p) return;
+    try {
+      await api(`/api/photos/${encodeURIComponent(p.name)}`, { method: 'DELETE' });
+      toast('Deleted from the TV.');
+    } catch (e) {
+      if (e.status === 404) toast('It was already gone.');
+      else trouble(e);
+    }
+    loadPhotos();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('sheet').hidden) closeSheet();
+  });
+
+  // ---------------------------------------------------------- remote --
+
+  $('home').innerHTML = `<span class="ico">${icon('pray')}</span><span><b>Prayer times</b><small>Back to the prayer screen</small></span>`;
+  $('prayer-note').innerHTML = `${icon('moon')}<div><b>Prayer time is close</b><span>The TV keeps the prayer times up until it has passed. Apps open again after the prayer.</span></div>`;
+
+  $('home').addEventListener('click', async () => {
+    const b = $('home');
+    if (b.getAttribute('aria-busy') === 'true') return;
+    b.setAttribute('aria-busy', 'true');
+    try {
+      const r = await api('/api/close', { method: 'POST', json: {} });
+      if (r.ok) toast('The TV is showing the prayer times.');
+      else toast(REASONS[r.reason] || "The TV didn't answer.");
+    } catch (e) {
+      trouble(e);
+    } finally {
+      b.removeAttribute('aria-busy');
+      setTimeout(refresh, 800);
+    }
+  });
+
+  $('pair-another').addEventListener('click', () => openOnTv('phone', 'The pairing code', $('pair-another')));
+
+  async function openOnTv(id, name, button) {
+    if (button.getAttribute('aria-busy') === 'true') return;
+    button.setAttribute('aria-busy', 'true');
+    try {
+      const r = await api('/api/open', { method: 'POST', json: { app: id } });
+      if (r.ok) toast(r.unconfirmed ? `Sent to the TV.` : `${name} is on the TV.`);
+      else toast(REASONS[r.reason] || "The TV didn't open it.", r.reason === 'prayer' ? 'prayer' : '');
+    } catch (e) {
+      trouble(e);
+    } finally {
+      button.removeAttribute('aria-busy');
+      setTimeout(refresh, 800);
+    }
+  }
+
+  // Line icons from the TV's icons.js: only plain shapes are copied in.
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const SHAPES = new Set(['path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse', 'g']);
+  const ATTRS = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'width', 'height', 'points', 'transform']);
+  function glyphSvg(markup) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    let doc;
+    try {
+      doc = new DOMParser().parseFromString(`<svg xmlns="${SVG_NS}">${markup}</svg>`, 'image/svg+xml');
+    } catch {
+      return svg;
+    }
+    const copy = (from, to) => {
+      for (const child of Array.from(from.children)) {
+        if (!SHAPES.has(child.localName)) continue;
+        const el = document.createElementNS(SVG_NS, child.localName);
+        for (const a of Array.from(child.attributes)) if (ATTRS.has(a.name)) el.setAttribute(a.name, a.value);
+        copy(child, el);
+        to.appendChild(el);
+      }
+    };
+    if (doc.documentElement && doc.documentElement.localName === 'svg') copy(doc.documentElement, svg);
+    return svg;
+  }
+
+  function paintApps(sections, pairingApp) {
+    const box = $('apps');
+    box.replaceChildren();
+    for (const s of sections) {
+      const wrap = document.createElement('div');
+      wrap.className = 'apps-section';
+      const h = document.createElement('h2');
+      h.textContent = s.title;
+      const grid = document.createElement('div');
+      grid.className = 'apps';
+      for (const a of s.apps) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'app';
+        const face = document.createElement('span');
+        face.className = 'face';
+        if (a.svg) {
+          const img = document.createElement('img');
+          img.alt = '';
+          img.src = `/icons/${encodeURIComponent(a.id)}.svg`;
+          face.appendChild(img);
+        } else if (a.glyph) {
+          face.style.background = a.colour || '#26304f';
+          face.style.color = '#fff';
+          face.appendChild(glyphSvg(a.glyph));
+        } else {
+          face.classList.add('letter');
+          face.textContent = (a.name || '?').charAt(0);
+        }
+        const name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = a.name;
+        b.append(face, name);
+        b.addEventListener('click', () => openOnTv(a.id, a.name, b));
+        grid.appendChild(b);
+      }
+      wrap.append(h, grid);
+      box.appendChild(wrap);
+    }
+    if (!sections.length) {
+      const p = document.createElement('p');
+      p.className = 'empty';
+      p.textContent = 'No apps found on the TV.';
+      box.appendChild(p);
+    }
+    $('pair-another').hidden = !pairingApp;
+  }
+
+  // ----------------------------------------------------------- start --
+
+  async function start() {
+    const params = new URLSearchParams(location.search);
+    const pin = (params.get('pin') || '').replace(/\D/g, '');
+    // The PIN came from the TV's QR code: use it, then take it out of the address bar.
+    if (params.has('pin')) history.replaceState(null, '', location.pathname);
+    if (token) {
+      try {
+        await api('/api/apps');
+        enterMain();
+        return;
+      } catch (e) {
+        if (e.status === 0) {
+          enterMain();
+          return;
+        }
+        token = '';
+        keep(TOKEN_KEY, '');
+      }
+    }
+    showPairing();
+    if (pin.length === 4) pair(pin);
+  }
+  paintCount();
+  start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Comet: a bright head with a fanned sky-blue and violet tail, chasing a gold star. -->
+  <path d="M58.9 27.7 L65.1 40.3 L10 60 Z" fill="#a78bfa" fill-opacity="0.85" stroke="#a78bfa" stroke-opacity="0.85" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M55.7 31.1 L68.3 36.9 L34 92 Z" fill="#a78bfa" fill-opacity="0.85" stroke="#a78bfa" stroke-opacity="0.85" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M53 25 L71 43 L6 90 Z" fill="#7dd3fc" stroke="#7dd3fc" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M57 30 L67 39 L26 72 Z" fill="#f0f9ff" fill-opacity="0.9"/>
+  <circle cx="62" cy="34" r="20" fill="#7dd3fc" fill-opacity="0.16"/>
+  <circle cx="62" cy="34" r="16.5" fill="#7dd3fc" fill-opacity="0.3"/>
+  <circle cx="62" cy="34" r="13.5" fill="#f0f9ff"/>
+  <path d="M84 4 L87.1 11.2 L94.9 11.9 L89 17.1 L90.8 24.7 L84 20.7 L77.2 24.7 L79 17.1 L73.1 11.9 L80.9 11.2 Z" fill="#fbbf24" stroke="#fbbf24" stroke-width="3" stroke-linejoin="round"/>
+</svg>
