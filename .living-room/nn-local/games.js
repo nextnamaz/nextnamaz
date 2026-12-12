@@ -1352,13 +1352,13 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
   function showReminder(auto = false) {
     reminderTimer = null;
     if (isOpen() || reminderOpen()) return;
-    const hour = new Date().getHours();
-    const quietHours = hour >= 22 || hour < 7;
+    // A tap is someone asking for it, so the hafiz recites at any hour (the
+    // automatic reminder never has sound).
     loadScript('reminder.js', () => !!window.NNReminder)
       .then(() => {
         if (isOpen() || reminderOpen()) return;
         const ok = allowed();
-        window.NNReminder.show({ allowed: ok, sound: !auto && settings().reminderSound && !quietHours, auto });
+        window.NNReminder.show({ allowed: ok, sound: !auto && settings().reminderSound !== false, auto });
       })
       .catch(() => {});
   }
