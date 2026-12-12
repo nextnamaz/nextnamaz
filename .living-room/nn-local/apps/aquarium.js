@@ -19,8 +19,7 @@
   'use strict';
 
   const TAU = Math.PI * 2;
-  const FRAME_MS = 1000 / 30 - 5; // draw at about 30 fps
-  const SLICES = 7;
+  const FRAME_MS = 1000 / 60 - 4; // draw at up to 60 fps
   const CAUSTIC = 160; // caustic tile size
   const MAX_BUBBLES = 100;
   const MAX_FLAKES = 40;
@@ -179,7 +178,7 @@
     {
       // small, slender, a blue stripe and a red rear: swims in a loose school
       name: 'tetra',
-      display: 'Blue-stripe tetra',
+      display: 'Neonka',
       count: 5,
       len: 27,
       h: 9.5,
@@ -231,7 +230,7 @@
     {
       // an oval orange gourami with long trailing feelers
       name: 'gourami',
-      display: 'Honey gourami',
+      display: 'Medeni gurami',
       count: 2,
       len: 56,
       h: 27,
@@ -284,7 +283,7 @@
     {
       // a tall silver disc with sweeping fins and soft dark bands
       name: 'angel',
-      display: 'Angelfish',
+      display: 'Skalara',
       count: 2,
       len: 42,
       h: 38,
@@ -350,7 +349,7 @@
     {
       // a sandy loach with dark saddles that noses along the bottom
       name: 'loach',
-      display: 'Sand loach',
+      display: 'Pješčani čikov',
       count: 1,
       len: 70,
       h: 14,
@@ -416,7 +415,7 @@
     {
       // a small jewel-blue fish with slanted coral stripes
       name: 'gem',
-      display: 'Jewel fish',
+      display: 'Draguljasta ciklida',
       count: 1,
       len: 34,
       h: 17,
@@ -459,7 +458,7 @@
     {
       // slim and quick, golden with blue stripes; arrives after 3 days of feeding
       name: 'danio',
-      display: 'Zebra danio',
+      display: 'Zebrica',
       unlock: 3,
       count: 3,
       len: 30,
@@ -503,7 +502,7 @@
     {
       // a round little puffer with big eyes that hovers and turns; arrives after 5 days
       name: 'puffer',
-      display: 'Dwarf puffer',
+      display: 'Mala napuhača',
       unlock: 5,
       count: 1,
       len: 30,
@@ -557,6 +556,9 @@
     },
   ];
 
+  // small fish bend in fewer slices: fewer draws, and it doesn't show
+  for (const sp of SPECIES) sp.slices = sp.len < 32 ? 3 : sp.len < 50 ? 4 : 5;
+
   NNApps.register({
     id: 'aquarium',
     mount(el, ctx) {
@@ -598,7 +600,6 @@
         lay.causticClip = clip;
         lay.surfaceBand = paintSurface(s, true);
         lay.surfaceLine = paintSurface(s, false);
-        lay.bubble = paintBubble();
         lay.flakes = paintFlakes();
         lay.leaf = paintLeaf(false);
         lay.redLeaf = paintLeaf(true);
@@ -872,25 +873,6 @@
           g2.stroke();
         }
         return { c, w, h };
-      }
-
-      /** A bubble: a clear disc with a crisp rim and a highlight. */
-      function paintBubble() {
-        const R = 12;
-        const c = canvas(R * 2, R * 2);
-        const g2 = c.getContext('2d');
-        g2.beginPath();
-        g2.arc(R, R, R - 1.4, 0, TAU);
-        g2.fillStyle = 'rgba(190, 240, 248, 0.22)';
-        g2.fill();
-        g2.lineWidth = 2.4;
-        g2.strokeStyle = 'rgba(214, 248, 252, 0.9)';
-        g2.stroke();
-        g2.fillStyle = '#ffffff';
-        g2.beginPath();
-        g2.ellipse(R - R * 0.36, R - R * 0.36, R * 0.24, R * 0.15, -0.7, 0, TAU);
-        g2.fill();
-        return c;
       }
 
       function paintFlakes() {
@@ -1381,9 +1363,9 @@
         const dbg = window.__nnDebug;
         const d = new Date();
         const h = dbg && Number.isFinite(dbg.hour) ? dbg.hour : d.getHours() + d.getMinutes() / 60;
-        if (h >= 7.5 && h < 19) return 1;
-        if (h >= 21 || h < 5.5) return 0;
-        return h < 7.5 ? (h - 5.5) / 2 : 1 - (h - 19) / 2;
+        if (h >= 7 && h < 20) return 1;
+        if (h >= 22.5 || h < 5.5) return 0;
+        return h < 7 ? (h - 5.5) / 1.5 : 1 - (h - 20) / 2.5;
       }
 
       // --------------------------------------------------------- algae --
@@ -1658,7 +1640,7 @@
         if (round.popped === round.total) {
           tank.pearls++;
           dirty = true;
-          banner('A pearl!', `${tank.pearls} ${tank.pearls === 1 ? 'pearl' : 'pearls'} in the treasure chest`);
+          banner('Biser!', `${tank.pearls} ${tank.pearls % 10 === 1 && tank.pearls % 100 !== 11 ? 'biser' : 'bisera'} u škrinji`);
           sfx(() => sound.arp([2, 4, 5, 7, 9], { root: 72, gap: 0.08, vol: 0.1, dur: 0.9 }));
           chest.openT = Math.max(chest.openT, 3);
         }
@@ -2085,7 +2067,6 @@
         } else {
           f.still += dt;
           if (f.still > 2) {
-            f.kickInfo = { food: !!f.food, foodY: f.food ? Math.round(f.food.y) : 0, foodX: f.food ? Math.round(f.food.x) : 0, rest: f.food ? f.food.rest : 0, chaseT: f.chaseT, x: Math.round(f.x), y: Math.round(f.y), tx: Math.round(f.tx), ty: Math.round(f.ty), vx: f.vx, vy: f.vy, face: f.face, fx: f.fx };
             giveUp(f);
             if (!sp.school) newTarget(f);
             f.vx += (f.x < W / 2 ? 1 : -1) * sp.speed * s * 0.6;
@@ -2167,9 +2148,9 @@
           f.x -= i * 34 * s;
           f.y = clamp(f.y + (i - 1) * 16 * s, L.surface + 60 * s, L.sand - 60 * s);
         });
-        const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0];
-        const what = names.length > 1 ? `${sp.display.toLowerCase()}s` : `a ${sp.display.toLowerCase()}`;
-        banner('A new friend arrived', `Say hello to ${who}, ${what}`);
+        const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} i ${names[names.length - 1]}` : names[0];
+        const what = sp.display.toLowerCase();
+        banner(names.length > 1 ? 'Stigle su nove ribice' : 'Stigla je nova ribica', `${what}: ${who}. Pozdravi ih!`);
         sfx(() => sound.arp([0, 2, 4, 7, 9], { root: 67, gap: 0.12, vol: 0.12, dur: 0.9 }));
         save();
       }
@@ -2177,7 +2158,7 @@
       // ------------------------------------------ bubbles, flakes, rings --
 
       const bubbles = [];
-      for (let i = 0; i < MAX_BUBBLES; i++) bubbles.push({ on: false, x: 0, y: 0, r: 1, vy: 0, seed: 0, kind: 0, round: 0 });
+      for (let i = 0; i < MAX_BUBBLES; i++) bubbles.push({ on: false, x: 0, y: 0, r: 1, dr: 1, vy: 0, seed: 0, kind: 0, round: 0 });
       const flakes = [];
       for (let i = 0; i < MAX_FLAKES; i++) flakes.push({ on: false, x: 0, y: 0, vy: 0, rot: 0, vr: 0, spr: 0, age: 0, rest: 0, seed: 0 });
       const snow = [];
@@ -2329,8 +2310,8 @@
         g.fillStyle = '#4e6b70';
         g.font = `400 ${Math.round(15 * s)}px ${FONT}`;
         const days = Math.max(1, dayNumber() - rec.born + 1);
-        g.fillText(`${sp.display} · ${days} ${days === 1 ? 'day' : 'days'} here`, x0 + 22 * s, y0 + 66 * s);
-        const label = rec.hunger < 0.25 ? 'Full' : rec.hunger < 0.6 ? 'Peckish' : 'Hungry';
+        g.fillText(`${sp.display} · ovdje ${days} ${days % 10 === 1 && days % 100 !== 11 ? 'dan' : 'dana'}`, x0 + 22 * s, y0 + 66 * s);
+        const label = rec.hunger < 0.25 ? 'Sita' : rec.hunger < 0.6 ? 'Malo gladna' : 'Gladna';
         g.fillText(label, x0 + 22 * s, y0 + 96 * s);
         const pips = Math.round((1 - rec.hunger) * 5);
         for (let i = 0; i < 5; i++) {
@@ -2340,11 +2321,11 @@
           g.fill();
         }
         g.fillStyle = '#4e6b70';
-        g.fillText(rec.growth >= 0.98 ? 'Full grown' : 'Growing', x0 + 190 * s, y0 + 96 * s);
+        g.fillText(rec.growth >= 0.98 ? 'Odrasla' : 'Raste', x0 + 190 * s, y0 + 96 * s);
         // rename with a few names
         g.fillStyle = '#7a8f90';
         g.font = `400 ${Math.round(13 * s)}px ${FONT}`;
-        g.fillText('Rename', x0 + 22 * s, y0 + 120 * s);
+        g.fillText('Novo ime', x0 + 22 * s, y0 + 120 * s);
         g.font = `600 ${Math.round(15 * s)}px ${FONT}`;
         g.textAlign = 'center';
         g.textBaseline = 'middle';
@@ -2407,12 +2388,13 @@
       function drawHint(dt) {
         hintLife -= dt;
         const s = L.s;
+        if (card) return; // the card sits where the hint is
         const a = Math.max(0, Math.min(1, (9 - hintLife) / 0.6, hintLife / 0.8));
         g.globalAlpha = a;
         g.textAlign = 'center';
         g.fillStyle = '#24413a';
         g.font = `400 ${Math.round(15 * s)}px ${FONT}`;
-        g.fillText('Tap to feed  ·  tap a fish to meet it  ·  wipe the glass with a finger', W / 2, H - 18 * s);
+        g.fillText('Dodirni vodu za hranu  ·  dodirni ribicu da je upoznaš  ·  prstom obriši staklo', W / 2, H - 18 * s);
         g.textAlign = 'left';
         g.globalAlpha = 1;
       }
@@ -2540,7 +2522,7 @@
           px[k] = x;
           py[k] = y;
         }
-        g.beginPath();
+        G.beginPath();
         // up the left edge
         for (let k = 0; k < n; k++) {
           const nx = py[k + 1] - py[k];
@@ -2549,20 +2531,20 @@
           const hw = (B.w * (1 - k / n) * 0.5 + 0.4) / len;
           const lx = px[k] + nx * hw;
           const ly = py[k] + ny * hw;
-          if (k === 0) g.moveTo(lx, ly);
-          else g.lineTo(lx, ly);
+          if (k === 0) G.moveTo(lx, ly);
+          else G.lineTo(lx, ly);
         }
-        g.lineTo(px[n], py[n]);
+        G.lineTo(px[n], py[n]);
         for (let k = n - 1; k >= 0; k--) {
           const nx = py[k + 1] - py[k];
           const ny = -(px[k + 1] - px[k]);
           const len = Math.hypot(nx, ny) || 1;
           const hw = (B.w * (1 - k / n) * 0.5 + 0.4) / len;
-          g.lineTo(px[k] - nx * hw, py[k] - ny * hw);
+          G.lineTo(px[k] - nx * hw, py[k] - ny * hw);
         }
-        g.closePath();
-        g.fillStyle = B.color;
-        g.fill();
+        G.closePath();
+        G.fillStyle = B.color;
+        G.fill();
       }
 
       function drawBlades(front) {
@@ -2580,18 +2562,18 @@
             const a = lv.a + 0.06 * Math.sin(t * 0.55 + lv.phase) + 0.03 * noise(t * 0.3 + lv.phase);
             const c = Math.cos(a) * lv.len;
             const sn = Math.sin(a) * lv.len;
-            g.setTransform(dpr * c, dpr * sn, -dpr * Math.sin(a), dpr * Math.cos(a), dpr * S.x, dpr * S.y);
-            g.drawImage(lf.c, 0, -lf.h / 2, lf.w, lf.h);
+            G.setTransform(dpr * c, dpr * sn, -dpr * Math.sin(a), dpr * Math.cos(a), dpr * (S.x - OX), dpr * (S.y - OY));
+            G.drawImage(lf.c, 0, -lf.h / 2, lf.w, lf.h);
           }
         }
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        G.setTransform(dpr, 0, 0, dpr, -dpr * OX, -dpr * OY);
       }
 
-      function drawStems() {
+      function drawStems(from, to) {
         const lf = L.redLeaf;
         const s = L.s;
         const stems = L.plants.stems;
-        for (let i = 0; i < stems.length; i++) {
+        for (let i = from; i < Math.min(to, stems.length); i++) {
           const St = stems[i];
           const n = St.nodes;
           const seg = St.len / n;
@@ -2607,12 +2589,12 @@
             px[k] = x;
             py[k] = y;
           }
-          g.strokeStyle = '#7a4a3a';
-          g.lineWidth = 1.6 * s;
-          g.beginPath();
-          g.moveTo(px[0], py[0]);
-          for (let k = 1; k <= n; k++) g.lineTo(px[k], py[k]);
-          g.stroke();
+          G.strokeStyle = '#7a4a3a';
+          G.lineWidth = 1.6 * s;
+          G.beginPath();
+          G.moveTo(px[0], py[0]);
+          for (let k = 1; k <= n; k++) G.lineTo(px[k], py[k]);
+          G.stroke();
           for (let k = 2; k <= n; k++) {
             const da = Math.atan2(py[k] - py[k - 1], px[k] - px[k - 1]);
             const size = (0.55 + 0.45 * (k / n)) * s;
@@ -2620,16 +2602,17 @@
               const la = da + side * (1.05 - (k / n) * 0.4) + 0.08 * Math.sin(t * 0.8 + St.phase + k);
               const c = Math.cos(la) * size;
               const sn = Math.sin(la) * size;
-              g.setTransform(dpr * c, dpr * sn, -dpr * sn, dpr * c, dpr * px[k], dpr * py[k]);
-              g.drawImage(lf.c, 0, -lf.h / 2, lf.w, lf.h);
+              G.setTransform(dpr * c, dpr * sn, -dpr * sn, dpr * c, dpr * (px[k] - OX), dpr * (py[k] - OY));
+              G.drawImage(lf.c, 0, -lf.h / 2, lf.w, lf.h);
             }
           }
-          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          G.setTransform(dpr, 0, 0, dpr, -dpr * OX, -dpr * OY);
         }
       }
 
       function drawFish(f) {
         const sp = f.sp;
+        const SL = sp.slices;
         const A = f.art;
         const s = L.s;
         const z = f.z * f.grow * s * (1 + f.gulp * 0.05);
@@ -2660,13 +2643,13 @@
         g.drawImage(A.tail, -sp.tail.w + 1, -sp.tail.h / 2, sp.tail.w, sp.tail.h);
         // the body, in slices that follow the wave
         g.setTransform(a, b, c, d, e, ff);
-        const sw = A.bw / SLICES;
-        const srcW = A.body.width / SLICES;
-        for (let k = 0; k < SLICES; k++) {
+        const sw = A.bw / SL;
+        const srcW = A.body.width / SL;
+        for (let k = 0; k < SL; k++) {
           const xc = (k + 0.5) * sw - sp.padL;
           const u = clamp(1 - xc / sp.len, 0, 1.25);
           const dy = amp * u * u * Math.sin(ph - u * 2.4);
-          g.drawImage(A.body, k * srcW, 0, srcW + (k < SLICES - 1 ? 1 : 0), A.body.height, ox + k * sw, oy + dy, sw + (k < SLICES - 1 ? 1 / dpr : 0), A.bh);
+          g.drawImage(A.body, k * srcW, 0, srcW + (k < SL - 1 ? 1 : 0), A.body.height, ox + k * sw, oy + dy, sw + (k < SL - 1 ? 1 / dpr : 0), A.bh);
         }
         // a pectoral fin, gently sculling
         if (A.pec) {
@@ -2697,6 +2680,80 @@
       const px = new Float32Array(16);
       const py = new Float32Array(16);
 
+      // Slow things (the light on the sand and the plants) are painted into two
+      // layers, one behind the fish and one in front. Each layer has a hidden
+      // twin that is built a slice at a time, one slice every few frames, then
+      // swapped in, so no frame pays for a whole repaint.
+      const PLAN = [0, -1, 1, -1, 2, -1, 3, -1, 4, -1, 5, -1]; // slice per frame; -1 = none
+      let LY = null;
+      let G = g; // where the plant drawing goes, and its offset on screen
+      let OX = 0;
+      let OY = 0;
+      let step = 0;
+
+      function makeLayer() {
+        const s = L.s;
+        const y0 = Math.max(0, Math.floor(L.sand - 470 * s));
+        const h = H - y0;
+        const c = canvas(W * dpr, h * dpr);
+        return { c, g: c.getContext('2d'), x0: 0, y0, w: W, h };
+      }
+
+      function makeLayers() {
+        LY = { back: [makeLayer(), makeLayer()], front: [makeLayer(), makeLayer()], bi: 0, fi: 0 };
+        LY.pattern = LY.back[0].g.createPattern(L.caustic, 'repeat');
+        for (let k = 0; k < 6; k++) paintSlice(k);
+      }
+
+      /** Paints one slice into the hidden layer; the last slice swaps it in. */
+      function paintSlice(k) {
+        const back = k < 5;
+        const Ly = back ? LY.back[1 - LY.bi] : LY.front[1 - LY.fi];
+        G = Ly.g;
+        OX = Ly.x0;
+        OY = Ly.y0;
+        if (k === 0 || k === 5) {
+          G.setTransform(1, 0, 0, 1, 0, 0);
+          G.clearRect(0, 0, Ly.c.width, Ly.c.height);
+        }
+        G.setTransform(dpr, 0, 0, dpr, -dpr * OX, -dpr * OY);
+        if (k === 0) paintCaustics();
+        else if (k === 1) drawBlades(false);
+        else if (k === 2) drawStems(0, 3);
+        else if (k === 3) drawStems(3, 6);
+        else if (k === 4) drawSwords();
+        else drawBlades(true);
+        if (k === 4) LY.bi = 1 - LY.bi;
+        else if (k === 5) LY.fi = 1 - LY.fi;
+        G = g;
+        OX = 0;
+        OY = 0;
+      }
+
+      /** Light on the sand: two drifting copies of one net of crisp lines. */
+      function paintCaustics() {
+        const s = L.s;
+        const top = L.sand;
+        G.save();
+        G.clip(L.causticClip);
+        G.fillStyle = LY.pattern;
+        G.globalAlpha = (0.2 + 0.06 * noise(t * 0.3)) * (0.25 + 0.75 * dl);
+        for (let k = 0; k < 2; k++) {
+          const kx = k ? 1.6 * s : 1.24 * s;
+          const ky = k ? 0.72 * s : 0.6 * s;
+          // offsets wrap by whole tiles, so the net never jumps
+          const ox = ((k ? -6 : 5) * s * t) % (CAUSTIC * kx);
+          const oy = ((k ? 1.5 : 2) * s * t) % (CAUSTIC * ky);
+          G.setTransform(dpr * kx, 0, 0, dpr * ky, dpr * (ox - OX), dpr * (top + oy - OY));
+          G.fillRect((-ox - CAUSTIC * kx) / kx, (-30 * s - oy - CAUSTIC * ky) / ky, (W + 2 * CAUSTIC * kx) / kx, (H - top + 30 * s + 2 * CAUSTIC * ky) / ky);
+        }
+        G.restore();
+      }
+
+      function drawLayer(Ly) {
+        g.drawImage(Ly.c, Ly.x0, Ly.y0, Ly.w, Ly.h);
+      }
+
       function frame(dt) {
         t += dt;
         const s = L.s;
@@ -2710,22 +2767,10 @@
         g.globalAlpha = 1;
         g.drawImage(L.bg, 0, 0, W, H);
 
-        // light on the sand: two drifting copies of one net of crisp lines
-        const top = L.sand;
-        g.save();
-        g.clip(L.causticClip);
-        g.fillStyle = L.pattern;
-        g.globalAlpha = (0.2 + 0.06 * noise(t * 0.3)) * (0.25 + 0.75 * dl);
-        for (let k = 0; k < 2; k++) {
-          const kx = k ? 1.6 * s : 1.24 * s;
-          const ky = k ? 0.72 * s : 0.6 * s;
-          // offsets wrap by whole tiles, so the net never jumps
-          const ox = ((k ? -13 : 10) * s * t) % (CAUSTIC * kx);
-          const oy = ((k ? 3 : 4) * s * t) % (CAUSTIC * ky);
-          g.setTransform(dpr * kx, 0, 0, dpr * ky, dpr * ox, dpr * (top + oy));
-          g.fillRect((-ox - CAUSTIC * kx) / kx, (-30 * s - oy - CAUSTIC * ky) / ky, (W + 2 * CAUSTIC * kx) / kx, (H - top + 30 * s + 2 * CAUSTIC * ky) / ky);
-        }
-        g.restore();
+        // one slice of the slow layers
+        const k = PLAN[step];
+        step = (step + 1) % PLAN.length;
+        if (k >= 0) paintSlice(k);
 
         // the underside of the surface: a bright band and a line, drifting apart
         const sb = L.surfaceBand;
@@ -2735,10 +2780,8 @@
         const o2 = (t * 6 * s) % sl.w;
         for (let x = o2 - sl.w; x < W; x += sl.w) g.drawImage(sl.c, Math.floor(x), 0, sl.w + 1, sl.h);
 
-        // plants behind, then the things on the sand
-        drawBlades(false);
-        drawStems();
-        drawSwords();
+        // light on the sand and the plants behind, then the things on the sand
+        drawLayer(LY.back[LY.bi]);
         updateChest(dt);
         drawDecos(dt);
 
@@ -2809,7 +2852,9 @@
           const B = L.plants.blades[Math.floor(Math.random() * L.plants.blades.length)];
           spawnBubble(B.x + (Math.random() - 0.5) * 20 * s, B.y - B.len * (0.3 + Math.random() * 0.5), (1 + Math.random() * 1.5) * s, 1);
         }
-        const bub = L.bubble;
+        // all the bubbles in three fills: clear bodies, crisp rims, highlights
+        g.beginPath();
+        let nb = 0;
         for (let i = 0; i < MAX_BUBBLES; i++) {
           const b = bubbles[i];
           if (!b.on) continue;
@@ -2826,11 +2871,30 @@
             }
             continue;
           }
-          const r = b.r * (1 + (1 - b.y / H) * 0.25);
-          g.globalAlpha = b.kind === 1 ? 0.6 : b.kind === 2 ? 0.95 : 0.85;
-          g.drawImage(bub, b.x - r, b.y - r, r * 2, r * 2);
+          b.dr = b.r * (1 + (1 - b.y / H) * 0.25);
+          g.moveTo(b.x + b.dr, b.y);
+          g.arc(b.x, b.y, b.dr, 0, TAU);
+          nb++;
         }
-        g.globalAlpha = 1;
+        if (nb) {
+          g.fillStyle = 'rgba(190, 240, 248, 0.22)';
+          g.fill();
+          g.strokeStyle = 'rgba(214, 248, 252, 0.9)';
+          g.lineWidth = 1.3 * s;
+          g.stroke();
+          g.beginPath();
+          for (let i = 0; i < MAX_BUBBLES; i++) {
+            const b = bubbles[i];
+            if (!b.on || b.dr < 2.2 * s) continue;
+            const hx = b.x - b.dr * 0.36;
+            const hy = b.y - b.dr * 0.36;
+            const hr = b.dr * 0.26;
+            g.moveTo(hx + hr, hy);
+            g.ellipse(hx, hy, hr, hr * 0.6, -0.7, 0, TAU);
+          }
+          g.fillStyle = '#ffffff';
+          g.fill();
+        }
 
         // rings from popped bubbles, ripples from hungry fish at the surface
         g.strokeStyle = '#e6fbff';
@@ -2854,19 +2918,23 @@
         g.globalAlpha = 1;
 
         // plants in front
-        drawBlades(true);
+        drawLayer(LY.front[LY.fi]);
 
-        // tiny drifting specks give the water depth
+        // tiny drifting specks give the water depth (in three fills)
         g.fillStyle = 'rgb(210, 240, 240)';
-        for (let i = 0; i < MAX_SNOW; i++) {
-          const p = snow[i];
-          p.y += dt * 0.006;
-          p.x += dt * 0.004 * noise(t * 0.1 + p.seed);
-          if (p.y > 1) p.y -= 1;
-          if (p.x < 0) p.x += 1;
-          else if (p.x > 1) p.x -= 1;
-          g.globalAlpha = p.a * (0.6 + 0.4 * noise(t * 0.5 + p.seed));
-          g.fillRect(p.x * W, p.y * L.sand, p.size, p.size);
+        for (let grp = 0; grp < 3; grp++) {
+          g.beginPath();
+          for (let i = grp; i < MAX_SNOW; i += 3) {
+            const p = snow[i];
+            p.y += dt * 0.006;
+            p.x += dt * 0.004 * noise(t * 0.1 + p.seed);
+            if (p.y > 1) p.y -= 1;
+            if (p.x < 0) p.x += 1;
+            else if (p.x > 1) p.x -= 1;
+            g.rect(p.x * W, p.y * L.sand, p.size, p.size);
+          }
+          g.globalAlpha = (0.12 + 0.08 * grp) * (0.6 + 0.4 * noise(t * 0.5 + grp * 7));
+          g.fill();
         }
         g.globalAlpha = 1;
 
@@ -2883,7 +2951,7 @@
 
         // evening and night: the tank light dims
         if (dl < 1) {
-          g.globalAlpha = 0.5 * (1 - dl);
+          g.globalAlpha = 0.14 * (1 - dl); // a living-room screen: night is only a little dimmer
           g.fillStyle = '#061a2c';
           g.fillRect(0, 0, W, H);
           g.globalAlpha = 1;
@@ -2907,6 +2975,7 @@
 
       function onLayout() {
         setupAlgae();
+        makeLayers();
         for (const d of decos) d.x = clamp(tank.deco[d.kind] * W, 70 * L.s, W - 70 * L.s);
         if (!snail.placed) {
           snail.placed = true;
@@ -2985,7 +3054,7 @@
         if (p.moved) {
           if (p.deco) settleDeco(p.deco);
           else if (coverAtPress > 0.06 && algaeCover() < 0.015) {
-            banner('Sparkling clean', 'Now the fish can see you clearly');
+            banner('Staklo blista', 'Sad te ribice jasno vide');
             sfx(() => sound.arp([4, 5, 7, 9], { root: 72, gap: 0.07, vol: 0.08, dur: 0.7 }));
           }
           return;

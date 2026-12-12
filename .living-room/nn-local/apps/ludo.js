@@ -279,7 +279,7 @@
       const penta = kit.penta;
       const TAU = Math.PI * 2;
       const DARK = '#0b1430';
-      const NAMES = ['Red', 'Green', 'Yellow', 'Blue'];
+      const NAMES = ['Crveni', 'Zeleni', 'Žuti', 'Plavi'];
       const RGB = [
         [251, 113, 133],
         [110, 231, 183],
@@ -746,7 +746,7 @@
         ctx.setBusy(true);
         ensureBoard();
         buildButtons();
-        sound.arp([0, 2, 4, 7], { root: 67, gap: 0.07, vol: 0.13, dur: 0.6 });
+        sound.ui.open(); // the dice shaken in their cup
         if (game.roll) afterRoll(true);
         else startTurn();
       }
@@ -783,15 +783,18 @@
         if (!resumed) {
           game.roll = rollValue;
           game.last = rollValue;
-          sound.tone({ freq: 523, dur: 0.12, vol: 0.06, echo: 0.1 });
-          if (rollValue === 6) sound.chime(penta(9, 72), { vol: 0.1, dur: 0.6, when: 0.05 });
+          // The die settles on the wooden board; a six gets a bright marimba note.
+          sound.fx.knock({ freq: 480, vol: 0.12, ring: 0.06 });
+          if (rollValue === 6) sound.chime(penta(9, 60), { vol: 0.14, when: 0.06 });
         }
         const r = game.roll;
         options = movable(game, game.turn, r);
         save();
         if (!options.length) {
           step = 'none';
-          sound.tone({ freq: 330, type: 'triangle', dur: 0.3, vol: 0.06, glide: 262 });
+          // Nothing can move: two soft, falling knocks.
+          sound.fx.knock({ freq: 380, vol: 0.075, ring: 0.06 });
+          sound.fx.knock({ freq: 300, vol: 0.065, ring: 0.07, when: 0.12 });
           later(() => endTurn(r, false), NO_MOVE_MS);
           invalidate();
           return;
@@ -830,7 +833,9 @@
           pts.push(placeOf(s, 0).slice(1));
           per = OUT_MS;
           arc = cell * 1.2;
-          sound.arp([0, 2, 4], { root: 72, gap: 0.06, vol: 0.12, dur: 0.5 });
+          // Out of the yard: a wooden pop, then the token lands on its start square.
+          sound.fx.pop({ freq: 500, vol: 0.12 });
+          sound.fx.knock({ freq: 620, vol: 0.1, ring: 0.05, when: 0.09 });
         } else {
           for (let p = result.from + 1; p <= result.to; p++) pts.push(p === HOME ? homeSpot(s, k) : placeOf(s, p).slice(1));
         }
@@ -845,8 +850,8 @@
           played: 0,
           tick: (i) => {
             if (result.from < 0) return;
-            sound.tone({ freq: penta(Math.min(i, 9), 67), dur: 0.08, vol: 0.07, echo: 0.06 });
-            sound.noise({ dur: 0.03, vol: 0.025, type: 'bandpass', freq: 2600, q: 3 });
+            // A wooden token tapping from square to square.
+            sound.fx.knock({ freq: 540 + Math.min(i, 6) * 20 + Math.random() * 40, vol: 0.09, ring: 0.045 });
           },
           done: () => landed(s, k, r, result),
         });
@@ -863,7 +868,7 @@
         const [x, y] = tokenPoint(s, k);
         if (result.captured.length) {
           const names = [...new Set(result.captured.map(([o]) => NAMES[o]))];
-          say(`Boing! ${names.join(' and ')} back to the start`, 2200);
+          say(`Bum! ${names.join(' i ')} ${names.length > 1 ? 'idu' : 'ide'} na početak`, 2200);
           // Boing!
           sound.tone({ freq: 170, type: 'triangle', dur: 0.2, vol: 0.14, glide: 560, echo: 0.1 });
           sound.tone({ freq: 560, type: 'sine', dur: 0.36, vol: 0.12, glide: 210, when: 0.13, echo: 0.15 });
@@ -877,10 +882,12 @@
             }
           }
         }
-        if (result.home && !result.won) say('A token is home!', 1800);
+        if (result.home && !result.won) say('Figura je stigla kući!', 1800);
         if (result.home) {
-          sound.chime(penta(7, 72), { vol: 0.16, dur: 0.9 });
-          sound.chime(penta(9, 72), { vol: 0.13, dur: 1, when: 0.09 });
+          // Home: the token drops in, and the marimba answers.
+          sound.fx.knock({ freq: 420, vol: 0.12, ring: 0.07 });
+          sound.chime(penta(4, 60), { vol: 0.16, when: 0.06 });
+          sound.chime(penta(7, 60), { vol: 0.14, when: 0.15 });
           ring(x, y, 4);
           for (let i = 0; i < 16; i++) {
             const a = Math.random() * TAU;
@@ -888,7 +895,7 @@
             emit(x, y, Math.cos(a) * v, Math.sin(a) * v, 500 + Math.random() * 500, 6 + Math.random() * 7, i % 2 ? 4 : s);
           }
         } else if (result.from >= 0 && SAFE.has(absOf(s, result.to))) {
-          sound.chime(penta(4, 84), { vol: 0.06, dur: 0.5 });
+          sound.fx.knock({ freq: 1200, vol: 0.07, ring: 0.03 }); // a light tick on a safe square
         }
         const wait = result.captured.length ? FLY_MS + 220 : result.home ? 450 : 160;
         if (result.won) {
@@ -939,7 +946,7 @@
         ctx.setBusy(false);
         buildButtons();
         sound.ui.win();
-        sound.arp([4, 7, 9, 12, 14], { root: 72, gap: 0.1, vol: 0.12, dur: 1.2, when: 0.7 });
+        sound.fx.rattle({ n: 6, vol: 0.11, when: 0.7, freq: 2200, body: 460, gap: 0.06 }); // the dice shaken for joy
         const w = game.ranks[0];
         const cx = bx + S / 2;
         const cy = by + S * 0.42;
@@ -1113,7 +1120,7 @@
             anims.delete(key);
             if (a.spinning) {
               const [x, y] = a.pts[n];
-              sound.tone({ freq: penta(0, 60), dur: 0.12, vol: 0.06, echo: 0.1 });
+              sound.fx.knock({ freq: 440, vol: 0.09, ring: 0.06 }); // back in the yard
               for (let i = 0; i < 8; i++) {
                 const ang = Math.random() * TAU;
                 emit(x, y, Math.cos(ang) * 60, Math.sin(ang) * 60, 350, 5 + Math.random() * 4, a.s);
@@ -1366,31 +1373,34 @@
         const you = human(s);
         if (step === 'wait') {
           if (performance.now() < noteUntil) return note;
-          if (game.again) return you ? 'Six! Roll again' : 'Six! Rolling again';
-          return you ? 'Your turn: roll the die' : 'The computer is playing';
+          if (game.again) return you ? 'Šestica! Baci opet' : 'Šestica! Baca opet';
+          return you ? 'Ti si na potezu: baci kocku' : 'Računar je na potezu';
         }
-        if (step === 'rolling') return 'Rolling...';
-        if (step === 'none') return 'No move this time';
-        if (step === 'choose') return 'Tap a token with a ring';
+        if (step === 'rolling') return 'Kocka se kotrlja...';
+        if (step === 'none') return 'Ovaj put nema poteza';
+        if (step === 'choose') return 'Dodirni označenu figuru';
         if (performance.now() < noteUntil) return note;
-        if (step === 'auto') return you ? 'Moving your token' : 'The computer is playing';
-        return you ? '' : 'The computer is playing';
+        if (step === 'auto') return you ? 'Tvoja figura se pomjera' : 'Računar je na potezu';
+        return you ? '' : 'Računar je na potezu';
       }
 
       function drawPlayPanel(now) {
         const s = game.turn;
         const top = by + 84;
         nameplate(s, pcx, top, 42);
-        text(hintFor(), pcx, top + 52, 22, step === 'none' ? 'rgba(240, 249, 255, 0.5)' : P.dim, 400);
+        const hint = hintFor();
+        g.font = `400 22px ${P.font}`;
+        const hintSize = Math.min(22, Math.floor((22 * (pw - 24)) / Math.max(1, g.measureText(hint).width)));
+        text(hint, pcx, top + 52, hintSize, step === 'none' ? 'rgba(240, 249, 255, 0.5)' : P.dim, 400);
         drawDie(now, s);
         const rb = find('roll');
         const can = step === 'wait' && human(s);
         if (can) {
           const r = button(rb, { fill: HEX[s] });
-          text('Roll', r.x + r.w / 2, r.y + r.h / 2 + 1, 32 * r.k, DARK, 600);
+          text('Baci', r.x + r.w / 2, r.y + r.h / 2 + 1, 32 * r.k, DARK, 600);
         } else {
           const r = button(rb, { fill: MUTED, stroke: 'rgba(255, 255, 255, 0.08)' });
-          text('Roll', r.x + r.w / 2, r.y + r.h / 2 + 1, 32, 'rgba(240, 249, 255, 0.28)', 600);
+          text('Baci', r.x + r.w / 2, r.y + r.h / 2 + 1, 32, 'rgba(240, 249, 255, 0.28)', 600);
         }
       }
 
@@ -1402,43 +1412,43 @@
           const r = sel
             ? button(b, { fill: b.kind === 'off' ? '#475569' : HEX[b.seat] })
             : button(b, { fill: '#0d1633', stroke: 'rgba(255, 255, 255, 0.14)' });
-          const label = b.kind === 'off' ? 'Off' : b.kind === 'human' ? 'Human' : 'Computer';
+          const label = b.kind === 'off' ? 'Ne igra' : b.kind === 'human' ? 'Igrač' : 'Računar';
           const color = sel ? (b.kind === 'off' ? P.white : DARK) : 'rgba(240, 249, 255, 0.6)';
           text(label, r.x + r.w / 2, r.y + r.h / 2 + 1, 22 * r.k, color, 600);
         }
         const top = by + 82;
         tokenRow(top);
-        text('Ludo', pcx, top + 66, 60, P.white, 600);
-        text('Choose who plays each colour', pcx, top + 122, 21, P.dim, 400);
-        text('Roll a 6 to bring a token out.', pcx, top + 182, 20, 'rgba(240, 249, 255, 0.42)', 400);
-        text('Stars are safe squares.', pcx, top + 210, 20, 'rgba(240, 249, 255, 0.42)', 400);
+        text('Ne ljuti se', pcx, top + 66, 52, P.white, 600);
+        text('Odaberi ko igra kojom bojom', pcx, top + 122, 21, P.dim, 400);
+        text('Šesticom izvodiš figuru.', pcx, top + 182, 20, 'rgba(240, 249, 255, 0.42)', 400);
+        text('Zvjezdice su sigurna polja.', pcx, top + 210, 20, 'rgba(240, 249, 255, 0.42)', 400);
         const n = seats.filter((k) => k !== 'off').length;
         const sb = find('start');
         if (n >= 2) {
           const r = button(sb, { fill: P.gold });
-          text('Start', r.x + r.w / 2, r.y + r.h / 2 + 1, 32 * r.k, DARK, 600);
+          text('Kreni', r.x + r.w / 2, r.y + r.h / 2 + 1, 32 * r.k, DARK, 600);
         } else {
           const r = button(sb, { fill: MUTED, stroke: 'rgba(255, 255, 255, 0.08)' });
-          text('Start', r.x + r.w / 2, r.y + r.h / 2 + 1, 32, 'rgba(240, 249, 255, 0.3)', 600);
-          text('Choose at least two players', pcx, sb.y - 28, 20, P.coral, 600);
+          text('Kreni', r.x + r.w / 2, r.y + r.h / 2 + 1, 32, 'rgba(240, 249, 255, 0.3)', 600);
+          text('Odaberi bar dva igrača', pcx, sb.y - 28, 20, P.coral, 600);
         }
       }
 
       function drawResume() {
         const top = by + 82;
         tokenRow(top);
-        text('Ludo', pcx, top + 66, 60, P.white, 600);
-        text('Your game is waiting', pcx, top + 122, 22, P.dim, 400);
-        nameplate(game.turn, pcx, top + 190, 28, `${NAMES[game.turn]} plays next`);
+        text('Ne ljuti se', pcx, top + 66, 52, P.white, 600);
+        text('Tvoja igra te čeka', pcx, top + 122, 22, P.dim, 400);
+        nameplate(game.turn, pcx, top + 190, 28, `${NAMES[game.turn]} je na potezu`);
         const cb = find('continue');
         let r = button(cb, { fill: P.gold });
-        text('Continue', r.x + r.w / 2, r.y + r.h / 2 + 1, 30 * r.k, DARK, 600);
+        text('Nastavi', r.x + r.w / 2, r.y + r.h / 2 + 1, 30 * r.k, DARK, 600);
         const nb = find('new');
         r = button(nb, { fill: SURFACE, stroke: SURFACE_EDGE });
-        text('New game', r.x + r.w / 2, r.y + r.h / 2 + 1, 24 * r.k, P.white, 600);
+        text('Nova igra', r.x + r.w / 2, r.y + r.h / 2 + 1, 24 * r.k, P.white, 600);
       }
 
-      const PLACE = ['1st', '2nd', '3rd', '4th'];
+      const PLACE = ['1.', '2.', '3.', '4.'];
 
       function drawOver(now) {
         const a = easeOut(clamp01((now - overAt - 250) / 500));
@@ -1468,12 +1478,14 @@
         g.arc(cx, cy - 52, 50, 0, TAU);
         g.fill();
         drawToken(w, cx, cy - 54, 2.5 * bounce);
-        text(`${NAMES[w]} wins!`, cx, cy + 38, 50, HEX[w], 600);
-        text(finalOver ? 'Well played, everyone' : 'Well played!', cx, cy + 86, 22, P.dim, 400);
+        const winLine = `${NAMES[w]} pobjeđuje!`;
+        g.font = `600 50px ${P.font}`;
+        text(winLine, cx, cy + 38, Math.min(50, Math.floor((50 * (cw - 36)) / g.measureText(winLine).width)), HEX[w], 600);
+        text(finalOver ? 'Bravo svima' : 'Lijepo odigrano!', cx, cy + 86, 22, P.dim, 400);
         g.globalAlpha = 1;
         // In the panel: the places, and what next.
         const top = by + 86;
-        text(finalOver ? 'Final places' : 'First home', pcx, top, 24, P.dim, 600);
+        text(finalOver ? 'Konačni poredak' : 'Prvi u cilju', pcx, top, 24, P.dim, 600);
         game.ranks.forEach((s, i) => {
           const y = top + 50 + i * 54;
           const x0 = px + 18;
@@ -1487,7 +1499,7 @@
           drawToken(s, x0 + 78, y, 0.85);
           text(NAMES[s], x0 + 98, y + 1, 24, HEX[s], 600, 'left');
           const nameEnd = x0 + 98 + g.measureText(NAMES[s]).width;
-          const tag = game.seats[s] === 'computer' ? 'Computer' : 'Human';
+          const tag = game.seats[s] === 'computer' ? 'Računar' : 'Igrač';
           g.font = `400 20px ${P.font}`;
           if (x1 - 18 - g.measureText(tag).width > nameEnd + 12) text(tag, x1 - 18, y + 1, 20, 'rgba(240, 249, 255, 0.45)', 400, 'right');
           g.globalAlpha = 1;
@@ -1495,11 +1507,11 @@
         const pb = find('primary');
         let r = button(pb, { fill: P.gold, alpha: a });
         g.globalAlpha = a;
-        text(finalOver ? 'Play again' : 'Keep playing', r.x + r.w / 2, r.y + r.h / 2 + 1, 30 * r.k, DARK, 600);
+        text(finalOver ? 'Igraj opet' : 'Igraj dalje', r.x + r.w / 2, r.y + r.h / 2 + 1, 30 * r.k, DARK, 600);
         const nb = find('new');
         r = button(nb, { fill: SURFACE, stroke: SURFACE_EDGE, alpha: a });
         g.globalAlpha = a;
-        text('New game', r.x + r.w / 2, r.y + r.h / 2 + 1, 24 * r.k, P.white, 600);
+        text('Nova igra', r.x + r.w / 2, r.y + r.h / 2 + 1, 24 * r.k, P.white, 600);
         g.globalAlpha = 1;
       }
 
@@ -1603,7 +1615,7 @@
             if (seats[b.seat] !== b.kind) {
               seats[b.seat] = b.kind;
               store.set('seats', seats);
-              sound.tone({ freq: penta(b.seat * 2 + SEAT_KINDS.indexOf(b.kind), 67), dur: 0.12, vol: 0.09, echo: 0.1 });
+              sound.chime(penta(b.seat * 2 + SEAT_KINDS.indexOf(b.kind), 60), { vol: 0.11 });
               ensureBoard();
             }
             invalidate();

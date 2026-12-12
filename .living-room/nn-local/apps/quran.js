@@ -1056,7 +1056,8 @@
       tap(nextBtn, () => step(1));
       function step(dir) {
         if (!text) return;
-        sound.ui.tap();
+        // A page turning, forwards or back.
+        sound.fx.rustle({ vol: 0.17, dur: 0.24, up: dir > 0 });
         if (mode === 'hifz') {
           const wasPlaying = !!seq;
           stopAll();
@@ -1139,7 +1140,7 @@
                 if (!p.heard) {
                   p.heard = true;
                   saveProgress();
-                  sound.chime(sound.penta(4, 72), { vol: 0.1, dur: 0.8 });
+                  sound.ui.score();
                 }
                 paintActs();
                 return;
@@ -1256,13 +1257,12 @@
             p.practised = true;
             saveProgress();
             seq = null;
-            sound.chime(sound.penta(4, 72), { vol: 0.12, dur: 0.9 });
-            sound.chime(sound.penta(7, 72), { vol: 0.1, dur: 1, when: 0.16 });
+            sound.ui.win();
             paintHifz();
             return;
           }
           saveProgress();
-          if (!st.one || st.to === 1) sound.chime(sound.penta(2, 72), { vol: 0.07, dur: 0.6 });
+          if (!st.one || st.to === 1) sound.ui.score();
           hifz.at = steps[hifz.k].from;
           paintHifz();
           seqLater(go, 700);
@@ -1332,7 +1332,8 @@
         shown = true;
         cover.hidden = true;
         scroll.style.visibility = '';
-        sound.chime(sound.penta(5, 72), { vol: 0.08, dur: 0.6 });
+        // The cover lifts off the ayah like a page.
+        sound.fx.rustle({ vol: 0.16, dur: 0.22 });
         fitText();
       });
 
@@ -1417,7 +1418,7 @@
         if (quizDone || b.classList.contains('wrong')) return;
         if (!right) {
           b.classList.add('wrong');
-          sound.tone({ freq: 247, type: 'triangle', dur: 0.22, vol: 0.08, echo: 0 });
+          sound.ui.wrong();
           animate(b, [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], {
             duration: 280,
             easing: 'ease-out',
@@ -1427,7 +1428,7 @@
         quizDone = true;
         b.classList.add('right');
         b.insertAdjacentHTML('afterbegin', `<span style="display:inline-block;vertical-align:middle;margin-left:12px">${ICON.check}</span>`);
-        sound.chime(sound.penta(4, 72), { vol: 0.1, dur: 0.7 });
+        sound.ui.score();
         stopAll();
         const nextAyah = quizAt + 1;
         const after = () => {
@@ -1514,7 +1515,7 @@
       function openSurah(n) {
         const info = INFO.get(n);
         if (!info) return;
-        sound.ui.tap();
+        sound.fx.rustle({ vol: 0.17, dur: 0.3 }); // the book opens at its page
         cancel(prefetchTimer);
         prefetchTimer = 0;
         surah = n;
@@ -1658,9 +1659,7 @@
           easing: 'cubic-bezier(.3,1.4,.5,1)',
           fill: 'forwards',
         });
-        sound.chime(sound.penta(5, 72), { vol: 0.13, dur: 1.1 });
-        sound.chime(sound.penta(7, 72), { vol: 0.11, dur: 1.2, when: 0.14 });
-        sound.chime(sound.penta(10, 72), { vol: 0.09, dur: 1.4, when: 0.28 });
+        sound.ui.win();
         const close = () => {
           if (cele !== layer) return;
           cele = null;

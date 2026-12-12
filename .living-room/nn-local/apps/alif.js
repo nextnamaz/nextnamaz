@@ -8,12 +8,26 @@
  *   Trace it  the letter as a faint guide to follow with a finger. When most
  *             of it is covered, it fills in and says well done.
  *   Harakat   ba with fatha, kasra, damma and sukun: ba, bi, bu, b.
+ *   Listen    hear a letter's name and tap the right one of four.
  *
  * Stars per letter, kept in the store: one for looking at it, two once it has
- * been traced, three after tracing it three times.
+ * been traced, three after tracing it three times. The listening game keeps
+ * its own count ('listen') and never touches 'progress'.
  *
- * There is no letter audio (none that is reliable offline), so taps get the
- * shared soft tap sound and tracing a soft chime.
+ * The letters' names are real recordings of people saying them, streamed when
+ * needed and never saved (no internet: a calm note, everything else works):
+ *
+ *   Lingua Libre, on Wikimedia Commons (upload.wikimedia.org), files named
+ *   "LL-Q13955 (ara)-<speaker>-<letter>.wav":
+ *     AlNatiq           23 letters   CC0 1.0 (public domain)
+ *     Nehaoua           ب د و        CC BY-SA 4.0
+ *     Rashed Aljahdali  ز ظ          CC BY 4.0
+ *   https://commons.wikimedia.org/wiki/Category:Lingua_Libre_pronunciation-ara
+ *   The speaker of each letter is credited on its page.
+ *
+ * Wikimedia has no recording for the harakat (ba, bi, bu, b) or the example
+ * words, so those stay silent. Sound effects are soft and natural only (a
+ * tap, a drop of water); no melody, no bells.
  */
 (() => {
   'use strict';
@@ -55,6 +69,27 @@
     ['و', 'Waw', '', 'وَرْدَة', 'wardah', 'rose', 'ruža', false],
     ['ي', 'Ya', '', 'يَد', 'yad', 'hand', 'ruka', true],
   ].map(([ch, name, note, word, say, en, bs, joins]) => ({ ch, name, note, word, say, en, bs, joins }));
+
+  // Each letter's recording on Commons: [the hash folder, the speaker], in
+  // LETTERS order. upload.wikimedia.org/wikipedia/commons/<h0>/<h>/<file>.
+  const COMMONS = 'https://upload.wikimedia.org/wikipedia/commons/';
+  const VOICE = [
+    ['a7', 'AlNatiq'], ['8a', 'Nehaoua'], ['eb', 'AlNatiq'], ['b0', 'AlNatiq'], ['bf', 'AlNatiq'], ['6d', 'AlNatiq'], ['1f', 'AlNatiq'],
+    ['99', 'Nehaoua'], ['e6', 'AlNatiq'], ['29', 'AlNatiq'], ['15', 'Rashed_Aljahdali'], ['1e', 'AlNatiq'], ['49', 'AlNatiq'], ['92', 'AlNatiq'],
+    ['95', 'AlNatiq'], ['fb', 'AlNatiq'], ['6a', 'Rashed_Aljahdali'], ['4d', 'AlNatiq'], ['62', 'AlNatiq'], ['e2', 'AlNatiq'], ['ab', 'AlNatiq'],
+    ['40', 'AlNatiq'], ['58', 'AlNatiq'], ['46', 'AlNatiq'], ['d4', 'AlNatiq'], ['09', 'AlNatiq'], ['d0', 'Nehaoua'], ['84', 'AlNatiq'],
+  ];
+  const LICENCE = { AlNatiq: 'CC0', Nehaoua: 'CC BY-SA 4.0', Rashed_Aljahdali: 'CC BY 4.0' };
+  const voiceUrl = (i) => {
+    const [h, who] = VOICE[i];
+    return `${COMMONS}${h[0]}/${h}/LL-Q13955_%28ara%29-${who}-${encodeURIComponent(LETTERS[i].ch)}.wav`;
+  };
+  const voiceCredit = (i) => {
+    const who = VOICE[i][1];
+    return `Voice: ${who.replace('_', ' ')}, Lingua Libre (${LICENCE[who]})`;
+  };
+  const STALL_MS = 12000;
+  const ROUND = 5; // right answers for a full row of stars
 
   /** Alone, at the start, in the middle, at the end; tatweel shows the joins. */
   const formsOf = (l) =>
@@ -118,10 +153,18 @@
     pen: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.2-4.6L16.3 4.3a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14.5 6l3.5 3.5"/></svg>',
     clear:
       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.6h4.6"/></svg>',
+    hear: (s = 26) =>
+      `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18.3 6.3a8 8 0 0 1 0 11.4"/></svg>`,
+    ear: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9a5 5 0 0 1 10 0c0 3-2.6 3.8-3.2 6.2-.4 1.7-1.5 3.3-3.3 3.3A2.6 2.6 0 0 1 8 16"/><path d="M10 9.4a2 2 0 0 1 4 0c0 1.2-1 1.6-1.5 2.4"/></svg>',
   };
 
+  // In the catalog, `#nn-catalog button { background: none; border: 0; ... }` outranks
+  // any class rule, so the app's own rules are lifted above it (and match
+  // just the same outside the catalog).
+  const lift = (text) => text.replace(/^\.na-/gm, ':is(#nn-catalog, .na) .na-');
+
   function css(F, A) {
-    return `
+    return lift(`
 .na { position: relative; width: 100%; height: 100%; overflow: hidden; background: ${C.bg}; color: ${C.cream};
   font: 400 20px/1.3 ${F}; user-select: none; -webkit-user-select: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .na * { box-sizing: border-box; }
@@ -199,13 +242,60 @@
 .na-hcard .s { font-weight: 600; font-size: 46px; color: var(--c); line-height: 1.1; }
 .na-hcard .n { font-weight: 600; font-size: 21px; margin-top: 8px; }
 .na-hcard .h { font-size: 16px; color: ${C.muted}; text-align: center; padding: 4px 16px 0; min-height: 44px; }
-`;
+
+.na-big .nm { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.na-big .nm svg { color: ${C.teal}; }
+.na-big.on .ch { color: ${C.teal}; }
+.na-credit { position: absolute; right: 96px; bottom: 6px; font-size: 12px; color: rgba(251,243,226,.5); pointer-events: none; }
+.na-toast { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 10px 22px; border-radius: 22px; background: ${C.ink};
+  color: ${C.cream}; font-weight: 600; font-size: 19px; white-space: nowrap; pointer-events: none; z-index: 6; transition: opacity .3s; }
+
+.na-lstars { position: absolute; left: 0; right: 0; top: 96px; display: flex; justify-content: center; gap: 10px; color: ${C.saffron}; }
+.na-lstars .no { color: rgba(251,243,226,.22); }
+.na-hearbtn { position: absolute; left: 56px; top: 210px; width: 150px; height: 150px; border-radius: 50%; background: ${C.saffron}; color: ${C.saffronInk};
+  box-shadow: 0 6px 0 ${C.saffronDeep}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-weight: 600; font-size: 18px; transition: transform .08s, box-shadow .08s; }
+.na-hearbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 ${C.saffronDeep}; }
+.na-hearbtn.on { background: #f6c869; }
+.na-choices { position: absolute; left: 250px; right: 56px; top: 150px; bottom: 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; direction: rtl; }
+.na-choice { position: relative; border-radius: 22px; background: ${C.paper}; color: ${C.ink}; box-shadow: 0 5px 0 #cdb98d;
+  display: flex; align-items: center; justify-content: center; transition: transform .08s, box-shadow .08s, background .2s, opacity .2s; }
+.na-choice:active { transform: translateY(3px); box-shadow: 0 2px 0 #cdb98d; }
+.na-choice .ch { font-size: 130px; line-height: 1; padding-bottom: 20px; }
+.na-choice.ok { background: ${C.green}; color: #fff8ea; box-shadow: 0 5px 0 #2a6544; }
+.na-choice.no { opacity: .35; }
+.na-choice .nm { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-weight: 600; font-size: 22px; direction: ltr; }
+.na-off { position: absolute; left: 200px; right: 200px; top: 190px; padding: 34px 30px; border-radius: 22px; background: ${C.paper}; color: ${C.ink};
+  display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; z-index: 5; }
+.na-off .t { font-weight: 600; font-size: 26px; }
+.na-off .s { font-size: 18px; color: ${C.muted}; }
+`);
+  }
+
+  // A sound must never stop a tap from doing its work: a failing sound is skipped.
+  function safeSound(s) {
+    const quiet = (fn) =>
+      typeof fn === 'function'
+        ? (...a) => {
+            try {
+              return fn(...a);
+            } catch {
+              return undefined;
+            }
+          }
+        : fn;
+    const ui = {};
+    Object.keys(s.ui || {}).forEach((k) => {
+      ui[k] = quiet(s.ui[k]);
+    });
+    return { ...s, tone: quiet(s.tone), noise: quiet(s.noise), chime: quiet(s.chime), arp: quiet(s.arp), ui };
   }
 
   NNApps.register({
     id: 'alif',
     mount(el, ctx) {
-      const { sound, palette, store, kit } = ctx;
+      const { palette, store, kit } = ctx;
+      const sound = safeSound(ctx.sound);
       const ac = new AbortController();
       const on = (target, type, fn, opts = {}) => target.addEventListener(type, fn, { ...opts, signal: ac.signal });
       let disposed = false;
@@ -264,6 +354,121 @@
         }
       });
 
+      // ------------------------------------------------- the voice --
+
+      // One <audio> per letter, made the first time that letter is heard and
+      // kept, so hearing it again costs no download (Wikimedia limits how
+      // often one device may ask). Nothing is fetched ahead of time. A letter
+      // that failed (offline, or "too many requests") is forgotten, so the
+      // next tap tries once more; nothing retries by itself. While a letter
+      // plays the screen is busy, so the launcher never closes mid-word.
+      const players = new Map(); // url -> HTMLAudioElement
+      let clip = null; // { i, audio, onEnd, onFail, stall, started }
+      let speaking = false;
+      const offSound = sound.onChange((m) => {
+        players.forEach((a) => {
+          a.muted = m;
+        });
+      });
+
+      function playerFor(url) {
+        let a = players.get(url);
+        if (a) return a;
+        a = new Audio();
+        a.preload = 'auto';
+        a.src = url;
+        on(a, 'playing', () => {
+          if (!clip || clip.audio !== a) return;
+          clip.started = true;
+          cancel(clip.stall);
+        });
+        on(a, 'ended', () => {
+          const c = clip;
+          if (!c || c.audio !== a) return;
+          hush();
+          if (c.onEnd) c.onEnd();
+        });
+        on(a, 'error', () => {
+          if (players.get(url) === a) players.delete(url);
+          if (clip && clip.audio === a && !disposed) failed(clip);
+        });
+        players.set(url, a);
+        return a;
+      }
+
+      function setSpeaking(v) {
+        if (speaking === v) return;
+        speaking = v;
+        ctx.setBusy(speaking || view !== 'grid');
+        big.classList.toggle('on', speaking && view === 'letter');
+        hearBtn.classList.toggle('on', speaking && view === 'listen');
+      }
+
+      /** Says letter i's name. onEnd after it, onFail if it can't be heard. */
+      function speak(i, opts = {}) {
+        hush();
+        const url = voiceUrl(i);
+        const audio = playerFor(url);
+        const c = { i, audio, url, ...opts, started: false, stall: 0 };
+        clip = c;
+        audio.muted = sound.muted();
+        if (audio.readyState > 0) audio.currentTime = 0;
+        c.stall = later(() => {
+          if (clip === c && !c.started) {
+            // Give up on this download; a fresh try only when asked again.
+            if (players.get(url) === audio) players.delete(url);
+            failed(c);
+            audio.removeAttribute('src');
+            audio.load();
+          }
+        }, STALL_MS);
+        const p = audio.play();
+        if (p && p.catch) {
+          p.catch((err) => {
+            if (clip === c && !(err && err.name === 'AbortError')) failed(c);
+          });
+        }
+        setSpeaking(true);
+        if (sound.muted()) toast('The sound is off (top right)');
+      }
+      /** Stops the voice without telling anyone. */
+      function hush() {
+        const c = clip;
+        clip = null;
+        if (c) {
+          cancel(c.stall);
+          if (!c.audio.paused) c.audio.pause();
+        }
+        setSpeaking(false);
+      }
+      function failed(c) {
+        if (clip !== c) return;
+        hush();
+        if (c.onFail) c.onFail();
+        else toast(navigator.onLine ? "The voice couldn't play just now. Try again in a little while." : 'Hearing the letters needs the internet');
+      }
+      on(document, 'visibilitychange', () => {
+        if (document.hidden) hush();
+      });
+
+      let toastNode = null;
+      let toastTimer = 0;
+      function toast(text) {
+        if (!toastNode) toastNode = make('div', 'na-toast', root);
+        toastNode.textContent = text;
+        toastNode.style.opacity = '1';
+        cancel(toastTimer);
+        toastTimer = later(() => {
+          toastNode.style.opacity = '0';
+        }, 2600);
+      }
+
+      /** A drop of water: the only "well done" sound, soft and short. */
+      const drop = () => {
+        sound.tone({ freq: 1250, glide: 480, dur: 0.14, vol: 0.12, attack: 0.004, echo: 0.12 });
+        sound.tone({ freq: 2100, glide: 1200, dur: 0.06, vol: 0.035, when: 0.035, echo: 0 });
+      };
+
       // ------------------------------------------------------ progress --
 
       const progress = (() => {
@@ -294,6 +499,8 @@
       harakatBtn.style.left = '80px';
       make('span', 'ar', harakatBtn, `ب${FATHA} ب${KASRA} ب${DAMMA}`);
       make('span', '', harakatBtn, 'Harakat');
+      const listenBtn = button('na-pill', gridView, `${ICON.ear}<span>Listen and find</span>`, () => openListen());
+      listenBtn.style.right = '150px';
       const tiles = make('div', 'na-tiles', gridView);
 
       function renderGrid() {
@@ -329,6 +536,8 @@
       const bigName = make('div', 'nm', big);
       const bigNote = make('div', 'note', big);
       const bigStars = make('div', 'st', big);
+      handlers.set(big, () => speak(cur));
+      const credit = make('div', 'na-credit', letterView);
 
       const side = make('div', 'na-side', letterView);
       make('div', 'na-label', side, 'Four forms: how it joins in a word');
@@ -365,8 +574,11 @@
         const l = LETTERS[cur];
         letterCount.textContent = `Letter ${cur + 1} of ${LETTERS.length}`;
         bigCh.textContent = l.ch;
-        bigName.textContent = l.name;
+        bigName.innerHTML = '';
+        make('span', '', bigName, l.name);
+        bigName.insertAdjacentHTML('beforeend', ICON.hear(30));
         bigNote.textContent = l.note;
+        credit.textContent = voiceCredit(cur);
         bigStars.innerHTML = starRow(starsOf(cur), 30);
         formsOf(l).forEach((f, k) => {
           formNodes[k].textContent = f;
@@ -389,12 +601,14 @@
         if (to === cur) return;
         sound.ui.tap();
         cur = to;
+        hush();
         if (view === 'trace') {
           seeLetter();
           startTrace();
         } else {
           seeLetter();
           paintLetter();
+          speak(cur);
         }
         paintArrows();
       }
@@ -690,16 +904,20 @@
         againBtn.hidden = false;
         nextLetterBtn.hidden = cur >= LETTERS.length - 1;
         burst();
-        sound.chime(sound.penta(4, 72), { vol: 0.12, dur: 0.9 });
-        sound.chime(sound.penta(7, 72), { vol: 0.1, dur: 1, when: 0.14 });
+        drop();
+        // Then the letter says its name.
+        const said = cur;
+        later(() => {
+          if (view === 'trace' && traced && cur === said) speak(said);
+        }, 380);
       }
 
       /** A handful of flat shapes thrown from the letter. */
-      function burst() {
-        const box = pad.getBoundingClientRect();
+      function burst(from = pad) {
+        const box = from.getBoundingClientRect();
         const rootBox = root.getBoundingClientRect();
-        const ox = box.left - rootBox.left + PW / 2;
-        const oy = box.top - rootBox.top + PH / 2;
+        const ox = box.left - rootBox.left + box.width / 2;
+        const oy = box.top - rootBox.top + box.height / 2;
         const colours = [C.saffron, C.terra, C.green, '#2f6fa0', '#b8475a', '#7a4c7c'];
         for (let k = 0; k < 18; k++) {
           const size = 14 + Math.random() * 16;
@@ -747,14 +965,129 @@
         });
       });
 
+      // ------------------------------------------- listen and find --
+
+      const listenView = make('div', 'na-view', root);
+      const lHead = make('div', 'na-head', listenView);
+      make('div', 'na-title', lHead, 'Listen and find');
+      const lSub = make('div', 'na-sub', lHead, 'Which letter do you hear?');
+      const lStars = make('div', 'na-lstars', listenView);
+      const hearBtn = button('na-hearbtn', listenView, `${ICON.hear(54)}<span>Again</span>`, () => {
+        if (target >= 0) speak(target, { onFail: listenOffline });
+      });
+      const choiceBox = make('div', 'na-choices', listenView);
+      const offBox = make('div', 'na-off', listenView);
+      offBox.hidden = true;
+      const offTitle = make('div', 't', offBox);
+      const offText = make('div', 's', offBox);
+      button('na-btn', offBox, `${ICON.clear}<span>Try again</span>`, () => {
+        sound.ui.tap();
+        offBox.hidden = true;
+        ask();
+      });
+
+      let target = -1;
+      let lastTarget = -1;
+      let rightInRow = 0;
+      let locked = false;
+      let askTimer = 0;
+      const listenStats = (() => {
+        const s = store.get('listen', null);
+        return s && typeof s === 'object' ? s : {};
+      })();
+
+      const shuffle = (list) => {
+        for (let k = list.length - 1; k > 0; k--) {
+          const j = Math.floor(Math.random() * (k + 1));
+          [list[k], list[j]] = [list[j], list[k]];
+        }
+        return list;
+      };
+
+      function paintLStars() {
+        lStars.innerHTML = Array.from({ length: ROUND }, (_, k) => `<span class="${k < rightInRow ? '' : 'no'}">${starIcon(k < rightInRow, 34)}</span>`).join('');
+      }
+
+      /** A new question: one letter to hear and four to choose from. */
+      function ask() {
+        cancel(askTimer);
+        locked = false;
+        do target = Math.floor(Math.random() * LETTERS.length);
+        while (target === lastTarget);
+        lastTarget = target;
+        const picks = new Set([target]);
+        while (picks.size < 4) picks.add(Math.floor(Math.random() * LETTERS.length));
+        choiceBox.innerHTML = '';
+        shuffle([...picks]).forEach((i) => {
+          const b = button('na-choice', choiceBox, '', () => choose(i, b));
+          const ch = make('div', 'ch ar', b, LETTERS[i].ch);
+          ch.lang = 'ar';
+        });
+        lSub.textContent = 'Which letter do you hear?';
+        paintLStars();
+        askTimer = later(() => speak(target, { onFail: listenOffline }), 350);
+      }
+
+      function choose(i, node) {
+        if (locked || node.classList.contains('no')) return;
+        if (i === target) {
+          locked = true;
+          node.classList.add('ok');
+          make('div', 'nm', node, LETTERS[i].name);
+          drop();
+          rightInRow++;
+          paintLStars();
+          listenStats.right = (Number(listenStats.right) || 0) + 1;
+          store.set('listen', listenStats);
+          if (rightInRow >= ROUND) {
+            lSub.textContent = 'Well done! A full row of stars';
+            burst(lStars);
+            askTimer = later(() => {
+              rightInRow = 0;
+              ask();
+            }, 2600);
+          } else {
+            lSub.textContent = `Yes, that is ${LETTERS[i].name}!`;
+            askTimer = later(ask, 1500);
+          }
+          return;
+        }
+        // Not this one: it fades, and the letter is said once more.
+        sound.tone({ freq: 230, type: 'sine', dur: 0.16, vol: 0.08, echo: 0 });
+        node.classList.add('no');
+        animate(node, [{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], {
+          duration: 260,
+          easing: 'ease-out',
+        });
+        lSub.textContent = 'Listen again';
+        cancel(askTimer);
+        askTimer = later(() => speak(target, { onFail: listenOffline }), 450);
+      }
+
+      /** The voice couldn't be heard: say so calmly, and wait for a tap. */
+      function listenOffline() {
+        cancel(askTimer);
+        if (navigator.onLine) {
+          offTitle.textContent = "The voice couldn't play just now";
+          offText.textContent = 'Try again in a little while. Tracing works in the meantime.';
+        } else {
+          offTitle.textContent = 'Listening needs the internet';
+          offText.textContent = 'The letters are spoken by real people, and their voices come over the internet. Tracing works without it.';
+        }
+        offBox.hidden = false;
+      }
+
       // ------------------------------------------------- navigation --
 
       function show(v) {
+        hush();
+        cancel(askTimer);
         view = v;
         gridView.hidden = v !== 'grid';
         letterView.hidden = v !== 'letter';
         traceView.hidden = v !== 'trace';
         harakatView.hidden = v !== 'harakat';
+        listenView.hidden = v !== 'listen';
         ctx.setBusy(v !== 'grid');
         paintArrows();
       }
@@ -764,11 +1097,11 @@
         show('grid');
       }
       function openLetter(i) {
-        sound.ui.tap();
         cur = i;
         seeLetter();
         paintLetter();
         show('letter');
+        speak(i);
       }
       function openTrace() {
         sound.ui.tap();
@@ -780,10 +1113,17 @@
         sound.ui.tap();
         show('harakat');
       }
+      function openListen() {
+        sound.ui.tap();
+        rightInRow = 0;
+        offBox.hidden = true;
+        show('listen');
+        ask();
+      }
 
       ctx.onBack(() => {
         if (view === 'grid') return false;
-        sound.ui.back();
+        sound.ui.tap();
         if (view === 'trace') {
           paintLetter();
           show('letter');
@@ -800,6 +1140,14 @@
         timers.clear();
         anims.forEach((a) => a.cancel());
         anims.clear();
+        clip = null;
+        players.forEach((a) => {
+          a.pause();
+          a.removeAttribute('src');
+          a.load();
+        });
+        players.clear();
+        offSound();
         if (fc) fc.dispose();
         fc = null;
         root.remove();

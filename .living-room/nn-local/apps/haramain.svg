@@ -1,19 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <rect x="46" y="54" width="44" height="26" fill="#ece7dc"/>
-  <rect x="80" y="22" width="7" height="34" fill="#f2efe8"/>
-  <rect x="78" y="34" width="11" height="3" fill="#d6cfc1"/>
-  <path d="M80 22 L83.5 12 L87 22 Z" fill="#2f9e62"/>
-  <rect x="82.8" y="6" width="1.4" height="7" fill="#f2b33d"/>
-  <rect x="52" y="44" width="14" height="11" fill="#36ad6c"/>
-  <rect x="66" y="44" width="14" height="11" fill="#27915a"/>
-  <path d="M52 44 C52 31 60 25 66 14 L66 44 Z" fill="#36ad6c"/>
-  <path d="M66 14 C72 25 80 31 80 44 L66 44 Z" fill="#27915a"/>
-  <rect x="65.2" y="5" width="1.6" height="10" fill="#f2b33d"/>
-  <ellipse cx="33" cy="84" rx="31" ry="8" fill="#f1eee7"/>
-  <path d="M6 40 L34 48 L56 40 L28 33 Z" fill="#2a2a2d"/>
-  <path d="M6 40 L34 48 L34 86 L6 78 Z" fill="#161618"/>
-  <path d="M34 48 L56 40 L56 78 L34 86 Z" fill="#0a0a0b"/>
-  <path d="M6 46 L34 54 L34 59 L6 51 Z" fill="#f2b33d"/>
-  <path d="M34 54 L56 46 L56 51 L34 59 Z" fill="#c4902a"/>
-  <path d="M38 76.5 L45 74 L45 62 L38 64.5 Z" fill="#f2b33d"/>
+  <!-- Makkah & Madinah: the Kaaba with its gold band on the white mataf, pilgrims circling, the Haram's arcades and minaret, and the Green Dome of Madinah behind. -->
+  <path d="M19.5 12.5 A5.4 5.4 0 1 1 19.5 3.5 A4.3 4.3 0 1 0 19.5 12.5 Z" fill="#f2b33d"/>
+  <circle cx="28" cy="6" r="1" fill="#f2b33d"/><circle cx="25" cy="14" r="0.8" fill="#f2b33d"/>
+  <!-- the Haram's minaret -->
+  <rect x="5" y="20" width="6" height="40" fill="#efe9dc"/>
+  <rect x="8" y="20" width="3" height="40" fill="#d8d0bf"/>
+  <rect x="3.6" y="30" width="8.8" height="2.6" fill="#c9bea6"/>
+  <rect x="3.6" y="44" width="8.8" height="2.6" fill="#c9bea6"/>
+  <path d="M5 20 L8 11 L11 20 Z" fill="#c9bea6"/>
+  <rect x="7.4" y="6" width="1.2" height="6" fill="#f2b33d"/>
+  <!-- the Green Dome and its minaret -->
+  <rect x="86" y="18" width="6" height="44" fill="#f2efe8"/>
+  <rect x="89" y="18" width="3" height="44" fill="#d9d2c4"/>
+  <rect x="84.6" y="28" width="8.8" height="2.6" fill="#d6cfc1"/>
+  <rect x="84.6" y="41" width="8.8" height="2.6" fill="#d6cfc1"/>
+  <path d="M86 18 L89 9 L92 18 Z" fill="#2f9e62"/>
+  <path d="M89 9 L92 18 H89 Z" fill="#23804e"/>
+  <rect x="88.4" y="3" width="1.2" height="7" fill="#f2b33d"/>
+  <rect x="59" y="44" width="26" height="14" fill="#ece7dc"/>
+  <rect x="72" y="44" width="13" height="14" fill="#d9d2c4"/>
+  <path d="M59 45 C59 33 65 29 72 20 L72 45 Z" fill="#36ad6c"/>
+  <path d="M72 20 C79 29 85 33 85 45 L72 45 Z" fill="#27915a"/>
+  <path d="M61 40 Q72 37 83 40" fill="none" stroke="#5cc489" stroke-width="1.4"/>
+  <rect x="57.5" y="43.5" width="29" height="2.6" fill="#c9bea6"/>
+  <rect x="71.3" y="10" width="1.4" height="11" fill="#f2b33d"/>
+  <path d="M74.6 12.6 A3.2 3.2 0 1 1 74.6 7.8 A2.5 2.5 0 1 0 74.6 12.6 Z" fill="#f2b33d"/>
+  <!-- arcades -->
+  <rect x="2" y="56" width="92" height="16" fill="#ece7dc"/>
+  <rect x="2" y="56" width="92" height="3" fill="#d6cfc1"/>
+  <g fill="#b9ad95">
+    <path d="M4 72 V65 Q4 61.5 7 61.5 Q10 61.5 10 65 V72 Z"/><path d="M56 72 V65 Q56 61.5 59 61.5 Q62 61.5 62 65 V72 Z"/>
+    <path d="M65 72 V65 Q65 61.5 68 61.5 Q71 61.5 71 65 V72 Z"/><path d="M74 72 V65 Q74 61.5 77 61.5 Q80 61.5 80 65 V72 Z"/>
+    <path d="M83 72 V65 Q83 61.5 86 61.5 Q89 61.5 89 65 V72 Z"/>
+  </g>
+  <!-- the mataf -->
+  <ellipse cx="33" cy="81" rx="31" ry="9.5" fill="#f4f1ea"/>
+  <ellipse cx="33" cy="80" rx="21" ry="5.6" fill="#e6e0d3"/>
+  <!-- the Hijr Ismail wall -->
+  <path d="M12 72 C3 72 1 79 6 82 C10 84.5 17 84 21 81" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M12 72 C3 72 1 79 6 82" fill="none" stroke="#d8d2c4" stroke-width="1" stroke-linecap="round"/>
+  <!-- the Kaaba -->
+  <path d="M12 44 L34 50 L54 43 L32 37.5 Z" fill="#3a3a40"/>
+  <path d="M12 44 L34 50 L34 80 L12 74 Z" fill="#1f1f23"/>
+  <path d="M34 50 L54 43 L54 73 L34 80 Z" fill="#0e0e10"/>
+  <path d="M12 50 L34 56 L34 61 L12 55 Z" fill="#f2b33d"/>
+  <path d="M34 56 L54 49 L54 54 L34 61 Z" fill="#c4902a"/>
+  <path d="M13.5 52.9 L32.5 58.1 M35.5 58 L52.5 52" fill="none" stroke="#8a6a1f" stroke-width="1.3" stroke-dasharray="2.2 1.3"/>
+  <path d="M12 72 L34 78 L34 80 L12 74 Z" fill="#6b6b72"/>
+  <path d="M34 78 L54 71 L54 73 L34 80 Z" fill="#4a4a50"/>
+  <path d="M38 72.6 L45 70.2 L45 59.6 L38 62 Z" fill="#f2b33d"/>
+  <path d="M39.4 71.4 L43.6 70 L43.6 61.4 L39.4 62.8 Z" fill="#c4902a"/>
+  <path d="M34 50 V80" stroke="#4a4a52" stroke-width="0.8"/>
+  <!-- the Maqam Ibrahim -->
+  <rect x="46.6" y="80" width="5" height="4" fill="#c4902a"/>
+  <path d="M46.6 80 Q46.6 76 49.1 75.4 Q51.6 76 51.6 80 Z" fill="#f2b33d"/>
+  <!-- pilgrims circling -->
+  <g fill="#ffffff">
+    <circle cx="59.7" cy="80.5" r="1.15"/><circle cx="58.7" cy="83.8" r="1.15"/><circle cx="52.4" cy="86.6" r="1.15"/><circle cx="42.2" cy="88.5" r="1.15"/>
+    <circle cx="30.2" cy="88.9" r="1.15"/><circle cx="18.7" cy="87.8" r="1.15"/><circle cx="10.1" cy="85.4" r="1.15"/><circle cx="6.1" cy="82.3" r="1.15"/>
+  </g>
+  <g fill="#b8ae9c">
+    <circle cx="59.9" cy="82.1" r="1.15"/><circle cx="56.1" cy="85.3" r="1.15"/><circle cx="47.7" cy="87.7" r="1.15"/><circle cx="36.3" cy="88.8" r="1.15"/>
+    <circle cx="24.2" cy="88.5" r="1.15"/><circle cx="13.9" cy="86.7" r="1.15"/><circle cx="7.5" cy="83.9" r="1.15"/>
+  </g>
 </svg>

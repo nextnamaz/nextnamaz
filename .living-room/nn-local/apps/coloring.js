@@ -492,6 +492,8 @@
   }
 
   const ICONS = {
+    clear:
+      '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.8h5V7"/><path d="M6.5 7l1 12.2h9l1-12.2"/><path d="M10.3 10.5v5.5M13.7 10.5v5.5"/></svg>',
     pictures:
       '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
     undo: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H4.5V2.5"/><path d="M4.8 7A8 8 0 1 1 6 17.5"/></svg>',
@@ -571,6 +573,7 @@
       const undoBtn = roundBtn(root, ICONS.undo);
       const fillBtn = roundBtn(root, ICONS.fill);
       const crayonBtn = roundBtn(root, ICONS.crayon);
+      const clearBtn = roundBtn(root, ICONS.clear);
 
       const pots = COLORS.map((c, n) => {
         const b = document.createElement('button');
@@ -644,9 +647,9 @@
         }
         // Tools on the left, below the launcher's back button.
         const tx = Math.round((left - 64) / 2);
-        [picturesBtn, undoBtn, fillBtn, crayonBtn].forEach((b, n) => {
+        [picturesBtn, undoBtn, fillBtn, crayonBtn, clearBtn].forEach((b, n) => {
           b.style.left = `${tx}px`;
-          b.style.top = `${92 + n * 78 + (n >= 2 ? 22 : 0)}px`;
+          b.style.top = `${92 + n * 78 + (n >= 2 ? 22 : 0) + (n >= 4 ? 22 : 0)}px`;
         });
         // Pots on the right, two columns, below the launcher's buttons.
         const px = W - right + 10;
@@ -1241,6 +1244,37 @@
       };
       on(fillBtn, 'pointerdown', setMode('fill'));
       on(crayonBtn, 'pointerdown', setMode('crayon'));
+
+      // Očisti (clear): the first tap turns the button red for 3 s, a second
+      // tap then starts the picture over, so a stray touch never wipes it.
+      let clearArmed = 0;
+      const paintClear = () => {
+        clearBtn.style.background = clearArmed ? '#e0533d' : palette.faint;
+        clearBtn.style.color = clearArmed ? '#ffffff' : palette.ink;
+      };
+      on(clearBtn, 'pointerdown', (e) => {
+        e.preventDefault();
+        if (!clearArmed) {
+          clearArmed = later(() => {
+            clearArmed = 0;
+            paintClear();
+          }, 3000);
+          sound.ui.tap();
+          paintClear();
+          return;
+        }
+        cancel(clearArmed);
+        clearArmed = 0;
+        if (saveTimer) cancel(saveTimer);
+        saveTimer = 0;
+        dirty = false;
+        store.set(keyOf(picIdx), null);
+        store.set(thumbKey(picIdx), null);
+        openPicture(picIdx, { animate: false });
+        sound.tone({ freq: 440, glide: 330, dur: 0.2, vol: 0.06, type: 'sine', echo: 0.04 });
+        paintClear();
+        paintTools();
+      });
 
       // ------------------------------------------------------------ picker --
 

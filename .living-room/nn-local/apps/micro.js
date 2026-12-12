@@ -44,6 +44,12 @@
   };
   /** A damped wobble after an impact, for squash and stretch: 0 at rest. */
   const wob = (ms, f = 0.024, decay = 0.0065) => (ms < 0 ? 0 : Math.exp(-ms * decay) * Math.sin(ms * f));
+  /** Bosnian counting: 1 pobjeda, 2-4 pobjede, 5+ pobjeda (11-14 count as 5+). */
+  const plural = (n, one, few, many) => {
+    const t = n % 10;
+    const h = n % 100;
+    return t === 1 && h !== 11 ? one : t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+  };
 
   function shuffle(list) {
     const a = list.slice();
@@ -834,7 +840,7 @@
   // Pop! -----------------------------------------------------------------
   game({
     id: 'pop',
-    cmd: 'Pop!',
+    cmd: 'Pucaj!',
     bg: '#4cc3f0',
     pat: 'dots',
     dur: 4.6,
@@ -929,7 +935,7 @@
   }
   game({
     id: 'catch',
-    cmd: 'Catch!',
+    cmd: 'Uhvati!',
     bg: '#86cf5a',
     pat: 'stripes',
     dur: 4.8,
@@ -1022,7 +1028,7 @@
     });
   game({
     id: 'shoo',
-    cmd: 'Swipe!',
+    cmd: 'Otjeraj!',
     bg: '#ff8fb1',
     pat: 'checks',
     dur: 4.6,
@@ -1140,7 +1146,7 @@
     });
   game({
     id: 'water',
-    cmd: 'Water!',
+    cmd: 'Zalij!',
     bg: '#ffd23f',
     pat: 'rays',
     dur: 4.3,
@@ -1287,7 +1293,7 @@
   const sTile = (col = PAPER) => spr(`tile${col}`, 124, 124, (g) => R(g, -60, -60, 120, 120, 22, col));
   game({
     id: 'odd',
-    cmd: 'Tap the odd one!',
+    cmd: 'Nađi uljeza!',
     bg: '#b58cff',
     pat: 'zigzag',
     dur: 4.3,
@@ -1378,7 +1384,7 @@
     });
   game({
     id: 'dial',
-    cmd: 'Stop on green!',
+    cmd: 'Zaustavi na zelenom!',
     bg: '#ff8552',
     pat: 'rays',
     dur: 4.6,
@@ -1454,7 +1460,7 @@
   // Connect! -------------------------------------------------------------
   game({
     id: 'connect',
-    cmd: 'Connect!',
+    cmd: 'Spoji!',
     bg: '#3ddbb5',
     pat: 'dots',
     dur: 4.6,
@@ -1604,7 +1610,7 @@
     });
   game({
     id: 'rain',
-    cmd: 'Keep dry!',
+    cmd: 'Drži kišobran!',
     bg: '#6c8fd1',
     pat: 'stripes',
     dur: 4.6,
@@ -1723,7 +1729,7 @@
   const sBubble = () => spr('numBubble', 136, 136, (g) => C(g, 0, 0, 62, PAPER, 6));
   game({
     id: 'count',
-    cmd: 'Count!',
+    cmd: 'Prebroj!',
     bg: '#5631a8',
     pat: 'stars',
     dur: 4.8,
@@ -1834,7 +1840,7 @@
     });
   game({
     id: 'shake',
-    cmd: 'Shake!',
+    cmd: 'Tresi!',
     bg: '#f2b950',
     pat: 'dots',
     dur: 4.6,
@@ -1967,7 +1973,7 @@
     });
   game({
     id: 'feed',
-    cmd: 'Feed!',
+    cmd: 'Nahrani!',
     bg: '#ffb38a',
     pat: 'checks',
     dur: 4.4,
@@ -2075,7 +2081,7 @@
     });
   game({
     id: 'shoes',
-    cmd: 'Pair up!',
+    cmd: 'Nađi par!',
     bg: '#8fe0ff',
     pat: 'checks',
     dur: 5.4,
@@ -2194,7 +2200,7 @@
     });
   game({
     id: 'lamps',
-    cmd: 'Lights off!',
+    cmd: 'Ugasi svjetla!',
     bg: '#3c2f5c',
     pat: 'dots',
     dur: 4.4,
@@ -2304,7 +2310,7 @@
     });
   game({
     id: 'wipe',
-    cmd: 'Wipe!',
+    cmd: 'Obriši!',
     bg: '#e2875a',
     pat: 'bricks',
     dur: 4.8,
@@ -2450,7 +2456,7 @@
     });
   game({
     id: 'stack',
-    cmd: 'Stack!',
+    cmd: 'Složi!',
     bg: '#ff6f91',
     pat: 'stripes',
     dur: 5.8,
@@ -2605,7 +2611,7 @@
   }
   game({
     id: 'boat',
-    cmd: 'Dodge!',
+    cmd: 'Izbjegni!',
     bg: '#2b9fd8',
     pat: 'waves',
     dur: 4.8,
@@ -2762,7 +2768,7 @@
   const sObj = (t, sil) => spr(`obj${t}${sil}`, 190, 200, (g) => artObj(g, t, sil));
   game({
     id: 'shadow',
-    cmd: 'Match!',
+    cmd: 'Nađi sjenu!',
     bg: '#ffe36e',
     pat: 'dots',
     dur: 4.3,
@@ -2831,7 +2837,7 @@
     });
   game({
     id: 'kettle',
-    cmd: 'Wait for it!',
+    cmd: 'Čekaj zvižduk!',
     bg: '#9ee09e',
     pat: 'tiles',
     dur: 4.8,
@@ -2899,10 +2905,10 @@
       put(g, sKettle(), 512 + shake, 362 - s.lift * 60, rot);
       if (s.st === 'whistle') {
         const sc = 1 + Math.sin(s.wT * 0.03) * 0.08;
-        put(g, txt('Tap!', 96, '#ffd23f'), 512, 150, -0.08, sc, sc);
+        put(g, txt('Sad!', 96, '#ffd23f'), 512, 150, -0.08, sc, sc);
         put(g, txt('!', 70, '#ffffff'), 740, 250, 0.2);
       } else if (s.st === 'heat' && G.live) {
-        put(g, txt('Wait...', 48, '#ffffff'), 512, 150 + Math.sin(s.time * 0.006) * 4);
+        put(g, txt('Čekaj...', 48, '#ffffff'), 512, 150 + Math.sin(s.time * 0.006) * 4);
       }
     },
     down(G) {
@@ -2954,7 +2960,7 @@
     });
   game({
     id: 'door',
-    cmd: 'Shut it!',
+    cmd: 'Zatvori vrata!',
     bg: '#9ad1d4',
     pat: 'stripes',
     dur: 4.6,
@@ -3140,7 +3146,7 @@
   const sCloud = () => spr('bigCloud', 270, 160, (g) => cloud(g, 0, 0, 1.3));
   game({
     id: 'moon',
-    cmd: 'Find the moon!',
+    cmd: 'Nađi mjesec!',
     bg: '#1f2a66',
     pat: 'stars',
     dur: 4.8,
@@ -3240,7 +3246,7 @@
   const BASK = [180, 844];
   game({
     id: 'socks',
-    cmd: 'Sort!',
+    cmd: 'Razvrstaj!',
     bg: '#f2a5ff',
     pat: 'checks',
     dur: 5.4,
@@ -3389,7 +3395,7 @@
   }
   game({
     id: 'blow',
-    cmd: 'Blow!',
+    cmd: 'Puhni!',
     bg: '#9fe0f5',
     pat: 'dots',
     dur: 4.6,
@@ -3502,7 +3508,7 @@
   // Tie it! (the balloon to the child's hand) ----------------------------
   game({
     id: 'tie',
-    cmd: 'Tie it!',
+    cmd: 'Zaveži!',
     bg: '#ffd6e8',
     pat: 'dots',
     dur: 4.8,
@@ -3644,7 +3650,7 @@
   });
   game({
     id: 'litter',
-    cmd: 'Tidy up!',
+    cmd: 'Pospremi!',
     bg: '#b2d65a',
     pat: 'dots',
     dur: 5.4,
@@ -3741,7 +3747,7 @@
   const BBY = 300;
   game({
     id: 'bubble',
-    cmd: 'Hold!',
+    cmd: 'Drži!',
     bg: '#56d6c3',
     pat: 'waves',
     dur: 4.8,
@@ -3892,7 +3898,7 @@
     });
   game({
     id: 'bounce',
-    cmd: 'Keep it up!',
+    cmd: 'Ne daj da padne!',
     bg: '#ff6b5b',
     pat: 'stripes',
     dur: 4.6,
@@ -3969,7 +3975,7 @@
   // Jump! (the skipping rope) --------------------------------------------
   game({
     id: 'rope',
-    cmd: 'Jump!',
+    cmd: 'Skoči!',
     bg: '#ffc94a',
     pat: 'rays',
     dur: 4.8,
@@ -4066,7 +4072,7 @@
   }
   game({
     id: 'pump',
-    cmd: 'Pump!',
+    cmd: 'Pumpaj!',
     bg: '#ff9d5c',
     pat: 'zigzag',
     dur: 4.4,
@@ -4145,7 +4151,7 @@
   const ZB = 520;
   game({
     id: 'zip',
-    cmd: 'Zip up!',
+    cmd: 'Zakopčaj!',
     bg: '#4aa8ff',
     pat: 'snow',
     dur: 4.3,
@@ -4267,8 +4273,8 @@
   const PCOL = ['#ff5a5f', '#2f86eb', '#27b36a', '#f59e0b'];
   const PSHAPE = ['circle', 'square', 'triangle', 'star'];
   const SOLO_BG = '#5b3cc4';
-  const WIN_WORDS = ['Yes!', 'Nice!', 'Great!', 'Super!', 'Done!'];
-  const FAIL_WORDS = ['Oops!', 'Oh no!', 'Almost!'];
+  const WIN_WORDS = ['Bravo!', 'Super!', 'Tako je!', 'Odlično!', 'Uspjelo!'];
+  const FAIL_WORDS = ['Ups!', 'Joj!', 'Zamalo!'];
   const IRIS = 240;
   const IDLE_ANIM = 14000;
 
@@ -4433,7 +4439,7 @@
         players = [];
         const count = m === 'solo' ? 1 : n;
         for (let i = 0; i < count; i++) {
-          players.push({ i, name: m === 'solo' ? 'You' : `Player ${i + 1}`, col: m === 'solo' ? SOLO_BG : PCOL[i], lives: LIVES, score: 0, played: 0, lvlShown: 0, lostAt: -1 });
+          players.push({ i, name: m === 'solo' ? 'Ti' : `Igrač ${i + 1}`, col: m === 'solo' ? SOLO_BG : PCOL[i], lives: LIVES, score: 0, played: 0, lvlShown: 0, lostAt: -1 });
         }
         cur = 0;
         bag = [];
@@ -4906,12 +4912,12 @@
         }
         if (mode !== 'solo') {
           put(g, nameChip(p), 512, 108);
-        } else put(g, txt('Score', 34, '#ffffff'), 512, 112);
+        } else put(g, txt('Bodovi', 34, '#ffffff'), 512, 112);
         put(g, txt(String(p.score), 150, '#ffd23f'), 512, y, 0, sx, sy);
         heartsRow(512, 450, p, lifeLost ? t : -1);
         // speed: one arrow per level
         const n = Math.min(8, lvlNow + 1);
-        put(g, txt('Speed', 26, '#ffffff', { sh: 3 }), 512 - n * 17 - 52, 548);
+        put(g, txt('Brzina', 26, '#ffffff', { sh: 3 }), 512 - n * 17 - 52, 548);
         for (let i = 0; i < n; i++) {
           const ax = 512 - n * 17 + 16 + i * 34;
           const hop = t > beat1 ? Math.max(0, Math.sin((t - beat1 - i * 40) * 0.02)) * 4 : 0;
@@ -4931,7 +4937,7 @@
         spr(`banner${kind}`, 560, 120, (c) => {
           const col = kind === 'big' ? '#ff5a5f' : '#ffd23f';
           P(c, [-270, -44, 270, -50, 252, 0, 274, 46, -266, 50, -250, 2], col, 7, true);
-          const t = txt(kind === 'big' ? 'Big one!' : 'Faster!', 74, kind === 'big' ? '#ffffff' : '#ff5a5f');
+          const t = txt(kind === 'big' ? 'Velika igra!' : 'Brže!', 74, kind === 'big' ? '#ffffff' : '#ff5a5f');
           c.drawImage(t.c[0], -t.w / 2, -t.h / 2, t.w, t.h);
         }, 1);
       const nameChip = (p) =>
@@ -5019,18 +5025,18 @@
         drawLogo(512, 190, idleT < IDLE_ANIM ? now : 0);
         put(g, spr('tagline', 520, 60, (c) => {
           R(c, -240, -26, 480, 52, 26, INK, 0);
-          const t = txt('Tiny games. Super fast!', 32, '#ffffff', { lw: 0, sh: 0 });
+          const t = txt('Mini igrice. Super brze!', 32, '#ffffff', { lw: 0, sh: 0 });
           c.drawImage(t.c[0], -t.w / 2, -t.h / 2, t.w, t.h);
         }, 1), 512, 318);
-        button('solo', 300, 438, 320, 112, '#ffd23f', 'Solo', 58);
-        button('party', 724, 438, 400, 112, '#3ddbb5', 'Pass and play', 46);
-        put(g, txt(best ? `Best: ${best}` : 'Make a best score!', 28, '#ffffff', { sh: 3 }), 300, 532);
-        put(g, txt('2 to 4 players', 28, '#ffffff', { sh: 3 }), 724, 532);
+        button('solo', 300, 438, 320, 112, '#ffd23f', 'Jedan igrač', 44);
+        button('party', 724, 438, 400, 112, '#3ddbb5', 'Igraj s drugima', 40);
+        put(g, txt(best ? `Rekord: ${best}` : 'Postavi rekord!', 28, '#ffffff', { sh: 3 }), 300, 532);
+        put(g, txt('2 do 4 igrača', 28, '#ffffff', { sh: 3 }), 724, 532);
       }
 
       function drawPick(now) {
         g.drawImage(sunburst('pickBg', '#3ddbb5', '#4fe3c0'), 0, 0, VW, VH);
-        put(g, txt('How many players?', 62, '#ffffff'), 512, 130);
+        put(g, txt('Koliko igrača?', 62, '#ffffff'), 512, 130);
         for (let k = 0; k < 3; k++) {
           const n = k + 2;
           const x = 512 + (k - 1) * 240;
@@ -5046,7 +5052,7 @@
             put(g, spr(`badge${i}`, 40, 40, (c) => playerBadge(c, 0, 0, i, 13), 1), x + (i - (n - 1) / 2) * 34, y + 56 + dy + bob);
           }
         }
-        button('back', 512, 520, 220, 76, PAPER, 'Back', 38, INK);
+        button('back', 512, 520, 220, 76, PAPER, 'Nazad', 38, INK);
       }
 
       function drawNext(now) {
@@ -5054,7 +5060,7 @@
         g.drawImage(stripes(p.col), 0, 0, VW + 120, VH);
         const t = sceneT;
         const sc = easeBack(t / 300);
-        put(g, txt(firstTurn ? 'First up:' : 'Next:', 54, '#ffffff'), 512, 90);
+        put(g, txt(firstTurn ? 'Počinje:' : 'Na redu:', 54, '#ffffff'), 512, 90);
         put(g, spr(`nextCard${p.i}`, 560, 130, (c) => {
           R(c, -260, -56, 520, 112, 56, PAPER, 7);
           playerBadge(c, -200, 0, p.i, 32);
@@ -5062,34 +5068,34 @@
           c.drawImage(tt.c[0], -tt.w / 2 + 30, -tt.h / 2, tt.w, tt.h);
         }, 1), 512, 196, -0.03, Math.max(0.01, sc), Math.max(0.01, sc));
         heartsRow(512, 330, p, -1);
-        put(g, txt(`Score ${p.score}`, 34, '#ffffff', { sh: 3 }), 512, 392);
+        put(g, txt(`Bodovi: ${p.score}`, 34, '#ffffff', { sh: 3 }), 512, 392);
         const pulse = idleT < IDLE_ANIM ? 1 + Math.sin(now * 0.008) * 0.05 : 1;
         buttons.push({ id: 'go', x: 512 - 90, y: 490 - 80, w: 180, h: 160 });
         const dy = pressed === 'go' ? 7 : 0;
         put(g, spr('goS', 180, 180, (c) => C(c, 0, 0, 78, INK, 0), 1), 512, 498);
         put(g, spr('goC', 180, 180, (c) => C(c, 0, 0, 78, '#ffd23f', 7)), 512, 490 + dy, 0, pulse, pulse);
-        put(g, txt('Go!', 62, '#ffffff'), 512, 490 + dy, -0.05, pulse, pulse);
+        put(g, txt('Kreni!', 46, '#ffffff'), 512, 490 + dy, -0.05, pulse, pulse);
       }
 
       function drawOver(now) {
         g.drawImage(sunburst('overBg', '#2bb3a3', '#36c2b1'), 0, 0, VW, VH);
         const p = players[0];
         const t = sceneT;
-        put(g, txt('Well played!', 66, '#ffffff'), 512, 100);
+        put(g, txt('Lijepo odigrano!', 66, '#ffffff'), 512, 100);
         const sc = easeBack(t / 360);
         put(g, txt(String(p.score), 170, '#ffd23f'), 512, 245, 0, Math.max(0.01, sc), Math.max(0.01, sc));
-        put(g, txt(p.score === 1 ? 'game won' : 'games won', 32, '#ffffff', { sh: 3 }), 512, 345);
+        put(g, txt(plural(p.score, 'pobjeda', 'pobjede', 'pobjeda'), 32, '#ffffff', { sh: 3 }), 512, 345);
         if (newBest) {
           const s2 = easeBack((t - 400) / 300);
-          if (t > 400) put(g, stamp('New best!', true), 790, 230, 0.15, Math.max(0.01, s2 * 0.62), Math.max(0.01, s2 * 0.62));
-        } else put(g, txt(`Best: ${best}`, 34, '#ffffff', { sh: 3 }), 512, 392);
-        button('again', 340, 500, 280, 100, '#ffd23f', 'Again', 52);
-        button('menu', 684, 500, 280, 100, PAPER, 'Menu', 48, INK);
+          if (t > 400) put(g, stamp('Novi rekord!', true), 790, 230, 0.15, Math.max(0.01, s2 * 0.62), Math.max(0.01, s2 * 0.62));
+        } else put(g, txt(`Rekord: ${best}`, 34, '#ffffff', { sh: 3 }), 512, 392);
+        button('again', 340, 500, 280, 100, '#ffd23f', 'Igraj opet', 42);
+        button('menu', 684, 500, 280, 100, PAPER, 'Meni', 48, INK);
       }
 
       function drawRank(now) {
         g.drawImage(sunburst('rankBg', '#5b3cc4', '#6847d2'), 0, 0, VW, VH);
-        put(g, txt('Well played, everyone!', 54, '#ffffff'), 512, 82);
+        put(g, txt('Bravo svima!', 54, '#ffffff'), 512, 82);
         const n = rankList.length;
         const top = Math.max(1, rankList[0].score);
         const colW = 150;
@@ -5111,8 +5117,8 @@
             c.drawImage(tt.c[0], -tt.w / 2 + 12, -tt.h / 2, tt.w, tt.h);
           }, 1), x, base + 32);
         });
-        button('again', 340, 548, 260, 76, '#ffd23f', 'Again', 42);
-        button('menu', 684, 548, 260, 76, PAPER, 'Menu', 40, INK);
+        button('again', 340, 548, 260, 76, '#ffd23f', 'Igraj opet', 36);
+        button('menu', 684, 548, 260, 76, PAPER, 'Meni', 40, INK);
       }
       const crownSpr = () => spr('crown', 110, 80, (c) => {
         P(c, [-46, 28, -50, -22, -24, 4, 0, -32, 24, 4, 50, -22, 46, 28], '#ffd23f', 6, true);

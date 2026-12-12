@@ -643,7 +643,7 @@
         // The clues arrive with a soft ripple from the top-left corner.
         for (let i = 0; i < 81; i++) if (val[i]) popAt[i] = now + (ROW_OF[i] + COL_OF[i]) * 22;
         kick(now + 18 * 22 + POP_MS);
-        sound.arp([0, 2, 4], { root: 72, gap: 0.07, vol: 0.12, dur: 0.6 });
+        sound.ui.open(); // a fresh sheet slides onto the table
       }
 
       function toMenu() {
@@ -698,8 +698,9 @@
           shakeAt[i] = now;
           sound.ui.wrong();
         } else {
-          sound.tone({ freq: kit.penta(d - 1, 72), dur: 0.12, vol: 0.09, echo: 0.12 });
-          sound.noise({ dur: 0.04, vol: 0.03, type: 'bandpass', freq: 3200, q: 2 });
+          // Written in pencil: the tip taps the paper, then two short strokes.
+          sound.fx.pat({ freq: 700, vol: 0.12 });
+          sound.fx.scratch({ n: 2, vol: 0.16, freq: 3000 + d * 90, len: 0.035, gap: 0.045, when: 0.01 });
         }
         let solved = true;
         for (let k = 0; k < 81; k++) {
@@ -725,8 +726,9 @@
           }
         }
         if (done) {
-          const steps = done === 1 ? [0, 2, 4] : done === 2 ? [0, 2, 4, 7] : [0, 2, 4, 7, 9];
-          sound.arp(steps, { root: 72, gap: 0.08, vol: 0.14, dur: 0.8, when: 0.08 });
+          // A tick mark, then one soft felt note (the voice's chime) for each finished row, column or box.
+          sound.fx.scratch({ n: 2, vol: 0.07, freq: 3400, len: 0.04, gap: 0.06, when: 0.1 });
+          [4, 7, 9].slice(0, Math.min(done, 3)).forEach((st, k) => sound.chime(kit.penta(st, 72), { vol: 0.15, when: 0.18 + k * 0.09 }));
           kick(now + 120 + 9 * 38 + WAVE_MS);
         }
         save();
@@ -757,7 +759,7 @@
         hinted = s.hinted;
         selected = s.selected;
         recount();
-        sound.tone({ freq: 660, glide: 440, dur: 0.14, vol: 0.07, echo: 0.1 });
+        sound.noise({ type: 'bandpass', freq: 3200, sweep: 1400, q: 1, dur: 0.09, vol: 0.17, attack: 0.02 }); // the paper flicks back
         save();
         invalidate();
       }
@@ -825,7 +827,6 @@
           waveAt[k] = now + 60 + (Math.abs(ROW_OF[k] - r0) + Math.abs(COL_OF[k] - c0)) * 45;
         }
         sound.ui.win();
-        sound.arp([4, 7, 9, 12], { root: 72, gap: 0.11, vol: 0.12, dur: 1.2, when: 0.75 });
         const cx = gx + gridSize / 2;
         const cy = gy + gridSize / 2;
         for (let k = 0; k < 60; k++) {

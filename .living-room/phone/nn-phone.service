@@ -1,0 +1,53 @@
+# NextNamaz phone link: phones on the home Wi-Fi send messages, voice notes
+# and photos to the living-room TV and use it as a remote.
+# /etc/systemd/system/nn-phone.service
+[Unit]
+Description=NextNamaz phone link
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+ExecStart=/usr/bin/python3 /opt/nn-phone/server.py
+Environment=PYTHONUNBUFFERED=1
+Environment=NN_PHONE_PORT=8090
+Environment=NN_PHONE_STATE=/var/lib/nn-phone
+Environment=NN_PHONE_APPS_INDEX=/var/www/nextnamaz/nn-local/apps/index.json
+Restart=always
+RestartSec=3
+
+# PIN, paired phones, photos, voice notes, the spoken-message cache and the
+# ElevenLabs key (elevenlabs.json, 0600) live here, owned by pi.
+StateDirectory=nn-phone
+StateDirectoryMode=0750
+UMask=0027
+
+# Hardening: read-only system, writable state dir only, no privileges.
+# Port 8090 needs no capabilities; reading index.json, games.js and the fonts
+# is allowed. Outbound HTTPS (ElevenLabs, only with a key) and .local names
+# (avahi, over its unix socket) work within these limits.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/nn-phone
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

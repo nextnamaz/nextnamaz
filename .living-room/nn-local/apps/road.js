@@ -1459,11 +1459,16 @@
       });
 
       const sfx = {
+        // A coin dropping into the tray: two short metallic clinks, no ringing.
         coin: () => {
-          sound.chime(1568, { vol: 0.12, dur: 0.45, echo: 0.15 });
-          sound.chime(2093, { vol: 0.1, dur: 0.6, when: 0.07, echo: 0.2 });
+          sound.fx.clink(2350, { vol: 0.12 });
+          sound.fx.clink(3100, { vol: 0.08, when: 0.06 });
         },
-        checkpoint: () => sound.arp([0, 2, 4, 7, 9], { root: 72, gap: 0.08, vol: 0.15, dur: 0.8 }),
+        // Through the checkpoint: a friendly beep-beep of the horn.
+        checkpoint: () => {
+          sound.fx.horn(392, { dur: 0.09, vol: 0.12, lp: 1600 });
+          sound.fx.horn(392, { dur: 0.16, vol: 0.12, lp: 1600, when: 0.16 });
+        },
         bump: (k) => {
           sound.noise({ type: 'lowpass', freq: 340, sweep: 90, dur: 0.22, vol: 0.14 * k, attack: 0.005 });
           sound.tone({ freq: 120, type: 'sine', glide: 62, dur: 0.2, vol: 0.13 * k, echo: 0 });
@@ -1471,10 +1476,8 @@
         rumble: () => sound.noise({ type: 'lowpass', freq: 230, dur: 0.09, vol: 0.05, attack: 0.01 }),
         tick: () => sound.tone({ freq: 988, type: 'sine', dur: 0.09, vol: 0.075, echo: 0.05 }),
         count: () => sound.tone({ freq: 660, type: 'triangle', dur: 0.2, vol: 0.12, echo: 0.1 }),
-        go: () => {
-          sound.chime(988, { vol: 0.15, dur: 0.8 });
-          sound.chime(1318, { vol: 0.12, dur: 0.9, when: 0.06 });
-        },
+        // The start light: the countdown's beep, higher and held.
+        go: () => sound.tone({ freq: 1320, type: 'triangle', dur: 0.55, hold: 0.3, vol: 0.12, echo: 0.1 }),
       };
 
       // ----------------------------------------------------- the road --

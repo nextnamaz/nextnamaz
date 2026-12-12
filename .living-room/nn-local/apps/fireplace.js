@@ -8,13 +8,20 @@
  * frame blends the two by how high the fire burns, then draws the flame
  * shapes and a few sparks on top.
  *
- * Tap the fire to stoke it: a flare, a burst of sparks and a whoosh.
+ * A hearth to look after. The logs burn down over about ten minutes (and
+ * while nobody is watching); drag a new one from the basket, or tap the
+ * basket. Tap or stir the fire to stoke it. Roast kesten in the pan until
+ * they pop and brown, and take them off before they burn. Put the copper
+ * džezva on the embers and take it off when the foam rises, before it boils
+ * over; the coffee goes into the fildžan. The cat comes close and sprawls out
+ * when the fire is big, curls up further off when it is low, and purrs when
+ * tapped. The window shows the real time of day and the weather.
  */
 (() => {
   'use strict';
 
   const TAU = Math.PI * 2;
-  const FRAME_MS = 1000 / 30 - 5; // draw at about 30 fps
+  const FRAME_MS = 1000 / 60 - 4; // draw at up to 60 fps
   const MAX_SPARKS = 140;
   const MAX_WISPS = 14;
   const ROAR_GAIN = 0.11;
@@ -54,6 +61,76 @@
   }
 
   const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+  const smooth = (a, b, v) => {
+    const k = clamp((v - a) / (b - a), 0, 1);
+    return k * k * (3 - 2 * k);
+  };
+  const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k));
+
+  /** Mixes two '#rrggbb' colours. */
+  function mixHex(a, b, k) {
+    const pa = parseInt(a.slice(1), 16);
+    const pb = parseInt(b.slice(1), 16);
+    const ch = (sh) => Math.round(((pa >> sh) & 255) * (1 - k) + ((pb >> sh) & 255) * k);
+    return `rgb(${ch(16)}, ${ch(8)}, ${ch(0)})`;
+  }
+
+  /** A rounded rectangle path. */
+  function roundRect(q, x, y, w, h, r) {
+    q.beginPath();
+    q.moveTo(x + r, y);
+    q.arcTo(x + w, y, x + w, y + h, r);
+    q.arcTo(x + w, y + h, x, y + h, r);
+    q.arcTo(x, y + h, x, y, r);
+    q.arcTo(x, y, x + w, y, r);
+    q.closePath();
+  }
+
+  /** The hour now, 0..24 (a test can set window.__nnDebug.hour). */
+  function hourNow() {
+    const dbg = window.__nnDebug;
+    if (dbg && typeof dbg.hour === 'number') return dbg.hour;
+    const d = new Date();
+    return d.getHours() + d.getMinutes() / 60;
+  }
+
+  /** Daylight outside, 0 (night) to 1 (day), from rough sunrise and sunset in Bosnia. */
+  function daylight(hour) {
+    const d = new Date();
+    const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
+    const len = 12 + 3.3 * Math.cos((TAU * (doy - 172)) / 365);
+    const jan = new Date(d.getFullYear(), 0, 1).getTimezoneOffset();
+    const jul = new Date(d.getFullYear(), 6, 1).getTimezoneOffset();
+    const noon = 11.9 + (d.getTimezoneOffset() < Math.max(jan, jul) ? 1 : 0);
+    return clamp(Math.min((hour - (noon - len / 2) + 0.6) / 1.2, (noon + len / 2 + 0.6 - hour) / 1.2), 0, 1);
+  }
+
+  /** The weather outside the window: the same for three hours at a time. */
+  function weatherNow() {
+    const dbg = window.__nnDebug;
+    if (dbg && dbg.weather) return dbg.weather;
+    const d = new Date();
+    const m = d.getMonth();
+    const v = rng(d.getFullYear() * 4000 + m * 300 + d.getDate() * 8 + Math.floor(d.getHours() / 3))();
+    if (m === 11 || m <= 1) return v < 0.4 ? 'snow' : v < 0.5 ? 'rain' : 'clear';
+    if (m === 2 || m === 3 || m === 9 || m === 10) return v < 0.3 ? 'rain' : v < 0.34 ? 'snow' : 'clear';
+    return v < 0.15 ? 'rain' : 'clear';
+  }
+
+  // The cat's poses, in design pixels; it faces +x. Tail angles stay in
+  // 2..4.5 so blending never swings the tail through the body.
+  const POSES = {
+    curl: { len: 76, ht: 36, lift: 0, tilt: 0, hx: -2, hy: 9, t0: 2.4, tc: -2.8, tl: 76, paws: 0 },
+    sprawl: { len: 118, ht: 28, lift: 0, tilt: 0, hx: 4, hy: -1, t0: 3.14, tc: 0.9, tl: 70, paws: 1 },
+    stand: { len: 92, ht: 30, lift: 1, tilt: 0, hx: 10, hy: -16, t0: 3.98, tc: 1.1, tl: 64, paws: 0 },
+    stretch: { len: 126, ht: 26, lift: 0.55, tilt: 0.2, hx: 14, hy: 10, t0: 4.2, tc: 0.7, tl: 66, paws: 1.8 },
+  };
+  const POSE_KEYS = Object.keys(POSES.curl);
+  const LOG_LIFE = 600; // seconds a log burns
+  const MAX_PUFFS = 40;
+  const FUR = '#d98a3d';
+  const FUR_DARK = '#b4672a';
+  const FUR_LIGHT = '#f2d6a9';
 
   function canvas(w, h) {
     const c = document.createElement('canvas');
@@ -228,6 +305,7 @@
         H = h;
         dpr = Math.min(2, window.devicePixelRatio || 1);
         L = build(w, h);
+        onLayout();
         if (!raf && !document.hidden) start();
       });
       const g = fit.ctx;
@@ -289,6 +367,36 @@
         lay.tongues = makeTongues(lay, s);
         lay.clockFont = `400 ${Math.round(18 * s)}px ${ctx.palette.font}`;
         lay.clockY = (lay.hearthFront + h) / 2 + 2 * s;
+
+        // the things around the fire
+        lay.floorY = Y(530);
+        lay.win = { x0: X(50), x1: X(186), top: Y(150), y1: Y(336) };
+        lay.glass = windowGlass(lay, s);
+        lay.winFrame = paintWindow(lay, s);
+        lay.sky = null;
+        lay.skyKey = '';
+        lay.weather = 'clear';
+        lay.skyLight = 1;
+        lay.basket = paintBasket(s);
+        lay.basketAt = { x: X(910), y: lay.floorY + 2 * s };
+        lay.pan = paintPan(s);
+        lay.pan.backShade = shadeOf(lay.pan.back);
+        lay.pan.frontShade = shadeOf(lay.pan.front);
+        lay.panRest = { x: X(382), y: lay.floorY - 4 * s, a: 0 };
+        lay.panFire = { x: X(420), y: Y(474), a: 0 };
+        lay.dzezva = paintDzezva(s);
+        lay.dzezva.shade = shadeOf(lay.dzezva.c);
+        lay.dzRest = { x: X(668), y: lay.floorY };
+        lay.dzFire = { x: X(606), y: Y(482) };
+        lay.tray = paintTray(s);
+        lay.tray.shade = shadeOf(lay.tray.c);
+        lay.trayAt = { x: X(782), y: lay.floorY + 3 * s };
+        lay.catNear = X(160);
+        lay.catFar = X(92);
+        lay.chars = lay.logs.map((lg) => charred(lg));
+        lay.smallFont = `400 ${Math.round(15 * s)}px ${ctx.palette.font}`;
+        lay.titleFont = `600 ${Math.round(21 * s)}px ${ctx.palette.font}`;
+        lay.subFont = `400 ${Math.round(15 * s)}px ${ctx.palette.font}`;
         return lay;
       }
 
@@ -311,6 +419,7 @@
               seed2: r() * 200,
               speed: 0.75 + r() * 0.55,
               reach: 1 - edge * 0.8,
+              edge,
             });
           }
         };
@@ -981,6 +1090,398 @@
         return { c, w: cw, h: chh, x: ox, y: oy };
       }
 
+      // ------------------------------------------- around the fireplace --
+
+      /** A prerendered picture; paint() draws in CSS pixels from its top left. */
+      function art(w, h, paint) {
+        const c = canvas(w * dpr, h * dpr);
+        const q = c.getContext('2d');
+        q.scale(dpr, dpr);
+        paint(q);
+        return c;
+      }
+
+      /** The glass of the deep window in the left wall: an arch. */
+      function windowGlass(lay, s) {
+        const { x0, x1, top, y1 } = lay.win;
+        const inset = 13 * s;
+        const gx0 = x0 + inset;
+        const gx1 = x1 - inset;
+        const r = (gx1 - gx0) / 2;
+        const cy = top + inset + r;
+        const gy1 = y1 - 6 * s;
+        const path = new Path2D();
+        path.moveTo(gx0, gy1);
+        path.lineTo(gx0, cy);
+        path.arc((gx0 + gx1) / 2, cy, r, Math.PI, 0);
+        path.lineTo(gx1, gy1);
+        path.closePath();
+        return { path, x0: gx0, x1: gx1, top: top + inset, y1: gy1, cx: (gx0 + gx1) / 2, cy, r };
+      }
+
+      /** The window's deep stone reveal, its wooden frame, the sill and a geranium. */
+      function paintWindow(lay, s) {
+        const { x0, x1, top, y1 } = lay.win;
+        const G2 = lay.glass;
+        const ox = Math.floor(x0 - 16 * s);
+        const oy = Math.floor(top - 4 * s);
+        const w = Math.ceil(x1 - x0 + 32 * s);
+        const h = Math.ceil(y1 - top + 22 * s);
+        const c = art(w, h, (q) => {
+          q.translate(-ox, -oy);
+          const R = (x1 - x0) / 2;
+          const cx = (x0 + x1) / 2;
+          const opening = new Path2D();
+          opening.moveTo(x0, y1);
+          opening.lineTo(x0, top + R);
+          opening.arc(cx, top + R, R, Math.PI, 0);
+          opening.lineTo(x1, y1);
+          opening.closePath();
+          q.fillStyle = '#2a1f19';
+          q.fill(opening);
+          q.save();
+          q.clip(opening);
+          // the reveal's face toward the fire catches its light
+          q.fillStyle = '#3f2e24';
+          q.fillRect(x0, top, 8 * s, y1 - top);
+          q.fillStyle = '#46352a';
+          q.fillRect(x0, y1 - 9 * s, x1 - x0, 9 * s);
+          q.restore();
+          // the glass is left clear: the sky is drawn under this picture
+          q.globalCompositeOperation = 'destination-out';
+          q.fill(G2.path);
+          q.globalCompositeOperation = 'source-over';
+          // the frame and its bars
+          q.lineWidth = 9 * s;
+          q.lineJoin = 'round';
+          q.strokeStyle = '#5b3b23';
+          q.stroke(G2.path);
+          const hy = G2.cy + (G2.y1 - G2.cy) * 0.36;
+          q.fillStyle = '#5b3b23';
+          q.fillRect(G2.cx - 2.5 * s, G2.top, 5 * s, G2.y1 - G2.top);
+          q.fillRect(G2.x0, hy - 2.5 * s, G2.x1 - G2.x0, 5 * s);
+          q.fillStyle = '#7d5634';
+          q.fillRect(G2.cx - 2.5 * s, G2.top + 2 * s, 1.6 * s, G2.y1 - G2.top - 2 * s);
+          q.fillRect(G2.x0 + 2 * s, hy - 2.5 * s, G2.x1 - G2.x0 - 4 * s, 1.6 * s);
+          // the stone sill
+          q.fillStyle = '#8c7a68';
+          q.fillRect(x0 - 12 * s, y1, x1 - x0 + 24 * s, 6 * s);
+          q.fillStyle = '#685849';
+          q.fillRect(x0 - 12 * s, y1 + 6 * s, x1 - x0 + 24 * s, 9 * s);
+          q.fillStyle = '#4a3e35';
+          q.fillRect(x0 - 12 * s, y1 + 15 * s, x1 - x0 + 24 * s, 2 * s);
+          // a geranium (muškatla) in a clay pot
+          const px = x1 - 30 * s;
+          const py = y1 + 3 * s;
+          q.fillStyle = '#4e7a3c';
+          for (const [dx, dy, r] of [[-10, -22, 7], [9, -24, 7], [0, -29, 7.5], [-3, -19, 6], [14, -17, 5]]) {
+            q.beginPath();
+            q.arc(px + dx * s, py + dy * s, r * s, 0, TAU);
+            q.fill();
+          }
+          q.fillStyle = '#3c6430';
+          for (const [dx, dy, r] of [[-6, -18, 4], [8, -20, 4.5]]) {
+            q.beginPath();
+            q.arc(px + dx * s, py + dy * s, r * s, 0, TAU);
+            q.fill();
+          }
+          for (const [dx, dy, col] of [[-7, -34, '#d8443a'], [10, -33, '#e85a4a'], [1, -41, '#d8443a'], [-12, -27, '#e85a4a']]) {
+            q.fillStyle = col;
+            for (let k = 0; k < 5; k++) {
+              const a = (k / 5) * TAU;
+              q.beginPath();
+              q.arc(px + dx * s + Math.cos(a) * 3 * s, py + dy * s + Math.sin(a) * 3 * s, 2.6 * s, 0, TAU);
+              q.fill();
+            }
+          }
+          q.beginPath();
+          q.moveTo(px - 13 * s, py - 14 * s);
+          q.lineTo(px + 13 * s, py - 14 * s);
+          q.lineTo(px + 9.5 * s, py);
+          q.lineTo(px - 9.5 * s, py);
+          q.closePath();
+          q.fillStyle = '#b4603a';
+          q.fill();
+          q.fillStyle = '#c97848';
+          q.fillRect(px - 14 * s, py - 16 * s, 28 * s, 4 * s);
+        });
+        return { c, x: ox, y: oy, w, h };
+      }
+
+      /** A wicker basket of split logs. */
+      function paintBasket(s) {
+        const w = Math.ceil(180 * s);
+        const h = Math.ceil(132 * s);
+        const cx = w / 2;
+        const base = h - 4 * s;
+        const rim = base - 64 * s;
+        const c = art(w, h, (q) => {
+          const log = (xa, ya, xb, yb, r) => {
+            const len = Math.hypot(xb - xa, yb - ya);
+            q.save();
+            q.translate(xa, ya);
+            q.rotate(Math.atan2(yb - ya, xb - xa));
+            q.fillStyle = '#5e3e26';
+            q.fillRect(0, -r, len, 2 * r);
+            q.fillStyle = '#4a301d';
+            for (let k = 0; k < 4; k++) q.fillRect(len * (0.08 + k * 0.2), -r + (3 + (k % 2) * 6) * s, len * 0.13, 2 * s);
+            q.fillStyle = '#74503a';
+            q.fillRect(0, r - 3 * s, len, 3 * s);
+            q.beginPath();
+            q.ellipse(len, 0, r * 0.45, r, 0, 0, TAU);
+            q.fillStyle = '#4a301d';
+            q.fill();
+            q.beginPath();
+            q.ellipse(len, 0, r * 0.36, r * 0.84, 0, 0, TAU);
+            q.fillStyle = '#d2a873';
+            q.fill();
+            q.strokeStyle = '#ad7f4c';
+            q.lineWidth = s;
+            q.beginPath();
+            q.ellipse(len, 0, r * 0.2, r * 0.48, 0, 0, TAU);
+            q.stroke();
+            q.restore();
+          };
+          log(cx - 52 * s, rim + 24 * s, cx - 30 * s, rim - 34 * s, 11 * s);
+          log(cx + 50 * s, rim + 24 * s, cx + 34 * s, rim - 28 * s, 10 * s);
+          log(cx - 8 * s, rim + 24 * s, cx + 2 * s, rim - 46 * s, 12 * s);
+          log(cx + 18 * s, rim + 24 * s, cx + 18 * s, rim - 16 * s, 9 * s);
+          // the basket
+          const top = 76 * s;
+          const bot = 64 * s;
+          q.beginPath();
+          q.moveTo(cx - top, rim);
+          q.lineTo(cx + top, rim);
+          q.lineTo(cx + bot, base - 8 * s);
+          q.quadraticCurveTo(cx + bot, base, cx + bot - 8 * s, base);
+          q.lineTo(cx - bot + 8 * s, base);
+          q.quadraticCurveTo(cx - bot, base, cx - bot, base - 8 * s);
+          q.closePath();
+          q.fillStyle = '#a06d3a';
+          q.fill();
+          q.save();
+          q.clip();
+          for (let row = 0, y = rim + 7 * s; y < base; row++, y += 9 * s) {
+            q.fillStyle = '#7f532a';
+            q.fillRect(0, y, w, 2 * s);
+            q.fillStyle = '#bf8a51';
+            for (let x = row % 2 ? 0 : 7 * s; x < w; x += 14 * s) q.fillRect(x, y + 2.6 * s, 7 * s, 2.6 * s);
+          }
+          // the side away from the fire is in shade
+          q.fillStyle = 'rgba(40, 20, 8, 0.3)';
+          q.fillRect(cx + 34 * s, rim, w, base - rim);
+          q.restore();
+          roundRect(q, cx - 80 * s, rim - 6 * s, 160 * s, 12 * s, 6 * s);
+          q.fillStyle = '#b8854c';
+          q.fill();
+          q.fillStyle = '#8a5c30';
+          q.fillRect(cx - 76 * s, rim + 4 * s, 152 * s, 2 * s);
+        });
+        return { c, w, h, ax: cx, ay: base };
+      }
+
+      /** The chestnut pan: a dark inside and a front, with the nuts drawn between. */
+      function paintPan(s) {
+        const w = Math.ceil(120 * s);
+        const h = Math.ceil(44 * s);
+        const ax = w / 2;
+        const ay = 14 * s;
+        const rx = 50 * s;
+        const ry = 12 * s;
+        const depth = 16 * s;
+        const bx = 41 * s;
+        const back = art(w, h, (q) => {
+          q.beginPath();
+          q.ellipse(ax, ay, rx, ry, 0, 0, TAU);
+          q.fillStyle = '#3a332f';
+          q.fill();
+          q.beginPath();
+          q.ellipse(ax, ay + 3 * s, rx - 6 * s, ry - 4 * s, 0, 0, TAU);
+          q.fillStyle = '#1c1816';
+          q.fill();
+          q.fillStyle = '#141110';
+          for (let i = -4; i <= 4; i++) {
+            q.beginPath();
+            q.arc(ax + i * 10 * s, ay - ry * 0.55 + Math.abs(i) * 0.6 * s, 1.5 * s, 0, TAU);
+            q.fill();
+          }
+        });
+        const front = art(w, h, (q) => {
+          q.beginPath();
+          q.moveTo(ax - rx, ay);
+          q.lineTo(ax - bx, ay + depth);
+          q.ellipse(ax, ay + depth, bx, ry * 0.7, 0, Math.PI, 0, true);
+          q.lineTo(ax + rx, ay);
+          q.ellipse(ax, ay, rx, ry, 0, 0, Math.PI, false);
+          q.closePath();
+          q.fillStyle = '#2e2825';
+          q.fill();
+          q.fillStyle = '#151211';
+          for (let row = 0; row < 2; row++) {
+            for (let i = -4; i <= 4; i++) {
+              q.beginPath();
+              q.arc(ax + (i + (row ? 0.5 : 0)) * 9 * s, ay + ry + (3 + row * 6) * s - Math.abs(i) * 0.5 * s, 1.6 * s, 0, TAU);
+              q.fill();
+            }
+          }
+          q.beginPath();
+          q.ellipse(ax, ay, rx, ry, 0, 0.15, Math.PI - 0.15, false);
+          q.lineWidth = 2.6 * s;
+          q.strokeStyle = '#5a524b';
+          q.stroke();
+        });
+        return { back, front, w, h, ax, ay };
+      }
+
+      /** A copper džezva with a long brass handle; it stands on its base. */
+      function paintDzezva(s) {
+        const w = Math.ceil(124 * s);
+        const h = Math.ceil(78 * s);
+        const ax = 40 * s;
+        const ay = h - 6 * s;
+        const c = art(w, h, (q) => {
+          q.lineCap = 'round';
+          q.strokeStyle = '#9c7a3a';
+          q.lineWidth = 6 * s;
+          q.beginPath();
+          q.moveTo(ax + 10 * s, ay - 34 * s);
+          q.lineTo(ax + 74 * s, ay - 52 * s);
+          q.stroke();
+          q.strokeStyle = '#d6b060';
+          q.lineWidth = 2 * s;
+          q.beginPath();
+          q.moveTo(ax + 12 * s, ay - 36.5 * s);
+          q.lineTo(ax + 74 * s, ay - 54 * s);
+          q.stroke();
+          const body = new Path2D();
+          body.moveTo(ax - 24 * s, ay);
+          body.lineTo(ax + 24 * s, ay);
+          body.quadraticCurveTo(ax + 27 * s, ay - 22 * s, ax + 13 * s, ay - 38 * s);
+          body.quadraticCurveTo(ax + 15 * s, ay - 46 * s, ax + 17 * s, ay - 50 * s);
+          body.lineTo(ax - 16 * s, ay - 50 * s);
+          body.lineTo(ax - 24 * s, ay - 55 * s);
+          body.quadraticCurveTo(ax - 17 * s, ay - 44 * s, ax - 13 * s, ay - 38 * s);
+          body.quadraticCurveTo(ax - 27 * s, ay - 22 * s, ax - 24 * s, ay);
+          body.closePath();
+          q.fillStyle = '#b6602e';
+          q.fill(body);
+          q.save();
+          q.clip(body);
+          q.fillStyle = '#d8844a';
+          q.fillRect(ax - 30 * s, ay - 60 * s, 15 * s, 60 * s);
+          q.fillStyle = '#8f4720';
+          q.fillRect(ax + 12 * s, ay - 60 * s, 20 * s, 60 * s);
+          q.fillStyle = 'rgba(255, 214, 160, 0.35)';
+          const r = rng(4);
+          for (let i = 0; i < 26; i++) q.fillRect(ax + (r() - 0.5) * 44 * s, ay - r() * 36 * s, 2 * s, 2 * s);
+          q.fillStyle = '#e3a060';
+          q.fillRect(ax - 30 * s, ay - 40 * s, 60 * s, 2.5 * s);
+          q.restore();
+          q.beginPath();
+          q.ellipse(ax, ay - 50 * s, 16.5 * s, 3.6 * s, 0, 0, TAU);
+          q.fillStyle = '#2a1a12';
+          q.fill();
+          q.lineWidth = 1.6 * s;
+          q.strokeStyle = '#e8a466';
+          q.stroke();
+        });
+        return { c, w, h, ax, ay, mx: 0, my: -50 * s };
+      }
+
+      /** A copper tray with a fildžan in its zarf and a cube of rahat lokum. */
+      function paintTray(s) {
+        const w = Math.ceil(100 * s);
+        const h = Math.ceil(64 * s);
+        const ax = w / 2;
+        const ay = h - 6 * s;
+        const cx = ax - 10 * s;
+        const cb = ay - 6 * s;
+        const c = art(w, h, (q) => {
+          q.beginPath();
+          q.ellipse(ax, ay - 2 * s, 44 * s, 9 * s, 0, 0, TAU);
+          q.fillStyle = '#9a5a2c';
+          q.fill();
+          q.beginPath();
+          q.ellipse(ax, ay - 4 * s, 41 * s, 7.5 * s, 0, 0, TAU);
+          q.fillStyle = '#c4824a';
+          q.fill();
+          q.beginPath();
+          q.ellipse(ax, ay - 4 * s, 32 * s, 5.5 * s, 0, 0, TAU);
+          q.strokeStyle = '#a8683a';
+          q.lineWidth = s;
+          q.stroke();
+          // rahat lokum, dusted with sugar
+          const lx = ax + 22 * s;
+          const ly = ay - 5 * s;
+          q.fillStyle = '#e39aa6';
+          q.fillRect(lx - 6 * s, ly - 10 * s, 12 * s, 10 * s);
+          q.fillStyle = '#f2bcc4';
+          q.fillRect(lx - 6 * s, ly - 10 * s, 12 * s, 3 * s);
+          q.fillStyle = '#fff6f0';
+          const r = rng(12);
+          for (let i = 0; i < 9; i++) q.fillRect(lx + (r() - 0.5) * 11 * s, ly - r() * 10 * s, s, s);
+          // the zarf, a pierced copper holder
+          q.beginPath();
+          q.moveTo(cx - 6 * s, cb);
+          q.lineTo(cx + 6 * s, cb);
+          q.lineTo(cx + 4 * s, cb - 4 * s);
+          q.lineTo(cx + 13 * s, cb - 20 * s);
+          q.lineTo(cx - 13 * s, cb - 20 * s);
+          q.lineTo(cx - 4 * s, cb - 4 * s);
+          q.closePath();
+          q.fillStyle = '#b8743c';
+          q.fill();
+          q.fillStyle = '#7a4520';
+          for (let i = -2; i <= 2; i++) q.fillRect(cx + i * 4.5 * s - 0.8 * s, cb - 15 * s, 1.6 * s, 3 * s);
+          // the fildžan
+          q.beginPath();
+          q.moveTo(cx - 12 * s, cb - 30 * s);
+          q.lineTo(cx + 12 * s, cb - 30 * s);
+          q.lineTo(cx + 10 * s, cb - 18 * s);
+          q.lineTo(cx - 10 * s, cb - 18 * s);
+          q.closePath();
+          q.fillStyle = '#f2ede3';
+          q.fill();
+          q.fillStyle = '#3a6ea5';
+          q.fillRect(cx - 11.5 * s, cb - 26.5 * s, 23 * s, 2.6 * s);
+          q.fillStyle = '#d9cfc0';
+          q.fillRect(cx + 4 * s, cb - 30 * s, 7 * s, 12 * s);
+          q.beginPath();
+          q.ellipse(cx, cb - 30 * s, 12 * s, 3 * s, 0, 0, TAU);
+          q.fillStyle = '#e4dccd';
+          q.fill();
+          q.lineWidth = 1.2 * s;
+          q.strokeStyle = '#faf7f0';
+          q.stroke();
+        });
+        return { c, w, h, ax, ay, cx: -10 * s, cy: -36 * s };
+      }
+
+      /** The picture's shape in the room's shadow colour: laid over it, it dims it with the room. */
+      function shadeOf(src) {
+        const c = canvas(src.width, src.height);
+        const q = c.getContext('2d');
+        q.drawImage(src, 0, 0);
+        q.globalCompositeOperation = 'source-in';
+        q.fillStyle = '#0c0705';
+        q.fillRect(0, 0, c.width, c.height);
+        return c;
+      }
+
+      /** A burnt-black copy of a log, faded in as it burns. */
+      function charred(lg) {
+        const c = canvas(lg.body.width, lg.body.height);
+        const q = c.getContext('2d');
+        q.drawImage(lg.body, 0, 0);
+        q.globalCompositeOperation = 'source-atop';
+        q.fillStyle = 'rgba(28, 19, 15, 0.86)';
+        q.fillRect(0, 0, c.width, c.height);
+        const r = rng(c.width);
+        q.fillStyle = 'rgba(126, 118, 110, 0.55)';
+        for (let i = 0; i < c.width / 5; i++) q.fillRect(r() * c.width, r() * c.height, (2 + r() * 6) * dpr, (1 + r()) * dpr);
+        return c;
+      }
+
       // ---------------------------------------------------------- state --
 
       const sparks = [];
@@ -1097,17 +1598,20 @@
         lfoDepth.connect(lp.frequency);
         const boost = ac.createGain();
         boost.gain.value = 1;
+        const level = ac.createGain();
+        level.gain.value = 0.25 + 0.75 * lvl;
         const fade = ac.createGain();
         fade.gain.setValueAtTime(0, now);
         fade.gain.linearRampToValueAtTime(ROAR_GAIN, now + 1.6);
         src.connect(lp);
         lp.connect(boost);
-        boost.connect(fade);
+        boost.connect(level);
+        level.connect(fade);
         fade.connect(bus);
         src.start(now, Math.random() * 3);
         lfo.start(now);
-        track(src, [src, lp, lfo, lfoDepth, boost, fade]);
-        roar = { ac, src, lfo, boost, fade };
+        track(src, [src, lp, lfo, lfoDepth, boost, level, fade]);
+        roar = { ac, src, lfo, boost, level, fade };
       }
 
       function stopRoar(fast) {
@@ -1200,6 +1704,1193 @@
         }
       }
 
+      // ------------------------------------------------------- the hearth --
+      // Saved: the logs on the fire and how far each has burned, the embers,
+      // and a few tallies. Time away burns the logs down; the embers never
+      // quite go out.
+
+      function loadHearth() {
+        let v = null;
+        try {
+          v = store.get('hearth');
+        } catch {
+          v = null;
+        }
+        const fresh = { v: 1, logs: [{ k: 0, burn: 0.3 }, { k: 1, burn: 0.16 }, { k: 2, burn: 0.04 }], embers: 1, at: Date.now(), visits: 0, batches: 0, cups: 0 };
+        const h = v && v.v === 1 && Array.isArray(v.logs) && v.logs.length === 3 ? v : fresh;
+        h.logs = h.logs.map((lg) => (lg && Number.isFinite(lg.burn) && lg.burn >= 0 && lg.burn < 1 ? { k: clamp(lg.k | 0, 0, 2), burn: lg.burn } : null));
+        for (const key of ['visits', 'batches', 'cups']) if (!Number.isFinite(h[key]) || h[key] < 0) h[key] = 0;
+        if (!Number.isFinite(h.embers)) h.embers = 1;
+        const away = clamp((Date.now() - (Number.isFinite(h.at) ? h.at : Date.now())) / 1000, 0, 6 * 3600);
+        let any = false;
+        for (let i = 0; i < 3; i++) {
+          const lg = h.logs[i];
+          if (!lg) continue;
+          lg.burn += away / LOG_LIFE;
+          if (lg.burn >= 1) h.logs[i] = null;
+          else any = true;
+        }
+        if (!any) h.embers = clamp(h.embers - Math.max(0, away - LOG_LIFE * 0.3) / 1800, 0.15, 1);
+        h.visits++;
+        return { h, away };
+      }
+
+      const store = ctx.store;
+      const loaded = loadHearth();
+      const hearth = loaded.h;
+      let dirty = true;
+      let saveAt = 0;
+
+      function save() {
+        hearth.logs = logs.map((lg) => (lg ? { k: lg.k, burn: Math.min(0.999, lg.burn) } : null));
+        hearth.at = Date.now();
+        try {
+          store.set('hearth', hearth);
+        } catch {
+          /* storage full or blocked: the fire simply starts fresh next time */
+        }
+        dirty = false;
+      }
+
+      // the logs on the fire, by slot: 0 on top, 1 in the middle, 2 at the bottom
+      const logs = hearth.logs.map((lg) => (lg ? { k: lg.k, burn: lg.burn, lit: 1, from: null, mv: 1, dur: 0.5, arc: 0, fresh: false } : null));
+      let lvl = 0; // how big the fire is, 0..1, smoothed
+      let edgeCut = 0; // how much the outer flames shrink when the fire is small
+
+      const slotOf = (i) => L.logs[i];
+
+      /** Logs fall into a space below them. */
+      function settle(animate) {
+        for (let pass = 0; pass < 2; pass++) {
+          for (const i of [2, 1]) {
+            if (logs[i] || !logs[i - 1]) continue;
+            const lg = logs[i - 1];
+            logs[i - 1] = null;
+            logs[i] = lg;
+            if (animate) {
+              const S = slotOf(i - 1);
+              lg.from = { x: S.x, y: S.y, a: S.a };
+              lg.mv = 0;
+              lg.dur = 0.45;
+              lg.arc = 0;
+              lg.fresh = false;
+            }
+          }
+        }
+      }
+      settle(false);
+
+      function fireTarget() {
+        let F = 0;
+        for (let i = 0; i < 3; i++) {
+          const lg = logs[i];
+          if (lg && lg.mv >= 1) F += 0.4 * lg.lit * (1 - smooth(0.72, 1, lg.burn));
+        }
+        // one good log already makes half a fire; three make it roar
+        return 1 - Math.pow(1 - clamp(F / 1.2, 0, 1), 1.6);
+      }
+
+      /** A new log for the fire, thrown from (x, y); false if there is no room. */
+      function addLog(x, y) {
+        let slot = -1;
+        for (const i of [2, 1, 0]) {
+          if (!logs[i]) {
+            slot = i;
+            break;
+          }
+        }
+        if (slot < 0) return false;
+        logs[slot] = { k: Math.floor(Math.random() * 3), burn: 0, lit: 0, from: { x, y, a: -0.45 }, mv: 0, dur: 0.6, arc: 70 * L.s, fresh: true };
+        dirty = true;
+        return true;
+      }
+
+      function landed(i, lg) {
+        const S = slotOf(i);
+        const n = lg.fresh ? 18 : 8;
+        for (let k = 0; k < n; k++) spawnSpark(S.x + (Math.random() - 0.5) * 120 * L.s, S.y, (110 + Math.random() * 130) * L.s, 1.2);
+        if (lg.fresh) {
+          flare = Math.min(1.6, flare + 0.45);
+          thump();
+        } else crackle(true);
+        lg.fresh = false;
+      }
+
+      function collapse(i) {
+        const S = slotOf(i);
+        for (let k = 0; k < 14; k++) spawnSpark(S.x + (Math.random() - 0.5) * 140 * L.s, S.y, (90 + Math.random() * 120) * L.s, 1.3);
+        pop = 1;
+        popSound();
+        hearth.embers = Math.min(1, hearth.embers + 0.1);
+        settle(true);
+        dirty = true;
+      }
+
+      function updateHearth(dt) {
+        for (let i = 0; i < 3; i++) {
+          const lg = logs[i];
+          if (!lg) continue;
+          if (lg.mv < 1) {
+            lg.mv = Math.min(1, lg.mv + dt / lg.dur);
+            if (lg.mv >= 1) landed(i, lg);
+            continue;
+          }
+          lg.lit = Math.min(1, lg.lit + dt * (0.1 + 0.5 * Math.max(lvl, hearth.embers * 0.5)));
+          lg.burn += (dt / LOG_LIFE) * (1 + 0.5 * flare);
+          if (lg.burn >= 1) {
+            logs[i] = null;
+            collapse(i);
+          }
+        }
+        lvl += (fireTarget() - lvl) * (1 - Math.exp(-dt / 2.5));
+        hearth.embers = lvl > 0.2 ? Math.min(1, hearth.embers + dt / 40) : Math.max(0.15, hearth.embers - dt / 900);
+      }
+
+      /** A log on the fire: bark, then char creeping over it, with its glowing cracks. */
+      function drawLogAt(i, lg, hotA) {
+        const S = slotOf(i);
+        const A = L.logs[lg.k];
+        let x = S.x;
+        let y = S.y;
+        let a = S.a;
+        if (lg.mv < 1) {
+          const k = ease(lg.mv);
+          x = lg.from.x + (S.x - lg.from.x) * k;
+          y = lg.from.y + (S.y - lg.from.y) * k - Math.sin(Math.PI * k) * lg.arc;
+          a = lg.from.a + (S.a - lg.from.a) * k;
+        }
+        const c = Math.cos(a);
+        const sn = Math.sin(a);
+        const fade = 1 - smooth(0.9, 1, lg.burn);
+        const ch = smooth(0.25, 0.9, lg.burn);
+        g.setTransform(dpr * c, dpr * sn, -dpr * sn, dpr * c, dpr * x, dpr * y);
+        g.globalAlpha = fade;
+        g.drawImage(A.body, -A.cw / 2, -A.ch / 2, A.cw, A.ch);
+        if (ch > 0.01) {
+          g.globalAlpha = fade * ch;
+          g.drawImage(L.chars[lg.k], -A.cw / 2, -A.ch / 2, A.cw, A.ch);
+        }
+        g.globalAlpha = fade * hotA * (0.2 + 0.8 * lg.lit) * (0.55 + 0.45 * ch);
+        g.drawImage(A.cracks, -A.cw / 2, -A.ch / 2, A.cw, A.ch);
+        g.globalAlpha = 1;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      /** A log in the hand, or flying back to the basket. */
+      let drag = null;
+      const toss = { on: false, x: 0, y: 0, k: 0 };
+      function drawHeldLog(x, y) {
+        const A = L.logs[0];
+        const k = 0.7;
+        g.setTransform(dpr * k * Math.cos(-0.35), dpr * k * Math.sin(-0.35), -dpr * k * Math.sin(-0.35), dpr * k * Math.cos(-0.35), dpr * x, dpr * y);
+        g.drawImage(A.body, -A.cw / 2, -A.ch / 2, A.cw, A.ch);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // ----------------------------------------------------- the kesten --
+
+      const pan = { at: 'rest', mv: 1, from: null, nuts: [], done: false, steam: 0, eating: -1 };
+      function freshNuts() {
+        const P = [[-30, -3], [-14, -5], [2, -6], [18, -5], [32, -3], [-22, 2], [-4, 3], [14, 2]];
+        pan.nuts = P.map(([x, y]) => ({ x, y, r: 0, pop: 0.55 + Math.random() * 0.3, open: false, jump: 0, speed: 0.85 + Math.random() * 0.3, a: (Math.random() - 0.5) * 0.9, gone: false }));
+        pan.done = false;
+        pan.eating = -1;
+      }
+      freshNuts();
+
+      function placeOf(obj, rest, fire, arc) {
+        const A = obj.at === 'fire' ? fire : rest;
+        if (obj.mv >= 1) return A;
+        const B = obj.from;
+        const k = ease(obj.mv);
+        return { x: B.x + (A.x - B.x) * k, y: B.y + (A.y - B.y) * k - Math.sin(Math.PI * k) * arc * L.s, a: (B.a || 0) + ((A.a || 0) - (B.a || 0)) * k, k: obj.at === 'fire' ? k : 1 - k };
+      }
+      const panPos = () => placeOf(pan, L.panRest, L.panFire, 40);
+
+      function movePan(to) {
+        pan.from = panPos();
+        pan.at = to;
+        pan.mv = 0;
+      }
+
+      function tapPan() {
+        if (pan.mv < 1 || pan.eating >= 0) return;
+        if (pan.at === 'fire') movePan('rest');
+        else if (pan.done) {
+          pan.eating = 0;
+          pan.steam = 0;
+        } else movePan('fire');
+      }
+
+      function panArrived() {
+        if (pan.at !== 'rest') return;
+        const nuts = pan.nuts.filter((n) => !n.gone);
+        const burnt = nuts.filter((n) => n.r >= 1.45).length;
+        const open = nuts.filter((n) => n.open && n.r < 1.45).length;
+        if (burnt >= 3) {
+          banner('A bit too long', 'Burnt kesten go to the birds. Fresh ones are in the pan.');
+          freshNuts();
+        } else if (open >= 6) {
+          pan.done = true;
+          pan.steam = 25;
+          hearth.batches++;
+          dirty = true;
+          banner('Kesten, roasted just right', `Batch ${hearth.batches}. Tap the pan to eat them.`);
+          readyChime();
+        }
+      }
+
+      function updatePan(dt) {
+        if (pan.mv < 1) {
+          pan.mv = Math.min(1, pan.mv + dt / 0.6);
+          if (pan.mv >= 1) panArrived();
+        }
+        const heat = 0.15 + 0.85 * lvl;
+        const onFire = pan.at === 'fire' && pan.mv >= 1;
+        const P = panPos();
+        let maxR = 0;
+        for (const n of pan.nuts) {
+          n.jump = Math.max(0, n.jump - dt * 2.6);
+          if (n.gone) continue;
+          if (onFire) n.r += (dt * heat * n.speed) / 40;
+          if (!n.open && n.r >= n.pop) {
+            n.open = true;
+            n.jump = 1;
+            nutPop();
+          }
+          if (n.r > maxR) maxR = n.r;
+        }
+        if (onFire && maxR > 1.2 && Math.random() < dt * 5 * (maxR - 1.1)) puff(P.x + rnd(-30, 30) * L.s, P.y - 6 * L.s, 1);
+        if (pan.done && pan.at === 'rest' && pan.mv >= 1 && pan.steam > 0) {
+          pan.steam -= dt;
+          if (Math.random() < dt * 1.4) puff(P.x + rnd(-25, 25) * L.s, P.y - 6 * L.s, 0);
+        }
+        if (pan.eating >= 0) {
+          pan.eating += dt;
+          pan.nuts.forEach((n, i) => {
+            if (!n.gone && pan.eating > 0.2 + i * 0.22) {
+              n.gone = true;
+              crunch();
+            }
+          });
+          if (pan.eating > 0.6 + pan.nuts.length * 0.22) freshNuts();
+        }
+      }
+
+      const NUT_RAW = '#7b3a22';
+      const NUT_DONE = '#55291a';
+      const NUT_BURNT = '#221714';
+
+      function drawPan(P, dim) {
+        const s = L.s;
+        const A = L.pan;
+        // the handle swings from lying flat to reaching out of the fire
+        const ha = Math.PI - 0.45 * P.k;
+        const hx = P.x - 48 * s;
+        const hy = P.y + 2 * s;
+        const ex = hx + Math.cos(ha) * 64 * s;
+        const ey = hy + Math.sin(ha) * 64 * s;
+        g.lineCap = 'round';
+        g.strokeStyle = '#2e2825';
+        g.lineWidth = 4 * s;
+        g.beginPath();
+        g.moveTo(hx, hy);
+        g.lineTo(ex, ey);
+        g.stroke();
+        g.strokeStyle = '#7b4a28';
+        g.lineWidth = 9 * s;
+        g.beginPath();
+        g.moveTo(ex, ey);
+        g.lineTo(ex + Math.cos(ha) * 34 * s, ey + Math.sin(ha) * 34 * s);
+        g.stroke();
+        g.strokeStyle = '#9a643c';
+        g.lineWidth = 2.5 * s;
+        g.beginPath();
+        g.moveTo(ex + 3 * s * Math.cos(ha), ey - 2.5 * s + 3 * s * Math.sin(ha));
+        g.lineTo(ex + Math.cos(ha) * 31 * s, ey - 2.5 * s + Math.sin(ha) * 31 * s);
+        g.stroke();
+        g.drawImage(A.back, P.x - A.ax, P.y - A.ay, A.w, A.h);
+        if (dim > 0.01) {
+          g.globalAlpha = dim;
+          g.drawImage(A.backShade, P.x - A.ax, P.y - A.ay, A.w, A.h);
+          g.globalAlpha = 1;
+        }
+        for (const n of pan.nuts) {
+          if (n.gone) continue;
+          const x = P.x + n.x * s;
+          const y = P.y + n.y * s - Math.sin(Math.PI * (1 - n.jump)) * (n.jump > 0 ? 10 * s : 0);
+          const shell = n.r < 1 ? mixHex(NUT_RAW, NUT_DONE, n.r) : mixHex(NUT_DONE, NUT_BURNT, smooth(1.05, 1.5, n.r));
+          g.fillStyle = shell;
+          g.beginPath();
+          g.ellipse(x, y, 8.5 * s, 6.6 * s, n.a, 0, TAU);
+          g.fill();
+          g.fillStyle = 'rgba(255, 236, 214, 0.2)';
+          g.beginPath();
+          g.ellipse(x - 2.5 * s, y - 2.4 * s, 3.4 * s, 1.8 * s, n.a - 0.4, 0, TAU);
+          g.fill();
+          const ca = n.a + 0.8;
+          const cl = (n.open ? 4 : 2.6) * s;
+          g.strokeStyle = n.open ? (n.r < 1.45 ? mixHex('#ecd6a0', '#dca752', clamp(n.r, 0, 1)) : '#5c3b22') : '#d9c08a';
+          g.lineWidth = (n.open ? 3 : 1) * s;
+          g.beginPath();
+          g.moveTo(x - Math.cos(ca) * cl, y - 1.5 * s - Math.sin(ca) * cl);
+          g.lineTo(x + Math.cos(ca) * cl, y - 1.5 * s + Math.sin(ca) * cl);
+          g.moveTo(x - Math.cos(ca + 1.57) * cl, y - 1.5 * s - Math.sin(ca + 1.57) * cl);
+          g.lineTo(x + Math.cos(ca + 1.57) * cl, y - 1.5 * s + Math.sin(ca + 1.57) * cl);
+          g.stroke();
+        }
+        if (dim > 0.01) {
+          g.globalAlpha = dim;
+          g.fillStyle = '#0c0705';
+          g.beginPath();
+          for (const n of pan.nuts) {
+            if (n.gone) continue;
+            g.moveTo(P.x + n.x * s + 9 * s, P.y + n.y * s);
+            g.ellipse(P.x + n.x * s, P.y + n.y * s, 9 * s, 7 * s, n.a, 0, TAU);
+          }
+          g.fill();
+          g.globalAlpha = 1;
+        }
+        g.drawImage(A.front, P.x - A.ax, P.y - A.ay, A.w, A.h);
+        if (dim > 0.01) {
+          g.globalAlpha = dim;
+          g.drawImage(A.frontShade, P.x - A.ax, P.y - A.ay, A.w, A.h);
+          g.globalAlpha = 1;
+        }
+      }
+
+      // ----------------------------------------------- the džezva, a cup --
+
+      const dz = { at: 'rest', mv: 1, from: null, h: 0, over: false, rang: false, bub: 0 };
+      const cup = { full: 0, steam: 0 };
+      const dzPos = () => placeOf(dz, L.dzRest, L.dzFire, 36);
+
+      function tapDz() {
+        if (dz.mv < 1) return;
+        dz.from = dzPos();
+        dz.at = dz.at === 'fire' ? 'rest' : 'fire';
+        dz.mv = 0;
+      }
+
+      function dzArrived() {
+        if (dz.at !== 'rest') return;
+        if (dz.over) {
+          banner('It boiled over', 'Fresh water and coffee are in. Take it off when the foam rises.');
+          dz.over = false;
+          dz.h = 0;
+          dz.rang = false;
+        } else if (dz.h >= 0.95) {
+          cup.full = 1;
+          cup.steam = 40;
+          hearth.cups++;
+          dirty = true;
+          dz.h = 0;
+          dz.rang = false;
+          banner('Coffee is poured', `Fildžan number ${hearth.cups}. Prijatno!`);
+          clink();
+        }
+      }
+
+      function updateDz(dt) {
+        if (dz.mv < 1) {
+          dz.mv = Math.min(1, dz.mv + dt / 0.55);
+          if (dz.mv >= 1) dzArrived();
+        }
+        const onFire = dz.at === 'fire' && dz.mv >= 1;
+        const P = dzPos();
+        const D = L.dzezva;
+        if (onFire && !dz.over) {
+          dz.h += (dt * (0.15 + 0.85 * lvl)) / 28;
+          if (dz.h >= 1 && !dz.rang) {
+            dz.rang = true;
+            readyChime();
+          }
+          if (dz.h >= 1.4) {
+            dz.over = true;
+            hiss();
+            for (let k = 0; k < 5; k++) puff(P.x + rnd(-14, 14) * L.s, P.y + D.my, 0);
+          }
+          if (dz.h > 0.55) {
+            dz.bub -= dt;
+            if (dz.bub <= 0) {
+              dz.bub = rnd(0.12, 0.45) / dz.h;
+              bubble();
+            }
+          }
+        } else if (!onFire) dz.h = Math.max(0, dz.h - dt / 150);
+        if (onFire && dz.h > 0.6 && Math.random() < dt * 2 * dz.h) puff(P.x - 8 * L.s, P.y + D.my - 4 * L.s, 0);
+        if (cup.steam > 0) {
+          cup.steam -= dt;
+          if (cup.full && Math.random() < dt * 1.2) puff(L.trayAt.x + L.tray.cx + rnd(-4, 4) * L.s, L.trayAt.y + L.tray.cy - 3 * L.s, 0);
+        }
+      }
+
+      function drawDz(P, dim) {
+        const s = L.s;
+        const D = L.dzezva;
+        g.drawImage(D.c, P.x - D.ax, P.y - D.ay, D.w, D.h);
+        if (dim > 0.01) {
+          g.globalAlpha = dim;
+          g.drawImage(D.shade, P.x - D.ax, P.y - D.ay, D.w, D.h);
+          g.globalAlpha = 1;
+        }
+        const mx = P.x + D.mx;
+        const my = P.y + D.my;
+        if (dz.over) {
+          // foam ran down the side
+          g.fillStyle = '#b8906a';
+          g.beginPath();
+          g.moveTo(mx - 16 * s, my);
+          g.quadraticCurveTo(mx - 26 * s, my + 14 * s, mx - 22 * s, my + 30 * s);
+          g.quadraticCurveTo(mx - 19 * s, my + 36 * s, mx - 16 * s, my + 30 * s);
+          g.quadraticCurveTo(mx - 14 * s, my + 12 * s, mx - 6 * s, my);
+          g.closePath();
+          g.fill();
+        }
+        const f = dz.over ? 1 : smooth(0.45, 1.05, dz.h);
+        if (f <= 0) return;
+        const rise = Math.max(0, (f - 0.55) / 0.45) * 8 * s;
+        g.fillStyle = '#c69c6d';
+        g.beginPath();
+        g.ellipse(mx, my, 14.5 * s, 3 * s, 0, 0, TAU);
+        g.fill();
+        if (rise > 0.3) {
+          g.beginPath();
+          g.ellipse(mx, my, 14.5 * s, rise + 3 * s, 0, Math.PI, TAU);
+          g.fill();
+        }
+        g.fillStyle = '#a67a4e';
+        for (let k = 0; k < 5; k++) {
+          g.beginPath();
+          g.arc(mx + (k - 2) * 5 * s, my - rise * 0.5 - (k % 2) * 2 * s, 1.3 * s, 0, TAU);
+          g.fill();
+        }
+      }
+
+      function tapCup() {
+        if (!cup.full) return false;
+        cup.full = 0;
+        cup.steam = 0;
+        clink();
+        return true;
+      }
+
+      function drawTray(dim) {
+        const T = L.tray;
+        g.drawImage(T.c, L.trayAt.x - T.ax, L.trayAt.y - T.ay, T.w, T.h);
+        if (dim > 0.01) {
+          g.globalAlpha = dim;
+          g.drawImage(T.shade, L.trayAt.x - T.ax, L.trayAt.y - T.ay, T.w, T.h);
+          g.globalAlpha = 1;
+        }
+        if (!cup.full) return;
+        const s = L.s;
+        const x = L.trayAt.x + T.cx;
+        const y = L.trayAt.y + T.cy + 6 * s;
+        g.fillStyle = '#3a2416';
+        g.beginPath();
+        g.ellipse(x, y, 10.5 * s, 2.4 * s, 0, 0, TAU);
+        g.fill();
+        g.fillStyle = '#a87c52';
+        g.beginPath();
+        g.ellipse(x - 1 * s, y, 6 * s, 1.3 * s, 0, 0, TAU);
+        g.fill();
+      }
+
+      // ----------------------------------------------- steam and smoke --
+
+      const puffs = [];
+      for (let i = 0; i < MAX_PUFFS; i++) puffs.push({ on: false, x: 0, y: 0, vx: 0, vy: 0, r: 0, age: 0, life: 1, kind: 0 });
+      function puff(x, y, kind) {
+        for (const p of puffs) {
+          if (p.on) continue;
+          p.on = true;
+          p.x = x;
+          p.y = y;
+          p.vx = rnd(-6, 6) * L.s;
+          p.vy = -rnd(16, 30) * L.s;
+          p.r = rnd(3, 5) * L.s;
+          p.age = 0;
+          p.life = rnd(1.2, 2.2);
+          p.kind = kind;
+          return;
+        }
+      }
+      function drawPuffs(dt) {
+        for (const p of puffs) {
+          if (!p.on) continue;
+          p.age += dt;
+          if (p.age >= p.life) {
+            p.on = false;
+            continue;
+          }
+          p.x += p.vx * dt + Math.sin(t * 2 + p.y * 0.05) * 6 * L.s * dt;
+          p.y += p.vy * dt;
+          p.r += 4 * L.s * dt;
+          const k = p.age / p.life;
+          g.globalAlpha = (p.kind ? 0.5 : 0.34) * (1 - k);
+          g.fillStyle = p.kind ? '#5e5752' : '#efe7dc';
+          g.beginPath();
+          g.arc(p.x, p.y, p.r, 0, TAU);
+          g.fill();
+        }
+        g.globalAlpha = 1;
+      }
+
+      // ---------------------------------------------------------- the cat --
+      // A ginger tabby on the hearth. A big fire draws it close, where it
+      // sprawls out; when the fire dies down it curls up further off. Tap it
+      // and it purrs. Now and then it gets up for a long stretch.
+
+      const cat = { x: 0, dir: 1, mode: 'lie', spot: 'far', k: 1, dur: 1, from: {}, to: 'curl', p: {}, phase: 0, purr: 0, wake: 0, yawn: 0, yawned: false, calm: 12, nextStretch: 40 + Math.random() * 50, hold: 0 };
+
+      const lyingPose = () => (cat.spot === 'near' ? 'sprawl' : 'curl');
+      function setPose(name, dur) {
+        for (const key of POSE_KEYS) cat.from[key] = cat.p[key];
+        cat.to = name;
+        cat.k = 0;
+        cat.dur = dur;
+      }
+      function placeCat() {
+        cat.spot = lvl > 0.45 ? 'near' : 'far';
+        cat.x = cat.spot === 'near' ? L.catNear : L.catFar;
+        cat.mode = 'lie';
+        cat.dir = 1;
+        const P = POSES[lyingPose()];
+        for (const key of POSE_KEYS) cat.p[key] = P[key];
+        cat.to = lyingPose();
+        cat.k = 1;
+      }
+
+      function updateCat(dt) {
+        if (cat.k < 1) {
+          cat.k = Math.min(1, cat.k + dt / cat.dur);
+          const e = ease(cat.k);
+          const P = POSES[cat.to];
+          for (const key of POSE_KEYS) cat.p[key] = cat.from[key] + (P[key] - cat.from[key]) * e;
+        }
+        cat.purr = Math.max(0, cat.purr - dt);
+        cat.wake = Math.max(0, cat.wake - dt);
+        cat.yawn = Math.max(0, cat.yawn - dt);
+        if (cat.mode === 'lie') {
+          const want = lvl > 0.55 ? 'near' : lvl < 0.3 ? 'far' : cat.spot;
+          cat.calm -= dt;
+          if (cat.k < 1 || cat.purr > 0) return;
+          if (want !== cat.spot && cat.calm <= 0) {
+            cat.spot = want;
+            cat.mode = 'rise';
+            setPose('stand', 0.7);
+          } else if ((cat.nextStretch -= dt) <= 0) {
+            cat.nextStretch = 80 + Math.random() * 90;
+            cat.mode = 'stretch';
+            cat.hold = 2.4;
+            setPose('stretch', 0.9);
+          }
+        } else if (cat.mode === 'rise') {
+          if (cat.k >= 1) cat.mode = 'walk';
+        } else if (cat.mode === 'walk') {
+          const dx = (cat.spot === 'near' ? L.catNear : L.catFar) - cat.x;
+          const v = 46 * L.s;
+          cat.dir = dx >= 0 ? 1 : -1;
+          cat.phase += dt * 8;
+          if (Math.abs(dx) <= v * dt) {
+            cat.x += dx;
+            cat.mode = 'settle';
+            setPose(lyingPose(), 1);
+            cat.calm = 30;
+          } else cat.x += cat.dir * v * dt;
+        } else if (cat.mode === 'settle') {
+          if (cat.k >= 1) cat.mode = 'lie';
+        } else if (cat.mode === 'stretch' && cat.k >= 1) {
+          cat.hold -= dt;
+          if (!cat.yawned && cat.hold < 1.9) {
+            cat.yawn = 1.2;
+            cat.yawned = true;
+          }
+          if (cat.hold <= 0) {
+            cat.yawned = false;
+            cat.mode = 'settle';
+            setPose(lyingPose(), 0.9);
+          }
+        }
+      }
+
+      function tapCat() {
+        cat.purr = 3.6;
+        cat.wake = 0.9;
+        purr(3.6);
+      }
+
+      function catBox() {
+        const s = L.s;
+        const half = (cat.p.len / 2 + 26) * s;
+        return { x0: cat.x - half, x1: cat.x + half, y0: L.floorY - 74 * s, y1: L.floorY + 6 * s };
+      }
+
+      const xsT = new Float32Array(10);
+      const ysT = new Float32Array(10);
+
+      function drawCat() {
+        const s = L.s;
+        const p = cat.p;
+        const len = p.len * s;
+        const ht = p.ht * s * (1 + 0.035 * Math.sin(t * 1.7) * (1 - p.lift));
+        const legH = 22 * s * p.lift;
+        const by = -legH - ht / 2;
+        const walking = cat.mode === 'walk' ? 1 : 0;
+        g.setTransform(dpr * cat.dir, 0, 0, dpr, dpr * cat.x, dpr * L.floorY);
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        // the tail: a curve from the back of the body
+        let tx = -len * 0.44;
+        let ty = by + ht * 0.15;
+        const step = (p.tl * s) / 8;
+        xsT[0] = tx;
+        ysT[0] = ty;
+        const wag = 0.18 * Math.sin(t * (cat.mode === 'walk' ? 3 : 0.9)) + (cat.purr > 0 ? 0.25 * Math.sin(t * 5) : 0);
+        for (let k = 1; k <= 8; k++) {
+          const a = p.t0 + (p.tc + wag) * (k / 8);
+          tx += Math.cos(a) * step;
+          ty = Math.min(-3 * s, ty + Math.sin(a) * step);
+          xsT[k] = tx;
+          ysT[k] = ty;
+        }
+        const tailFront = p.tc < -1.5;
+        const drawTail = () => {
+          g.strokeStyle = FUR;
+          g.lineWidth = 8 * s;
+          g.beginPath();
+          g.moveTo(xsT[0], ysT[0]);
+          for (let k = 1; k <= 8; k++) g.lineTo(xsT[k], ysT[k]);
+          g.stroke();
+          g.strokeStyle = FUR_DARK;
+          g.beginPath();
+          g.moveTo(xsT[6], ysT[6]);
+          g.lineTo(xsT[7], ysT[7]);
+          g.lineTo(xsT[8], ysT[8]);
+          g.stroke();
+        };
+        if (!tailFront) drawTail();
+        // legs
+        const fx = len * 0.28;
+        const bx = -len * 0.3;
+        const legTop = by + ht * 0.2;
+        const leg = (x, ph, col) => {
+          const sw = Math.sin(cat.phase + ph) * 7 * s * walking;
+          const up = Math.max(0, Math.cos(cat.phase + ph)) * 4 * s * walking;
+          g.strokeStyle = col;
+          g.lineWidth = 7 * s;
+          g.beginPath();
+          g.moveTo(x, legTop);
+          g.lineTo(x + sw, -3.5 * s - up);
+          g.stroke();
+        };
+        if (p.lift > 0.05) {
+          leg(fx + 5 * s, Math.PI, FUR_DARK);
+          leg(bx + 5 * s, 0, FUR_DARK);
+        }
+        // the body
+        g.fillStyle = FUR;
+        g.beginPath();
+        g.ellipse(0, by, len / 2, ht / 2, p.tilt, 0, TAU);
+        g.fill();
+        g.save();
+        g.clip();
+        g.fillStyle = FUR_LIGHT;
+        g.beginPath();
+        g.ellipse(len * 0.24, by + ht * 0.3, len * 0.22, ht * 0.32, p.tilt, 0, TAU);
+        g.fill();
+        g.strokeStyle = FUR_DARK;
+        g.lineWidth = 4.5 * s;
+        g.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const x = -len * 0.34 + i * len * 0.15;
+          g.moveTo(x, by - ht * 0.55);
+          g.lineTo(x + 4 * s, by - ht * 0.1);
+        }
+        g.stroke();
+        g.restore();
+        if (p.lift > 0.05) {
+          leg(fx, 0, FUR);
+          leg(bx, Math.PI, FUR);
+        }
+        if (tailFront) drawTail();
+        // front paws, stretched out on the stone
+        if (p.paws > 0.05) {
+          g.fillStyle = FUR;
+          g.beginPath();
+          g.ellipse(len * 0.42 + p.paws * 9 * s, -4 * s, 9 * s, 4.5 * s, 0, 0, TAU);
+          g.fill();
+          g.fillStyle = FUR_LIGHT;
+          g.beginPath();
+          g.ellipse(len * 0.42 + p.paws * 9 * s + 5 * s, -3.5 * s, 4 * s, 3 * s, 0, 0, TAU);
+          g.fill();
+        }
+        // the head
+        const lift = Math.min(1, cat.purr) * 5 * s;
+        const hx = len / 2 - 4 * s + p.hx * s;
+        const hy = by - ht * 0.3 + p.hy * s - lift;
+        g.fillStyle = FUR;
+        g.beginPath();
+        g.moveTo(hx - 13 * s, hy - 6 * s);
+        g.lineTo(hx - 9 * s, hy - 25 * s);
+        g.lineTo(hx - 1 * s, hy - 13 * s);
+        g.moveTo(hx + 1 * s, hy - 14 * s);
+        g.lineTo(hx + 11 * s, hy - 24 * s);
+        g.lineTo(hx + 14 * s, hy - 6 * s);
+        g.fill();
+        g.beginPath();
+        g.arc(hx, hy, 16 * s, 0, TAU);
+        g.fill();
+        g.fillStyle = '#e9a58a';
+        g.beginPath();
+        g.moveTo(hx - 9 * s, hy - 11 * s);
+        g.lineTo(hx - 8.5 * s, hy - 20 * s);
+        g.lineTo(hx - 4 * s, hy - 13 * s);
+        g.moveTo(hx + 4 * s, hy - 14 * s);
+        g.lineTo(hx + 10 * s, hy - 19.5 * s);
+        g.lineTo(hx + 11 * s, hy - 10 * s);
+        g.fill();
+        g.fillStyle = FUR_DARK;
+        g.fillRect(hx - 4 * s, hy - 15 * s, 2.5 * s, 6 * s);
+        g.fillRect(hx + 1 * s, hy - 15.5 * s, 2.5 * s, 6 * s);
+        g.fillStyle = FUR_LIGHT;
+        g.beginPath();
+        g.ellipse(hx + 8 * s, hy + 5 * s, 8.5 * s, 6 * s, 0, 0, TAU);
+        g.fill();
+        if (cat.yawn > 0) {
+          g.fillStyle = '#9a3d42';
+          g.beginPath();
+          g.ellipse(hx + 11 * s, hy + 8 * s, 4 * s, 4 * s * Math.sin(Math.PI * Math.min(1, cat.yawn / 1.2)), 0, 0, TAU);
+          g.fill();
+        }
+        g.fillStyle = '#d77f7f';
+        g.beginPath();
+        g.moveTo(hx + 13 * s, hy - 0.5 * s);
+        g.lineTo(hx + 17.5 * s, hy - 0.5 * s);
+        g.lineTo(hx + 15.5 * s, hy + 2.5 * s);
+        g.fill();
+        // the eye: open when it is up and about, a happy arc when it purrs
+        const awake = cat.wake > 0 || cat.mode === 'walk' || cat.mode === 'rise';
+        const ex = hx + 6 * s;
+        const ey = hy - 3 * s;
+        if (awake && cat.purr <= 0.5) {
+          g.fillStyle = '#a3c65a';
+          g.beginPath();
+          g.ellipse(ex, ey, 3.3 * s, 3.9 * s, 0, 0, TAU);
+          g.fill();
+          g.fillStyle = '#2a2418';
+          g.fillRect(ex - 0.7 * s, ey - 3.2 * s, 1.4 * s, 6.4 * s);
+        } else {
+          g.strokeStyle = '#3a2a20';
+          g.lineWidth = 1.6 * s;
+          g.beginPath();
+          if (cat.purr > 0) g.arc(ex, ey + 2.5 * s, 3.6 * s, Math.PI + 0.35, TAU - 0.35);
+          else g.arc(ex, ey - 1.5 * s, 3.6 * s, 0.35, Math.PI - 0.35);
+          g.stroke();
+        }
+        g.strokeStyle = '#f6ead6';
+        g.lineWidth = s;
+        g.beginPath();
+        g.moveTo(hx + 13 * s, hy + 5 * s);
+        g.lineTo(hx + 28 * s, hy + 2 * s);
+        g.moveTo(hx + 13 * s, hy + 7 * s);
+        g.lineTo(hx + 28 * s, hy + 9 * s);
+        g.stroke();
+        if (cat.purr > 0) {
+          // a purr, drawn as two small ripples by its throat
+          g.globalAlpha = Math.min(1, cat.purr) * (0.55 + 0.35 * Math.sin(t * 14));
+          g.strokeStyle = '#f6ead6';
+          g.lineWidth = 1.6 * s;
+          g.beginPath();
+          g.arc(hx + 18 * s, hy + 14 * s, 5 * s, -0.7, 0.7);
+          g.moveTo(hx + 18 * s + Math.cos(-0.7) * 9 * s, hy + 14 * s + Math.sin(-0.7) * 9 * s);
+          g.arc(hx + 18 * s, hy + 14 * s, 9 * s, -0.7, 0.7);
+          g.stroke();
+          g.globalAlpha = 1;
+        }
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // ------------------------------------------------------ the window --
+
+      const SNOW = 28;
+      const RAIN = 34;
+      const wx = new Float32Array(Math.max(SNOW, RAIN));
+      const wy = new Float32Array(Math.max(SNOW, RAIN));
+      for (let i = 0; i < wx.length; i++) {
+        wx[i] = Math.random();
+        wy[i] = Math.random();
+      }
+      let skyAt = -99;
+
+      /** The view out of the window: sky by the real time of day, hills, a village and its mosque. */
+      function paintSky() {
+        const light = daylight(hourNow());
+        const weather = weatherNow();
+        const month = new Date().getMonth();
+        const winter = month === 11 || month <= 1 || weather === 'snow';
+        L.weather = weather;
+        L.skyLight = light;
+        const key = `${Math.round(light * 16)}|${weather}|${winter}`;
+        if (key === L.skyKey) return;
+        L.skyKey = key;
+        const s = L.s;
+        const G2 = L.glass;
+        const w = G2.x1 - G2.x0;
+        const h = G2.y1 - G2.top;
+        if (!L.sky) L.sky = canvas(w * dpr, h * dpr);
+        const q = L.sky.getContext('2d');
+        q.setTransform(1, 0, 0, 1, 0, 0);
+        q.clearRect(0, 0, L.sky.width, L.sky.height);
+        q.save();
+        // only the arch of the glass
+        q.setTransform(dpr, 0, 0, dpr, -dpr * G2.x0, -dpr * G2.top);
+        q.clip(G2.path);
+        q.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const over = weather !== 'clear';
+        const NIGHT = over ? ['#141a26', '#192030', '#1e2638', '#232c40'] : ['#0d1530', '#121c3c', '#182446', '#1e2c52'];
+        const TWI = over ? ['#3a4152', '#585a68', '#76707a', '#8d8188'] : ['#27325e', '#5a4c7a', '#b0607a', '#e8925c'];
+        const DAY = over ? ['#9aa6b2', '#a8b3be', '#b6c0c9', '#c4ccd3'] : ['#6fa9d8', '#86b8e0', '#9ec8e8', '#b8d8ef'];
+        const band = (i) => (light < 0.5 ? mixHex(NIGHT[i], TWI[i], light * 2) : mixHex(TWI[i], DAY[i], (light - 0.5) * 2));
+        const horizon = h * 0.68;
+        for (let i = 0; i < 4; i++) {
+          q.fillStyle = band(i);
+          q.fillRect(0, (horizon * i) / 4, w, horizon / 4 + 1);
+        }
+        q.fillRect(0, horizon, w, h - horizon);
+        const r = rng(77);
+        if (!over && light < 0.3) {
+          q.fillStyle = '#e8ecf6';
+          for (let i = 0; i < 16; i++) {
+            const sz = (r() < 0.3 ? 2 : 1.3) * s;
+            q.fillRect(r() * w, r() * horizon * 0.85, sz, sz);
+          }
+          const mx = w * 0.3;
+          const my = h * 0.2;
+          const mr = 10 * s;
+          q.fillStyle = '#f1ead2';
+          q.beginPath();
+          q.arc(mx, my, mr, 0, TAU);
+          q.fill();
+          q.fillStyle = band(0);
+          q.beginPath();
+          q.arc(mx + mr * 0.45, my - mr * 0.2, mr * 0.86, 0, TAU);
+          q.fill();
+        } else if (!over && light > 0.55) {
+          const cloud = (x, y, k) => {
+            q.fillStyle = '#f5f8fb';
+            for (const [dx, dy, rr] of [[-10, 2, 7], [0, -2, 9], [11, 1, 7], [4, 4, 7]]) {
+              q.beginPath();
+              q.arc(x + dx * k * s, y + dy * k * s, rr * k * s, 0, TAU);
+              q.fill();
+            }
+            q.fillStyle = '#dce6ee';
+            q.fillRect(x - 17 * k * s, y + 4 * k * s, 34 * k * s, 4 * k * s);
+          };
+          cloud(w * 0.28, h * 0.2, 1);
+          cloud(w * 0.74, h * 0.36, 0.75);
+        } else if (over) {
+          q.fillStyle = light < 0.5 ? mixHex('#10151f', '#4a4f5c', light * 2) : mixHex('#4a4f5c', '#8b96a2', (light - 0.5) * 2);
+          for (const [x, y, rr] of [[0.1, 0.12, 16], [0.35, 0.08, 18], [0.62, 0.13, 15], [0.9, 0.09, 17]]) {
+            q.beginPath();
+            q.arc(w * x, h * y, rr * s, 0, TAU);
+            q.fill();
+          }
+          q.fillRect(0, 0, w, h * 0.1);
+        }
+        // hills, white in winter
+        const far = winter ? mixHex('#4a5670', '#dfe7ee', light) : mixHex('#1a2236', '#6d8fa0', light);
+        const near = winter ? mixHex('#3c465c', '#f2f5f8', light) : mixHex('#141b2b', '#4f7a5a', light);
+        q.fillStyle = far;
+        q.beginPath();
+        q.moveTo(0, h);
+        for (let x = 0; x <= w; x += 4 * s) q.lineTo(x, horizon - 6 * s - 8 * s * Math.sin(x / (w * 0.3) + 1) - 4 * s * Math.sin(x / (w * 0.11)));
+        q.lineTo(w, h);
+        q.fill();
+        const hill = (x) => horizon + 14 * s - 9 * s * Math.sin(x / (w * 0.42) + 0.4);
+        q.fillStyle = near;
+        q.beginPath();
+        q.moveTo(0, h);
+        for (let x = 0; x <= w; x += 4 * s) q.lineTo(x, hill(x));
+        q.lineTo(w, h);
+        q.fill();
+        // the village: little houses, a mosque and its minaret
+        const wall = mixHex('#2a3142', '#e4dccd', light);
+        const roof = mixHex('#2b2630', '#8f3f2c', light);
+        const lead = mixHex('#2e3542', '#8fa3b5', light);
+        const lit = light < 0.35;
+        const snowCap = mixHex('#8a93a8', '#f6f8fa', light);
+        const house = (x, k) => {
+          const y = hill(x) + 2 * s;
+          const hw = 9 * k * s;
+          const hh = 9 * k * s;
+          q.fillStyle = wall;
+          q.fillRect(x - hw, y - hh, hw * 2, hh + 3 * s);
+          q.fillStyle = winter ? snowCap : roof;
+          q.beginPath();
+          q.moveTo(x - hw - 2 * s, y - hh);
+          q.lineTo(x, y - hh - 7 * k * s);
+          q.lineTo(x + hw + 2 * s, y - hh);
+          q.closePath();
+          q.fill();
+          q.fillStyle = lit ? '#f0c062' : mixHex('#20242e', '#5d6b78', light);
+          q.fillRect(x - 4 * s, y - hh + 3 * s, 3 * s, 3 * s);
+          q.fillRect(x + 2 * s, y - hh + 3 * s, 3 * s, 3 * s);
+        };
+        house(w * 0.12, 1);
+        house(w * 0.68, 0.9);
+        house(w * 0.88, 1.1);
+        const mx = w * 0.4;
+        const my = hill(mx) + 2 * s;
+        q.fillStyle = wall;
+        q.fillRect(mx - 13 * s, my - 11 * s, 26 * s, 14 * s);
+        q.fillStyle = winter ? snowCap : lead;
+        q.beginPath();
+        q.arc(mx, my - 11 * s, 9 * s, Math.PI, TAU);
+        q.fill();
+        const nx = mx + 19 * s;
+        q.fillStyle = wall;
+        q.fillRect(nx - 2.5 * s, my - 46 * s, 5 * s, 49 * s);
+        q.fillRect(nx - 4.5 * s, my - 34 * s, 9 * s, 2.5 * s);
+        q.fillStyle = winter ? snowCap : lead;
+        q.beginPath();
+        q.moveTo(nx - 3.5 * s, my - 46 * s);
+        q.lineTo(nx, my - 60 * s);
+        q.lineTo(nx + 3.5 * s, my - 46 * s);
+        q.closePath();
+        q.fill();
+        q.fillStyle = lit ? '#f0c062' : wall;
+        q.fillRect(mx - 9 * s, my - 6 * s, 3 * s, 4 * s);
+        q.fillRect(mx + 6 * s, my - 6 * s, 3 * s, 4 * s);
+        q.restore();
+      }
+
+      function drawWindow(dt) {
+        if (t - skyAt > 10) {
+          skyAt = t;
+          paintSky();
+        }
+        const s = L.s;
+        const G2 = L.glass;
+        const w = G2.x1 - G2.x0;
+        const h = G2.y1 - G2.top;
+        g.drawImage(L.sky, G2.x0, G2.top, w, h);
+        if (L.weather !== 'clear') {
+          g.save();
+          g.clip(G2.path);
+          if (L.weather === 'snow') {
+            g.fillStyle = L.skyLight < 0.4 ? '#c9d3e6' : '#f6f8fb';
+            for (let i = 0; i < SNOW; i++) {
+              wy[i] += (dt * (0.08 + (i % 3) * 0.03)) / (h / (100 * s));
+              wx[i] += Math.sin(t * 0.8 + i) * 0.04 * dt;
+              if (wy[i] > 1) {
+                wy[i] -= 1;
+                wx[i] = Math.random();
+              }
+              const sz = (i % 3 === 0 ? 3 : 2) * s;
+              g.fillRect(G2.x0 + (((wx[i] % 1) + 1) % 1) * w, G2.top + wy[i] * h, sz, sz);
+            }
+          } else {
+            g.strokeStyle = 'rgba(196, 210, 228, 0.7)';
+            g.lineWidth = 1.2 * s;
+            g.beginPath();
+            for (let i = 0; i < RAIN; i++) {
+              wy[i] += (dt * 2.6) / (h / (100 * s));
+              if (wy[i] > 1) {
+                wy[i] -= 1;
+                wx[i] = Math.random();
+              }
+              const x = G2.x0 + wx[i] * w;
+              const y = G2.top + wy[i] * h;
+              g.moveTo(x, y);
+              g.lineTo(x - 2 * s, y + 9 * s);
+            }
+            g.stroke();
+          }
+          g.restore();
+        }
+        const F = L.winFrame;
+        g.drawImage(F.c, F.x, F.y, F.w, F.h);
+      }
+
+      // -------------------------------------------- words on the screen --
+
+      let bannerT = 0;
+      let bannerA = '';
+      let bannerB = '';
+      const bannerQ = [];
+      function banner(a, b) {
+        if (bannerT > 0.6) bannerQ.push([a, b]);
+        else {
+          bannerA = a;
+          bannerB = b;
+          bannerT = 5;
+        }
+      }
+      function drawBanner(dt) {
+        if (bannerT <= 0 && bannerQ.length) {
+          [bannerA, bannerB] = bannerQ.shift();
+          bannerT = 5;
+        }
+        if (bannerT <= 0) return;
+        bannerT -= dt;
+        const s = L.s;
+        g.font = L.titleFont;
+        const w1 = g.measureText(bannerA).width;
+        g.font = L.subFont;
+        const w2 = g.measureText(bannerB).width;
+        const w = Math.max(w1, w2) + 56 * s;
+        const h = 76 * s;
+        const x = (W - w) / 2;
+        const y = 92 * s;
+        g.globalAlpha = clamp(Math.min(bannerT / 0.5, (5 - bannerT) / 0.3), 0, 1);
+        roundRect(g, x, y, w, h, 16 * s);
+        g.fillStyle = '#f4ead9';
+        g.fill();
+        g.textAlign = 'center';
+        g.textBaseline = 'alphabetic';
+        g.fillStyle = '#3a2a20';
+        g.font = L.titleFont;
+        g.fillText(bannerA, W / 2, y + 32 * s);
+        g.fillStyle = '#6b5444';
+        g.font = L.subFont;
+        g.fillText(bannerB, W / 2, y + 58 * s);
+        g.globalAlpha = 1;
+      }
+
+      let noteT = 0;
+      let noteText = '';
+      function note(text) {
+        noteText = text;
+        noteT = 2.2;
+      }
+
+      /** First visits: how to play, where the clock usually is. The clock otherwise. */
+      let hintLife = hearth.visits <= 3 ? 11 : 0;
+      function drawWords(dt) {
+        const s = L.s;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        if (hintLife > 0) {
+          hintLife -= dt;
+          g.globalAlpha = clamp(Math.min((11 - hintLife) / 0.6, hintLife / 0.8), 0, 1);
+          g.font = L.smallFont;
+          g.fillStyle = '#e0bd94';
+          g.fillText('Drag a log onto the fire  ·  tap the pan or the džezva  ·  pet the cat', L.cx, L.clockY);
+          g.globalAlpha = 1;
+        } else {
+          const sec = Math.floor(Date.now() / 1000);
+          if (sec !== clockAt) {
+            clockAt = sec;
+            const d = new Date();
+            clockText = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          }
+          g.font = L.clockFont;
+          g.fillStyle = '#b8916c';
+          g.fillText(clockText, L.cx, L.clockY);
+        }
+        // above the basket: a nudge when the fire is low, or a short note
+        const bx = L.basketAt.x;
+        const by = L.basketAt.y - 136 * s;
+        g.font = L.smallFont;
+        g.fillStyle = '#f0d6b0';
+        if (noteT > 0) {
+          noteT -= dt;
+          g.globalAlpha = clamp(noteT / 0.4, 0, 1);
+          g.fillText(noteText, bx, by);
+        } else if (lvl < 0.34 && !drag && !toss.on) {
+          g.globalAlpha = 0.6 + 0.3 * Math.sin(t * 2.2);
+          g.fillText('Add a log', bx, by);
+        }
+        g.globalAlpha = 1;
+      }
+
+      // -------------------------------------------------- sounds of home --
+
+      /** A log landing on the fire. */
+      function thump() {
+        if (sound.muted()) return;
+        sound.noise({ dur: 0.22, vol: 0.22, type: 'lowpass', freq: 140, q: 0.8, attack: 0.003 });
+        sound.noise({ dur: 0.06, vol: 0.07, type: 'bandpass', freq: 700, q: 1, attack: 0.002 });
+        crackle(true);
+      }
+      function nutPop() {
+        if (sound.muted()) return;
+        sound.noise({ dur: 0.035, vol: 0.13, type: 'bandpass', freq: rnd(1400, 2400), q: 2, attack: 0.001, pan: -0.25 });
+        sound.noise({ dur: 0.05, vol: 0.05, type: 'lowpass', freq: 420, q: 0.7, attack: 0.002, pan: -0.25 });
+      }
+      function crunch() {
+        if (sound.muted()) return;
+        sound.noise({ dur: 0.05, vol: 0.07, type: 'highpass', freq: 2400, q: 0.7, attack: 0.002, pan: -0.2 });
+        sound.noise({ dur: 0.04, vol: 0.05, type: 'bandpass', freq: 900, q: 1.2, attack: 0.002, when: 0.05, pan: -0.2 });
+      }
+      function bubble() {
+        if (sound.muted()) return;
+        sound.noise({ dur: rnd(0.03, 0.06), vol: rnd(0.02, 0.04), type: 'bandpass', freq: rnd(300, 700), q: 3, attack: 0.004, pan: 0.15 });
+      }
+      function readyChime() {
+        if (sound.muted()) return;
+        sound.chime(784, { vol: 0.07, dur: 1.2 });
+        sound.chime(1175, { vol: 0.045, dur: 1, when: 0.13 });
+      }
+      function hiss() {
+        if (sound.muted()) return;
+        sound.noise({ dur: 1.4, vol: 0.07, type: 'highpass', freq: 3200, q: 0.6, attack: 0.05, pan: 0.15 });
+      }
+      function clink() {
+        if (sound.muted()) return;
+        sound.tone({ freq: 1760, dur: 0.18, vol: 0.04, echo: 0.1 });
+        sound.tone({ freq: 2637, dur: 0.12, vol: 0.02, echo: 0.1, when: 0.01 });
+      }
+
+      /** A purr: low rumble pulsing about 24 times a second, on this app's bus. */
+      function purr(sec) {
+        if (sound.muted() || disposed) return;
+        const ac = ensureBus();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const src = ac.createBufferSource();
+        src.buffer = brown;
+        src.loop = true;
+        const lp = ac.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 230;
+        const am = ac.createGain();
+        am.gain.value = 0.5;
+        const lfo = ac.createOscillator();
+        lfo.frequency.value = 24;
+        const depth = ac.createGain();
+        depth.gain.value = 0.5;
+        lfo.connect(depth);
+        depth.connect(am.gain);
+        const env = ac.createGain();
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.exponentialRampToValueAtTime(0.32, now + 0.4);
+        env.gain.setValueAtTime(0.32, now + sec - 0.7);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + sec);
+        src.connect(lp);
+        lp.connect(am);
+        am.connect(env);
+        env.connect(bus);
+        src.start(now, Math.random() * 2);
+        lfo.start(now);
+        src.stop(now + sec + 0.05);
+        lfo.stop(now + sec + 0.05);
+        track(src, [src, lp, am, lfo, depth, env]);
+      }
+
+      let laidOut = false;
+      function onLayout() {
+        skyAt = -99;
+        if (!laidOut) {
+          laidOut = true;
+          lvl = fireTarget();
+          if (loaded.away > 600 && lvl < 0.05) banner('The fire burned down', 'Drag a log from the basket to bring it back.');
+        }
+        placeCat();
+      }
+
       // ---------------------------------------------------------- frame --
 
       const xs = new Float32Array(12);
@@ -1212,7 +2903,7 @@
         const N = 7;
         const flick = 0.72 + 0.3 * noise(t * 1.8 * T.speed + T.seed) + 0.12 * noise(t * 4.6 + T.seed2);
         const lick = Math.max(0, noise(t * 0.55 * T.speed + T.seed2));
-        const h = T.h * hMul * (flick + lick * lick * 0.9 * T.reach);
+        const h = T.h * hMul * (flick + lick * lick * 0.9 * T.reach) * (1 - T.edge * edgeCut);
         const hw = T.hw * wMul * (0.88 + 0.14 * noise(t * 1.6 + T.seed));
         const bx = T.bx + 8 * L.s * noise(t * 0.23 + T.seed);
         const skew = 0.35 * noise(t * 0.9 + T.seed2 + 50);
@@ -1274,52 +2965,51 @@
         g.fill();
       }
 
-      function drawLog(lg, hotA) {
-        const c = Math.cos(lg.a);
-        const sn = Math.sin(lg.a);
-        g.setTransform(dpr * c, dpr * sn, -dpr * sn, dpr * c, dpr * lg.x, dpr * lg.y);
-        g.drawImage(lg.body, -lg.cw / 2, -lg.ch / 2, lg.cw, lg.ch);
-        g.globalAlpha = hotA;
-        g.drawImage(lg.cracks, -lg.cw / 2, -lg.ch / 2, lg.cw, lg.ch);
-        g.globalAlpha = 1;
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
+      let roarAt = 0;
 
       function frame(dt) {
         t += dt;
         flare *= Math.exp(-dt / 1.1);
         pop *= Math.exp(-dt / 0.25);
         const s = L.s;
+        updateHearth(dt);
+        const glow = Math.max(lvl, hearth.embers * 0.3);
+        edgeCut = (1 - lvl) * 0.8;
 
-        // how alive the fire is right now
+        // how alive the fire is right now, and how big
         const slow = noise(t * 0.19 + 3);
-        const intensity = clamp(0.6 + 0.2 * slow + 0.08 * noise(t * 1.3 + 5) + 0.05 * noise(t * 4.7 + 9) + 0.4 * flare + 0.1 * pop, 0.25, 1);
-        const hMul = 0.94 + 0.12 * slow + 0.6 * flare + 0.08 * pop;
-        const wMul = 1 + 0.2 * flare;
+        const size = 0.22 + 0.78 * Math.pow(lvl, 0.8);
+        const intensity = clamp((0.6 + 0.2 * slow + 0.08 * noise(t * 1.3 + 5) + 0.05 * noise(t * 4.7 + 9)) * (0.3 + 0.7 * glow) + 0.4 * flare + 0.1 * pop, 0.1, 1);
+        const hMul = (0.94 + 0.12 * slow) * size + 0.6 * flare * (0.4 + 0.6 * glow) + 0.08 * pop;
+        const wMul = 0.4 + 0.6 * size + 0.2 * flare;
         const lean = 0.07 * noise(t * 0.15 + 40);
 
-        // ambient crackles and pops (and their sparks)
-        if (Math.random() < dt * 2.4) crackle(Math.random() < 0.15);
-        if (Math.random() < dt * 0.22) {
+        // ambient crackles and pops (and their sparks), fewer as the fire burns low
+        if (Math.random() < dt * 2.4 * (0.2 + 0.8 * lvl)) crackle(Math.random() < 0.15);
+        if (Math.random() < dt * 0.22 * lvl) {
           popSound();
           const px = L.fireX + (Math.random() * 2 - 1) * 150 * s;
           pop = 1;
           const n = 3 + Math.floor(Math.random() * 6);
           for (let i = 0; i < n; i++) spawnSpark(px + (Math.random() - 0.5) * 20 * s, L.fireY - 10 * s, (150 + Math.random() * 120) * s, 1.0);
         }
-        nextSpark -= dt;
+        nextSpark -= dt * (0.2 + 0.8 * lvl);
         if (nextSpark <= 0) {
           nextSpark = 0.25 + Math.random() * 1.2;
           spawnSpark(L.fireX + (Math.random() * 2 - 1) * 150 * s, L.fireY - 20 * s - Math.random() * 40 * s, (60 + Math.random() * 70) * s, 0.7);
         }
         // a flame tip now and then tears off and rises on its own
-        if (tallest > 0 && Math.random() < dt * (2.2 + 4 * flare)) spawnWisp(tallestX, L.fireY - tallest * 0.92, (16 + Math.random() * 16) * s);
+        if (tallest > 0 && Math.random() < dt * (2.2 + 4 * flare) * size) spawnWisp(tallestX, L.fireY - tallest * 0.92, (16 + Math.random() * 16) * s * size);
         for (let i = 0; i < MAX_WISPS; i++) {
           const p = wisps[i];
           if (!p.on) continue;
           p.age += dt;
           if (p.age >= p.life) p.on = false;
           else p.y += p.vy * dt;
+        }
+        if (roar && (roarAt -= dt) <= 0) {
+          roarAt = 0.5;
+          roar.level.gain.setTargetAtTime(0.25 + 0.75 * lvl, roar.ac.currentTime, 0.8);
         }
 
         // the room, lit between low and high
@@ -1329,6 +3019,22 @@
         g.globalAlpha = intensity;
         g.drawImage(L.lit, 0, 0, W, H);
         g.globalAlpha = 1;
+
+        // the window, the log basket and the cat
+        drawWindow(dt);
+        const B = L.basket;
+        g.drawImage(B.c, L.basketAt.x - B.ax, L.basketAt.y - B.ay, B.w, B.h);
+        updateCat(dt);
+        drawCat();
+
+        // as the fire dies down, the room around it darkens
+        const dim = 0.5 * Math.pow(1 - glow, 1.3);
+        if (dim > 0.01) {
+          g.globalAlpha = dim;
+          g.fillStyle = '#0c0705';
+          g.fillRect(0, 0, W, H);
+          g.globalAlpha = 1;
+        }
 
         // the flames, in flat layers, behind the logs
         tallest = 0;
@@ -1341,19 +3047,27 @@
         g.restore();
 
         const hotA = clamp(0.7 + 0.3 * noise(t * 0.8 + 1) + 0.3 * flare + 0.2 * pop, 0.35, 1);
-        drawLog(L.logs[0], hotA * 0.85);
-        drawLog(L.logs[1], hotA);
-        drawLog(L.logs[2], hotA);
+        for (let i = 0; i < 3; i++) if (logs[i]) drawLogAt(i, logs[i], i === 0 ? hotA * 0.85 : hotA);
 
         // the embers breathe between dim and hot
         const C = L.coals;
         g.drawImage(C.dim, C.x, C.y, C.w, C.h);
-        g.globalAlpha = clamp(0.45 + 0.35 * noise(t * 0.4 + 7) + 0.25 * noise(t * 1.7 + 2) + 0.4 * flare, 0.15, 1);
+        g.globalAlpha = clamp((0.45 + 0.35 * noise(t * 0.4 + 7) + 0.25 * noise(t * 1.7 + 2) + 0.4 * flare) * (0.3 + 0.7 * Math.max(lvl, hearth.embers * 0.75)), 0.1, 1);
         g.drawImage(C.hot, C.x, C.y, C.w, C.h);
         g.globalAlpha = 1;
 
         const I = L.irons;
         g.drawImage(I.c, I.x, I.y, I.w, I.h);
+
+        // the tray, the pan and the džezva: on the hearth (dimmed with the room) or on the fire
+        updatePan(dt);
+        updateDz(dt);
+        drawTray(dim);
+        const PP = panPos();
+        drawPan(PP, pan.at === 'rest' && pan.mv >= 1 ? dim : 0);
+        const DP = dzPos();
+        drawDz(DP, dz.at === 'rest' && dz.mv >= 1 ? dim : 0);
+        drawPuffs(dt);
 
         // sparks: small crisp squares, yellow cooling to red
         for (let i = 0; i < MAX_SPARKS; i++) {
@@ -1368,9 +3082,9 @@
           }
           p.vy -= 26 * s * dt;
           p.vx += noise(p.y * 0.02 / s + p.seed + t * 0.7) * 160 * s * dt;
-          const drag = Math.exp(-dt * 0.9);
-          p.vx *= drag;
-          p.vy *= drag;
+          const drag2 = Math.exp(-dt * 0.9);
+          p.vx *= drag2;
+          p.vy *= drag2;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
           const k = p.age / p.life;
@@ -1379,24 +3093,30 @@
           g.fillRect(p.x - sz / 2, p.y - sz / 2, sz, sz);
         }
 
-        // a calm clock on the hearth
-        const sec = Math.floor(Date.now() / 1000);
-        if (sec !== clockAt) {
-          clockAt = sec;
-          const d = new Date();
-          clockText = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        // a log in the hand, or on its way back to the basket
+        if (drag) drawHeldLog(drag.x, drag.y);
+        if (toss.on) {
+          toss.k += dt / 0.45;
+          if (toss.k >= 1) toss.on = false;
+          else {
+            const k = ease(toss.k);
+            drawHeldLog(toss.x + (L.basketAt.x - toss.x) * k, toss.y + (L.basketAt.y - 90 * s - toss.y) * k - Math.sin(Math.PI * k) * 30 * s);
+          }
         }
-        g.font = L.clockFont;
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillStyle = '#b8916c';
-        g.fillText(clockText, L.cx, L.clockY);
+
+        drawWords(dt);
+        drawBanner(dt);
+        saveAt += dt;
+        if (saveAt > 15) {
+          saveAt = 0;
+          save();
+        }
       }
 
       function loop(now) {
         raf = requestAnimationFrame(loop);
         if (now - lastDraw < FRAME_MS) return;
-        const dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 1 / 30;
+        const dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 1 / 60;
         lastDraw = now;
         lastNow = now;
         if (L) frame(dt);
@@ -1418,22 +3138,129 @@
 
       // ---------------------------------------------------------- input --
 
-      function onDown(e) {
-        if (!L) return;
-        const rect = el.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        sound.unlock();
-        startRoar();
-        flare = Math.min(1.6, flare + 1);
+      let down = null;
+
+      function local(e) {
+        const r = el.getBoundingClientRect();
+        return [e.clientX - r.left, e.clientY - r.top];
+      }
+      const inBox = (x, y, x0, x1, y0, y1) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+      function inBasket(x, y) {
+        const s = L.s;
+        return inBox(x, y, L.basketAt.x - 84 * s, L.basketAt.x + 84 * s, L.basketAt.y - 120 * s, L.basketAt.y + 8 * s);
+      }
+      function inFire(x, y) {
+        const s = L.s;
+        return inBox(x, y, L.left + 10 * s, L.right - 10 * s, L.archTop, L.bottom + 14 * s);
+      }
+      function onPan(x, y) {
+        const P = panPos();
+        const s = L.s;
+        return inBox(x, y, P.x - 62 * s, P.x + 58 * s, P.y - 26 * s, P.y + 24 * s);
+      }
+      function onDz(x, y) {
+        const P = dzPos();
+        const s = L.s;
+        return inBox(x, y, P.x - 30 * s, P.x + 30 * s, P.y - 64 * s, P.y + 6 * s);
+      }
+      function onCup(x, y) {
+        const s = L.s;
+        return inBox(x, y, L.trayAt.x - 44 * s, L.trayAt.x + 44 * s, L.trayAt.y - 50 * s, L.trayAt.y + 8 * s);
+      }
+      function onCat(x, y) {
+        const b = catBox();
+        return inBox(x, y, b.x0, b.x1, b.y0, b.y1);
+      }
+
+      /** Stoking: a flare, a burst of sparks and a whoosh; the logs burn a touch faster for it. */
+      function poke(x) {
+        const glow = Math.max(lvl, hearth.embers * 0.3);
+        flare = Math.min(1.6, flare + 0.4 + 0.6 * glow);
         const fx = clamp(x, L.fireX - 170 * L.s, L.fireX + 170 * L.s);
-        burst(fx, 30, 1.35);
-        burst(L.fireX, 14, 1.1);
+        burst(fx, Math.round(8 + 22 * glow), 1.35);
+        burst(L.fireX, Math.round(4 + 10 * glow), 1.1);
         whoosh();
+        for (const lg of logs) if (lg) lg.burn = Math.min(0.999, lg.burn + 0.004);
+      }
+
+      function tap(x, y) {
+        if (onCup(x, y) && tapCup()) return;
+        if (onPan(x, y)) return tapPan();
+        if (onDz(x, y)) return tapDz();
+        if (onCat(x, y)) return tapCat();
+        if (inBasket(x, y)) {
+          if (!addLog(L.basketAt.x - 10 * L.s, L.basketAt.y - 100 * L.s)) note('The fire is full');
+          return;
+        }
+        poke(x);
+      }
+
+      function onDown(e) {
+        if (!L || down) return;
+        const [x, y] = local(e);
+        down = { id: e.pointerId, x, y, basket: inBasket(x, y), moved: false };
+        try {
+          sound.unlock();
+          startRoar();
+        } catch {
+          /* no sound this time; the touch still counts */
+        }
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch {
+          /* not capturable: moves still arrive while over the scene */
+        }
+      }
+
+      function onMove(e) {
+        if (!down || e.pointerId !== down.id || !L) return;
+        const [x, y] = local(e);
+        if (!down.moved && Math.hypot(x - down.x, y - down.y) > 10 * L.s) down.moved = true;
+        if (down.moved && down.basket) {
+          if (!drag) drag = { x, y };
+          drag.x = x;
+          drag.y = y;
+        }
+      }
+
+      function sendBack(x, y) {
+        toss.on = true;
+        toss.x = x;
+        toss.y = y;
+        toss.k = 0;
+      }
+
+      function onUp(e) {
+        if (!down || e.pointerId !== down.id || !L) return;
+        const [x, y] = local(e);
+        const d = down;
+        down = null;
+        if (drag) {
+          const held = drag;
+          drag = null;
+          if (inFire(x, y) && addLog(x, y)) return;
+          if (inFire(x, y)) note('The fire is full');
+          sendBack(held.x, held.y);
+          return;
+        }
+        if (!d.moved) tap(x, y);
+        else if (inFire(d.x, d.y)) poke(x); // stirring the fire
+      }
+
+      function onCancel(e) {
+        if (!down || e.pointerId !== down.id) return;
+        down = null;
+        if (drag) {
+          sendBack(drag.x, drag.y);
+          drag = null;
+        }
       }
 
       function onVisibility() {
-        if (document.hidden) stop();
-        else start();
+        if (document.hidden) {
+          stop();
+          save();
+        } else start();
       }
 
       const offSound = sound.onChange((muted) => {
@@ -1442,15 +3269,29 @@
       });
 
       el.addEventListener('pointerdown', onDown);
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onUp);
+      el.addEventListener('pointercancel', onCancel);
       document.addEventListener('visibilitychange', onVisibility);
+      // many quick taps are play here, not the launcher's way out
+      ctx.setBusy(true);
+      if (window.__nnDebug) {
+        window.__nnDebug.fireplace = { hearth, logs, pan, dz, cup, cat, level: () => lvl, addLog: (x, y) => addLog(x, y), banner: () => (bannerT > 0 ? bannerA : '') };
+      }
 
       return () => {
         stop();
+        save();
         silence();
         offSound();
+        ctx.setBusy(false);
         el.removeEventListener('pointerdown', onDown);
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerup', onUp);
+        el.removeEventListener('pointercancel', onCancel);
         document.removeEventListener('visibilitychange', onVisibility);
         fit.dispose();
+        if (window.__nnDebug) delete window.__nnDebug.fireplace;
         L = null;
       };
     },

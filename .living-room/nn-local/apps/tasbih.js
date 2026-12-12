@@ -557,12 +557,33 @@
         sound.tone({ freq: 1050 + lift * 0.5, type: 'sine', dur: 0.06, vol: 0.06, attack: 0.001, echo: 0.04 });
         sound.noise({ dur: 0.028, vol: 0.1, type: 'bandpass', freq: 2500 + lift, q: 3, attack: 0.001, when: 0.1 });
       }
-      const setChime = () => sound.arp([0, 2, 4], { root: 72, gap: 0.13, vol: 0.13, dur: 1.3 });
-      const roundChime = () => sound.chime(sound.penta(4, 72), { vol: 0.12, dur: 1.1 });
+      // No bells and no notes here: only beads and wood.
+
+      /** Beads sliding together along the string: clicks that come quicker and softer. Returns when it ends. */
+      function gather(n, { when = 0, vol = 0.4 } = {}) {
+        let t = when;
+        let gap = 0.085;
+        for (let i = 0; i < n; i++) {
+          const lift = Math.random() * 160 - i * 60;
+          const v = vol * (1 - i * 0.1);
+          sound.noise({ dur: 0.03, vol: v, type: 'bandpass', freq: 1600 + lift, q: 3.2, attack: 0.001, when: t });
+          sound.tone({ freq: 980 + lift * 0.5, type: 'sine', dur: 0.05, vol: v * 0.3, attack: 0.001, echo: 0.04, when: t });
+          t += gap;
+          gap *= 0.82;
+        }
+        return t;
+      }
+      /** The big bead where the string ends: a soft, low wooden knock. */
+      function knock(when = 0, vol = 0.3) {
+        sound.noise({ dur: 0.04, vol, type: 'bandpass', freq: 700, q: 4, attack: 0.001, when });
+        sound.tone({ freq: 330, type: 'sine', dur: 0.09, vol: vol * 0.5, attack: 0.002, echo: 0.06, when });
+      }
+      const setSound = () => knock(gather(5) + 0.04);
+      const roundSound = () => gather(3, { vol: 0.32 });
       function celebrate() {
-        sound.arp([0, 2, 4, 5, 7, 9, 10], { root: 67, gap: 0.11, vol: 0.14, dur: 1.5 });
-        sound.chime(sound.penta(0, 55), { vol: 0.12, dur: 2.4, when: 0.8 });
-        sound.chime(sound.penta(4, 67), { vol: 0.08, dur: 2.2, when: 0.8 });
+        const t = gather(6, { vol: 0.42 });
+        knock(t + 0.05, 0.32);
+        gather(4, { when: t + 0.55, vol: 0.25 });
       }
 
       // ------------------------------------------------------ counting --
@@ -601,7 +622,7 @@
           if (lit === 0) {
             bead = FREE_BEADS - 1;
             moveBead(bead, FREE_BEADS, FREE_BEADS);
-            roundChime();
+            roundSound();
             later(() => regather(0), 380);
           } else {
             bead = lit - 1;
@@ -619,7 +640,7 @@
               state.count = 0;
               finish();
             } else {
-              setChime();
+              setSound();
               hold = { n: set.n };
               state.set++;
               state.count = 0;
@@ -698,7 +719,8 @@
         e.preventDefault();
         if (!state.free) return;
         state.phrase = (state.phrase + step + FREE.length) % FREE.length;
-        sound.chime(sound.penta(state.phrase, 67), { vol: 0.08, dur: 0.6 });
+        sound.noise({ dur: 0.16, vol: 0.12, type: 'bandpass', freq: step > 0 ? 900 : 2200, sweep: step > 0 ? 2200 : 900, q: 0.8, attack: 0.05 });
+        gather(1, { when: 0.12, vol: 0.22 });
         persist();
         changePhrase();
         regather(0.23);
@@ -722,7 +744,7 @@
       on(resetBtn, 'pointerdown', (e) => {
         e.preventDefault();
         if (!armed) {
-          sound.tone({ freq: 660, dur: 0.18, vol: 0.08, echo: 0.1 });
+          knock(0, 0.25);
           bubble.style.opacity = '1';
           bubble.style.transform = 'translateY(0)';
           resetBtn.style.background = 'rgba(251, 113, 133, .18)';

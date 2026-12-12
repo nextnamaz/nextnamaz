@@ -1,11 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <!-- Hills behind the river -->
-  <path d="M3 74 C10 63 19 59 29 62 C39 55 55 54 67 59 C77 62 86 66 93 74 Z" fill="#a78bfa" opacity="0.5"/>
-  <!-- A rising gold sun that is also the play button -->
-  <circle cx="48" cy="27" r="17" fill="#fbbf24"/>
-  <path d="M42.5 18.5 L57.5 27 L42.5 35.5 Z" fill="#0b1430"/>
-  <!-- Stari Most: one steep stone arch -->
-  <path d="M6 76 L17 76 C22 59 33 50 48 50 C63 50 74 59 79 76 L90 76 L90 67 C79 51 65 43 48 43 C31 43 17 51 6 67 Z" fill="#f0f9ff"/>
-  <!-- The river -->
-  <path d="M10 85 q6.5 -4.5 13 0 t13 0 t13 0 t13 0 t13 0 t13 0" fill="none" stroke="#7dd3fc" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Bosnia from above: a drone films Mostar's Stari Most over the turquoise Neretva, with the old town, a minaret and the hills, under a rising sun that is also the play button. -->
+  <!-- the sun, also the play button -->
+  <circle cx="71" cy="22" r="15" fill="#f59e0b"/>
+  <circle cx="71" cy="22" r="12.6" fill="#fbbf24"/>
+  <path d="M66 14.5 L79.5 22 L66 29.5 Z" fill="#0b1430" stroke="#0b1430" stroke-width="1.6" stroke-linejoin="round"/>
+  <!-- the drone -->
+  <ellipse cx="11" cy="9.5" rx="7.5" ry="1.7" fill="#cbd5e1"/>
+  <ellipse cx="37" cy="9.5" rx="7.5" ry="1.7" fill="#cbd5e1"/>
+  <rect x="10" y="9.5" width="2" height="4" fill="#64748b"/>
+  <rect x="36" y="9.5" width="2" height="4" fill="#64748b"/>
+  <rect x="10" y="12.6" width="28" height="2.4" rx="1.2" fill="#64748b"/>
+  <rect x="17" y="10" width="14" height="8" rx="3.4" fill="#f1f5f9"/>
+  <path d="M17 14.5 H31 Q31 18 27.6 18 H20.4 Q17 18 17 14.5 Z" fill="#cbd5e1"/>
+  <circle cx="24" cy="20.4" r="2.6" fill="#1e293b"/>
+  <circle cx="23.2" cy="19.6" r="0.8" fill="#7dd3fc"/>
+  <circle cx="28.6" cy="12.8" r="0.9" fill="#ef4444"/>
+  <!-- mountains and hills -->
+  <path d="M2 50 L13 37 L22 43 L36 29 L50 41 L60 34 L74 44 L85 35 L94 41 V62 H2 Z" fill="#8fb0cf"/>
+  <path d="M36 29 L50 41 L42 43 Z M85 35 L94 41 V44 L88 44 Z M13 37 L22 43 L16 45 Z" fill="#7798bb"/>
+  <path d="M2 56 C12 47 24 45 34 49 C44 43 58 41 68 47 C78 43 88 45 94 51 V72 H2 Z" fill="#5aa05e"/>
+  <path d="M2 62 C16 56 30 56 40 60 C54 54 72 54 94 60 V72 H2 Z" fill="#4a8d4f"/>
+  <!-- old town houses with stone roofs -->
+  <g fill="#f4efe2">
+    <rect x="7" y="54" width="8" height="6"/><rect x="18" y="50" width="8" height="6"/><rect x="40" y="51" width="7" height="5"/>
+    <rect x="56" y="50" width="8" height="6"/><rect x="68" y="53" width="8" height="6"/><rect x="80" y="51" width="8" height="6"/>
+  </g>
+  <g fill="#8d939b">
+    <path d="M6 54.5 L11 50.5 L16 54.5 Z"/><path d="M17 50.5 L22 46.5 L27 50.5 Z"/><path d="M39 51.5 L43.5 48 L48 51.5 Z"/>
+    <path d="M55 50.5 L60 46.5 L65 50.5 Z"/><path d="M67 53.5 L72 49.5 L77 53.5 Z"/><path d="M79 51.5 L84 47.5 L89 51.5 Z"/>
+  </g>
+  <!-- a minaret -->
+  <g transform="translate(-15 8)">
+    <rect x="29" y="26" width="4.4" height="34" fill="#f7f4ec"/>
+    <rect x="31.2" y="26" width="2.2" height="34" fill="#ddd8cb"/>
+    <rect x="27.8" y="36" width="6.8" height="2.2" fill="#c9c2b2"/>
+    <path d="M29 26 L31.2 16 L33.4 26 Z" fill="#7c8b96"/>
+    <rect x="30.6" y="12" width="1.2" height="5" fill="#f2b33d"/>
+  </g>
+  <!-- the Neretva -->
+  <path d="M2 70 H94 V82 Q94 90 86 90 H10 Q2 90 2 82 Z" fill="#2fb3bd"/>
+  <path d="M2 82 Q2 90 10 90 H86 Q94 90 94 82 V81 H2 Z" fill="#1f8f99"/>
+  <path d="M30 76 H44 M54 78 H66 M38 84 H58" stroke="#8fe3e6" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- rocky banks and the two towers -->
+  <path d="M2 66 H20 L18 74 Q12 79 2 79 Z" fill="#cfc4ab"/>
+  <path d="M94 66 H76 L78 74 Q84 79 94 79 Z" fill="#cfc4ab"/>
+  <path d="M10 66 H20 L18 74 Q15 76.5 10 77.5 Z M86 66 H76 L78 74 Q81 76.5 86 77.5 Z" fill="#b5a98c"/>
+  <rect x="3" y="51" width="11" height="16" fill="#ddd2bb"/>
+  <rect x="9" y="51" width="5" height="16" fill="#c6b99c"/>
+  <path d="M2 51.5 L8.5 45 L15 51.5 Z" fill="#8d939b"/>
+  <rect x="82" y="49" width="11" height="18" fill="#ddd2bb"/>
+  <rect x="88" y="49" width="5" height="18" fill="#c6b99c"/>
+  <path d="M81 49.5 L87.5 43 L94 49.5 Z" fill="#8d939b"/>
+  <rect x="5.5" y="56" width="2.4" height="3.6" rx="1.2" fill="#6b5f4a"/>
+  <rect x="84.5" y="54" width="2.4" height="3.6" rx="1.2" fill="#6b5f4a"/>
+  <!-- Stari Most -->
+  <path d="M8 66 C20 50 32 42 48 42 C64 42 76 50 88 66 L88 70 H80 C75 57 63 49 48 49 C33 49 21 57 16 70 H8 Z" fill="#efe6d2"/>
+  <path d="M16 70 C21 57 33 49 48 49 C63 49 75 57 80 70 H76.6 C71.6 59.4 60.8 52.6 48 52.6 C35.2 52.6 24.4 59.4 19.4 70 Z" fill="#d6c9ac"/>
+  <path d="M8 64.4 C20 48.4 32 40.4 48 40.4 C64 40.4 76 48.4 88 64.4" fill="none" stroke="#fff8e8" stroke-width="2" stroke-linecap="round"/>
 </svg>

@@ -1907,7 +1907,7 @@
       const coinSound = () => {
         streak = clock - streakAt < 1.2 ? streak + 1 : 0;
         streakAt = clock;
-        sound.chime(kit.penta(5 + Math.min(streak, 6), 72), { vol: 0.13, dur: 0.45 });
+        sound.fx.clink(2200 + Math.min(streak, 6) * 120, { vol: 0.12 }); // a coin, a little brighter in a quick row
       };
 
       // ---------------------------------------------------- the town --
@@ -2413,7 +2413,9 @@
         }
         lastTick = -1;
         hold = 0;
-        sound.arp([4, 7], { root: 72, gap: 0.12, vol: 0.12, dur: 0.5 });
+        // A new job over the dispatch radio: bip-bip.
+        sound.fx.blip(1046, { dur: 0.05, vol: 0.09, lp: 2000 });
+        sound.fx.blip(1046, { dur: 0.05, vol: 0.09, lp: 2000, when: 0.09 });
         return m;
       }
       function missionText(m) {
@@ -2473,7 +2475,9 @@
           m.stage = 'drop';
           m.limit = Math.round(18 + manhattan(m.from.spot, m.to.spot) / 105);
           m.left = m.limit;
-          sound.arp([0, 2, 4, 7], { root: 72, gap: 0.07, vol: 0.16, dur: 0.55 });
+          // The van's sliding door opens and thunks shut.
+          sound.noise({ type: 'bandpass', freq: 600, sweep: 1400, q: 0.8, dur: 0.3, vol: 0.35, attack: 0.08 });
+          sound.fx.thud({ freq: 140, vol: 0.35, when: 0.28 });
           if (m.type === 'ride' && rider) {
             fx.push({ kind: 'board', x: rider.x, y: rider.y, look: rider.look, t0: clock, dur: 0.45 });
             rider = null;
@@ -2546,7 +2550,9 @@
         store.set('deliveries', stats.deliveries);
         store.set('coins', stats.coins);
         store.set('best', stats.best);
-        sound.arp([0, 4, 7, 9], { root: 67, gap: 0.1, vol: 0.14, dur: 0.8 });
+        // Parked for the day: the handbrake, then the engine off.
+        sound.fx.ratchet({ n: 6, vol: 0.25, gap: 0.03, freq: 2400 });
+        sound.fx.rev({ from: 75, to: 45, dur: 0.5, vol: 0.12, type: 'square', lp: 400, when: 0.2 });
       }
 
       // ------------------------------------------------------- update --

@@ -1,30 +1,75 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <g>
-    <rect x="7" y="10" width="17" height="17" rx="3" fill="#fb7185"/>
-    <rect x="29" y="10" width="17" height="17" rx="3" fill="#fbbf24"/>
-    <rect x="51" y="10" width="17" height="17" rx="3" fill="#7dd3fc"/>
-    <rect x="73" y="10" width="17" height="17" rx="3" fill="#a78bfa"/>
-    <rect x="7" y="31" width="17" height="17" rx="3" fill="#6ee7b7"/>
-    <rect x="51" y="31" width="17" height="17" rx="3" fill="#fbbf24"/>
-    <rect x="73" y="31" width="17" height="17" rx="3" fill="#fb7185"/>
+  <!-- Mosaic: glazed tiles with Iznik and kilim motifs, one breaking, the ball of light and the copper tray. -->
+  <defs><clipPath id="bt0"><rect x="4" y="3" width="26" height="26" rx="3.8"/></clipPath><clipPath id="bt1"><rect x="35" y="3" width="26" height="26" rx="3.8"/></clipPath><clipPath id="bt2"><rect x="4" y="33" width="26" height="26" rx="3.8"/></clipPath><clipPath id="bt3"><rect x="35" y="33" width="26" height="26" rx="3.8"/></clipPath><clipPath id="bt4"><rect x="66" y="33" width="26" height="26" rx="3.8"/></clipPath><clipPath id="btr"><rect x="14" y="83" width="68" height="10" rx="5"/></clipPath></defs>
+  <rect x="5.6" y="5.8" width="26" height="26" rx="3.8" fill="#0e2338" fill-opacity="0.45"/>
+  <g clip-path="url(#bt0)">
+  <rect x="4" y="3" width="26" height="26" fill="#f2b23e"/>
+  <path d="M4 3 H30 L27.1 5.9 H6.9 V26.1 L4 29 Z" fill="#ffd47a"/>
+  <path d="M30 29 H4 L6.9 26.1 H27.1 V5.9 L30 3 Z" fill="#c47f28"/>
+  <path d="M17.00 7.59 L19.46 10.05 L22.95 10.05 L22.95 13.54 L25.41 16.00 L22.95 18.46 L22.95 21.95 L19.46 21.95 L17.00 24.41 L14.54 21.95 L11.05 21.95 L11.05 18.46 L8.59 16.00 L11.05 13.54 L11.05 10.05 L14.54 10.05 Z" fill="#93351d"/><path d="M17.00 11.41 L18.34 12.76 L20.24 12.76 L20.24 14.66 L21.59 16.00 L20.24 17.34 L20.24 19.24 L18.34 19.24 L17.00 20.59 L15.66 19.24 L13.76 19.24 L13.76 17.34 L12.41 16.00 L13.76 14.66 L13.76 12.76 L15.66 12.76 Z" fill="#fff1d0"/><circle cx="17.0" cy="16.0" r="1.53" fill="#93351d"/>
+  <path d="M7.9 10.9 L11.9 6.9 L13.9 6.9 L7.9 12.9 Z" fill="#ffffff" fill-opacity="0.6"/>
   </g>
-  <g fill="#ffffff" opacity="0.5">
-    <path d="M15.5 13.5 19 18.5 15.5 23.5 12 18.5Z"/>
-    <path d="M37.5 13 39.3 16.7 43 18.5 39.3 20.3 37.5 24 35.7 20.3 32 18.5 35.7 16.7Z"/>
-    <path d="M59.5 13.5 63 18.5 59.5 23.5 56 18.5Z"/>
-    <path d="M81.5 13.5 85 18.5 81.5 23.5 78 18.5Z"/>
-    <path d="M15.5 34.5 19 39.5 15.5 44.5 12 39.5Z"/>
-    <path d="M59.5 34 61.3 37.7 65 39.5 61.3 41.3 59.5 45 57.7 41.3 54 39.5 57.7 37.7Z"/>
-    <path d="M81.5 34.5 85 39.5 81.5 44.5 78 39.5Z"/>
+  <rect x="4.5" y="3.5" width="25" height="25" rx="3.4" fill="none" stroke="#1d1426" stroke-opacity="0.5"/>
+  <rect x="36.6" y="5.8" width="26" height="26" rx="3.8" fill="#0e2338" fill-opacity="0.45"/>
+  <g clip-path="url(#bt1)">
+  <rect x="35" y="3" width="26" height="26" fill="#8a68d6"/>
+  <path d="M35 3 H61 L58.1 5.9 H37.9 V26.1 L35 29 Z" fill="#b49cf1"/>
+  <path d="M61 29 H35 L37.9 26.1 H58.1 V5.9 L61 3 Z" fill="#6446ab"/>
+  <path d="M48.00 6.44 L49.95 14.05 L57.56 16.00 L49.95 17.95 L48.00 25.56 L46.05 17.95 L38.44 16.00 L46.05 14.05 Z" fill="#ffd36e"/><circle cx="42.26" cy="10.26" r="1.45" fill="#f7f1e2"/><circle cx="53.74" cy="10.26" r="1.45" fill="#f7f1e2"/><circle cx="42.26" cy="21.74" r="1.45" fill="#f7f1e2"/><circle cx="53.74" cy="21.74" r="1.45" fill="#f7f1e2"/>
+  <path d="M38.9 10.9 L42.9 6.9 L44.9 6.9 L38.9 12.9 Z" fill="#ffffff" fill-opacity="0.6"/>
   </g>
-  <g fill="#fbbf24">
-    <path d="M30 51 35.5 49 33.5 54.5Z"/>
-    <path d="M42 50 46.5 51.5 43 55Z"/>
-    <path d="M26 57 29.5 56 28.5 60Z"/>
+  <rect x="35.5" y="3.5" width="25" height="25" rx="3.4" fill="none" stroke="#1d1426" stroke-opacity="0.5"/>
+  <rect x="5.6" y="35.8" width="26" height="26" rx="3.8" fill="#0e2338" fill-opacity="0.45"/>
+  <g clip-path="url(#bt2)">
+  <rect x="4" y="33" width="26" height="26" fill="#e5583f"/>
+  <path d="M4 33 H30 L27.1 35.9 H6.9 V56.1 L4 59 Z" fill="#ff8f70"/>
+  <path d="M30 59 H4 L6.9 56.1 H27.1 V35.9 L30 33 Z" fill="#b13a2a"/>
+  <path d="M17.0 36.82 L25.03 46.0 L17.0 55.18 L8.97 46.0 Z" fill="#fff1dc"/><path d="M17.0 41.03 L21.21 46.0 L17.0 50.97 L12.79 46.0 Z" fill="#e5583f"/><circle cx="17.0" cy="46.0" r="1.76" fill="#2c69bd"/>
+  <path d="M7.9 40.9 L11.9 36.9 L13.9 36.9 L7.9 42.9 Z" fill="#ffffff" fill-opacity="0.6"/>
   </g>
-  <path d="M35 66.5 41 62 55.5 79 Z" fill="#fde68a" opacity="0.55"/>
-  <circle cx="38" cy="64" r="10.5" fill="#fef9e7" opacity="0.16"/>
-  <circle cx="38" cy="64" r="6.5" fill="#fff7dc" stroke="#fbbf24" stroke-width="2"/>
-  <rect x="24" y="80" width="50" height="9" rx="4.5" fill="#7dd3fc"/>
-  <rect x="28" y="80.5" width="42" height="2" rx="1" fill="#f0f9ff" opacity="0.8"/>
+  <rect x="4.5" y="33.5" width="25" height="25" rx="3.4" fill="none" stroke="#1d1426" stroke-opacity="0.5"/>
+  <rect x="36.6" y="35.8" width="26" height="26" rx="3.8" fill="#0e2338" fill-opacity="0.45"/>
+  <g clip-path="url(#bt3)">
+  <rect x="35" y="33" width="26" height="26" fill="#f3ecdd"/>
+  <path d="M35 33 H61 L58.1 35.9 H37.9 V56.1 L35 59 Z" fill="#ffffff"/>
+  <path d="M61 59 H35 L37.9 56.1 H58.1 V35.9 L61 33 Z" fill="#cdbf9f"/>
+  <circle cx="43.87" cy="46.00" r="3.67" fill="#2c69bd"/><circle cx="52.13" cy="46.00" r="3.67" fill="#2c69bd"/><circle cx="48.00" cy="41.87" r="3.67" fill="#2c69bd"/><circle cx="48.00" cy="50.13" r="3.67" fill="#2c69bd"/><circle cx="48.0" cy="46.0" r="2.14" fill="#e0533d"/>
+  <path d="M38.9 40.9 L42.9 36.9 L44.9 36.9 L38.9 42.9 Z" fill="#ffffff" fill-opacity="0.6"/>
+  </g>
+  <rect x="35.5" y="33.5" width="25" height="25" rx="3.4" fill="none" stroke="#1d1426" stroke-opacity="0.5"/>
+  <rect x="67.6" y="35.8" width="26" height="26" rx="3.8" fill="#0e2338" fill-opacity="0.45"/>
+  <g clip-path="url(#bt4)">
+  <rect x="66" y="33" width="26" height="26" fill="#2db3a0"/>
+  <path d="M66 33 H92 L89.1 35.9 H68.9 V56.1 L66 59 Z" fill="#6edac6"/>
+  <path d="M92 59 H66 L68.9 56.1 H89.1 V35.9 L92 33 Z" fill="#1d8275"/>
+  <circle cx="79.00" cy="40.80" r="2.91" fill="#f7f1e2"/><circle cx="83.50" cy="43.40" r="2.91" fill="#f7f1e2"/><circle cx="83.50" cy="48.60" r="2.91" fill="#f7f1e2"/><circle cx="79.00" cy="51.20" r="2.91" fill="#f7f1e2"/><circle cx="74.50" cy="48.60" r="2.91" fill="#f7f1e2"/><circle cx="74.50" cy="43.40" r="2.91" fill="#f7f1e2"/><circle cx="79.0" cy="46.0" r="2.91" fill="#f2b23e"/>
+  <path d="M69.9 40.9 L73.9 36.9 L75.9 36.9 L69.9 42.9 Z" fill="#ffffff" fill-opacity="0.6"/>
+  </g>
+  <rect x="66.5" y="33.5" width="25" height="25" rx="3.4" fill="none" stroke="#1d1426" stroke-opacity="0.5"/>
+  <path d="M68 9 L77.5 5 L74 15 Z" fill="#f2b23e"/>
+  <path d="M83 16 L91.5 10.5 L90.5 21 Z" fill="#ffd47a"/>
+  <path d="M77 23 L85 26.5 L77.5 29.5 Z" fill="#c47f28"/>
+  <path d="M73 0.5 L80 2 L74.5 5 Z" fill="#93351d"/>
+  <rect x="87.5" y="2.5" width="3.8" height="3.8" fill="#93351d" transform="rotate(20 89.4 4.4)"/>
+  <rect x="68" y="20" width="3.2" height="3.2" fill="#fff1d0" transform="rotate(-15 69.6 21.6)"/>
+  <path d="M79 11 L80.7 15.3 L85 17 L80.7 18.7 L79 23 L77.3 18.7 L73 17 L77.3 15.3 Z" fill="#fff6dc"/>
+  <circle cx="76" cy="57" r="2.6" fill="#fff1d0" fill-opacity="0.35"/>
+  <circle cx="69" cy="62" r="3.6" fill="#fff1d0" fill-opacity="0.5"/>
+  <circle cx="61" cy="67" r="5" fill="#fff1d0" fill-opacity="0.7"/>
+  <circle cx="50" cy="72.5" r="9.4" fill="#3a1d0e" fill-opacity="0.6"/>
+  <circle cx="50" cy="72.5" r="8.2" fill="#ffc94f"/>
+  <circle cx="49" cy="71.5" r="6.8" fill="#fff6dc"/>
+  <ellipse cx="46.4" cy="69" rx="2.6" ry="1.7" transform="rotate(-40 46.4 69)" fill="#ffffff"/>
+  <ellipse cx="48" cy="94" rx="27" ry="2" fill="#0e2338" fill-opacity="0.4"/>
+  <g clip-path="url(#btr)">
+    <rect x="14" y="83" width="68" height="10" fill="#c27a3a"/>
+    <rect x="14" y="83" width="68" height="3.3" fill="#ecb46e"/>
+    <rect x="14" y="90.4" width="68" height="2.6" fill="#8a4f24"/>
+    <path d="M27 88.3 L29.8 86.5 L32.6 88.3 L29.8 90.1 Z M38 88.3 L40.8 86.5 L43.6 88.3 L40.8 90.1 Z M49 88.3 L51.8 86.5 L54.6 88.3 L51.8 90.1 Z M60 88.3 L62.8 86.5 L65.6 88.3 L62.8 90.1 Z" fill="#8a4f24"/>
+    <rect x="20" y="84" width="22" height="1.1" fill="#ffe3b0"/>
+  </g>
+  <circle cx="19.4" cy="88" r="2.3" fill="#7a4520"/>
+  <circle cx="76.6" cy="88" r="2.3" fill="#7a4520"/>
+  <circle cx="19" cy="87.4" r="0.9" fill="#f3c98a"/>
+  <circle cx="76.2" cy="87.4" r="0.9" fill="#f3c98a"/>
 </svg>

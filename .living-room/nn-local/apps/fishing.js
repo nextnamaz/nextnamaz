@@ -428,7 +428,6 @@
     mount(el, ctx) {
       const { sound, store, kit } = ctx;
       const P = ctx.palette;
-      const penta = kit.penta;
       const INK = '#1d1b3a';
       const INK_DIM = '#6d6479';
       const PAPER = '#fff7e8';
@@ -1087,16 +1086,27 @@
           sound.noise({ type: 'bandpass', freq: 1100, sweep: 320, q: 0.7, dur: 0.42, vol });
           sound.tone({ freq: 300, glide: 110, dur: 0.16, vol: vol * 0.6, echo: 0.1 });
         },
-        hook: () => sound.arp([0, 4, 7], { root: 67, gap: 0.05, vol: 0.14, dur: 0.5 }),
-        click: () => sound.noise({ type: 'highpass', freq: 3200, q: 0.7, dur: 0.02, vol: 0.05, attack: 0.001 }),
-        away: () => {
-          sound.tone({ freq: 440, type: 'triangle', dur: 0.3, vol: 0.08, glide: 392 });
-          sound.tone({ freq: 392, type: 'triangle', dur: 0.5, vol: 0.07, glide: 330, when: 0.22 });
+        // Fish on: the line zings tight and the reel clicks out.
+        hook: () => {
+          sound.tone({ freq: 480, glide: 960, type: 'triangle', dur: 0.1, vol: 0.16, echo: 0.05 });
+          sound.fx.ratchet({ n: 4, vol: 0.14, gap: 0.03, when: 0.06 });
         },
-        caught: () => sound.arp([0, 2, 4, 7, 9], { root: 67, gap: 0.08, vol: 0.16, dur: 0.9 }),
+        click: () => sound.noise({ type: 'highpass', freq: 3200, q: 0.7, dur: 0.02, vol: 0.05, attack: 0.001 }),
+        // Gone: a splash, and the fish dives with a sinking bloop.
+        away: () => {
+          sfx.splash(0.1);
+          sound.tone({ freq: 380, glide: 200, dur: 0.25, vol: 0.06, echo: 0.1, when: 0.1 });
+        },
+        // Landed: it flops twice in the net, water dripping off it.
+        caught: () => {
+          sound.fx.pat({ freq: 500, vol: 0.14, when: 0.18 });
+          sound.fx.pat({ freq: 420, vol: 0.11, when: 0.36 });
+          sound.fx.drop(1050, { vol: 0.18, when: 0.5 });
+          sound.fx.drop(900, { vol: 0.15, when: 0.66 });
+        },
         release: () => {
           sfx.splash(0.2);
-          sound.arp([4, 7, 9, 12], { root: 72, gap: 0.09, vol: 0.14, dur: 0.8, when: 0.12 });
+          sound.fx.drop(1200, { vol: 0.18, when: 0.15 });
           for (let i = 0; i < 4; i++) later(() => sound.tone({ freq: 620 + i * 90, glide: 900 + i * 120, dur: 0.06, vol: 0.04, echo: 0.1 }), 380 + i * 90);
         },
       };
@@ -1226,7 +1236,8 @@
         ripple(landAt.x, landAt.y, 1.6, 1.2);
         sfx.splash(0.2);
         sfx.caught();
-        if (isNew) later(() => sound.chime(penta(9, 72), { vol: 0.16, dur: 1.2 }), 650);
+        // A new kind of fish: its page in the fish book.
+        if (isNew) later(() => sound.ui.open(), 650);
         fish = null;
         bob = hangPoint(sceneT);
         holding = 0;
@@ -1439,7 +1450,9 @@
         const quarter = Math.floor(progress * 4);
         if (quarter > reachedQuarter && quarter < 4) {
           reachedQuarter = quarter;
-          sound.chime(penta(4 + quarter * 2, 72), { vol: 0.1, dur: 0.6 });
+          // The fish comes nearer the surface: a small splash.
+          sound.noise({ type: 'bandpass', freq: 1300, sweep: 500, q: 0.8, dur: 0.18, vol: 0.05 });
+          sound.fx.drop(700 + quarter * 150, { vol: 0.12 });
         }
         // The fish comes closer as it is reeled in, swimming side to side.
         const e = easeInOut(clamp01(progress));

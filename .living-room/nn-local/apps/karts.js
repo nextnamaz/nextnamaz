@@ -74,7 +74,7 @@
     const s = Math.floor((tenths % 600) / 10);
     return `${m}:${s < 10 ? '0' : ''}${s}.${tenths % 10}`;
   }
-  const ordinal = (n) => (n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : `${n}th`);
+  const ordinal = (n) => `${n}.`;
   function rr(g, x, y, w, h, r) {
     g.beginPath();
     g.roundRect(x, y, w, h, r);
@@ -89,19 +89,19 @@
   // ------------------------------------------------------------- data --
 
   const DRIVERS = [
-    { id: 'fox', name: 'Fox', kart: '#ef4444' },
-    { id: 'bear', name: 'Bear', kart: '#3b82f6' },
-    { id: 'owl', name: 'Owl', kart: '#8b5cf6' },
-    { id: 'cat', name: 'Cat', kart: '#ec4899' },
-    { id: 'rabbit', name: 'Rabbit', kart: '#22c55e' },
-    { id: 'hedgehog', name: 'Hedgehog', kart: '#f59e0b' },
+    { id: 'fox', name: 'Lisica', kart: '#ef4444' },
+    { id: 'bear', name: 'Medo', kart: '#3b82f6' },
+    { id: 'owl', name: 'Sova', kart: '#8b5cf6' },
+    { id: 'cat', name: 'Maca', kart: '#ec4899' },
+    { id: 'rabbit', name: 'Zeko', kart: '#22c55e' },
+    { id: 'hedgehog', name: 'Ježić', kart: '#f59e0b' },
   ];
   const ITEMS = ['turbo', 'shield', 'honey', 'magnet'];
-  const ITEM_NAME = { turbo: 'Turbo', shield: 'Bubble', honey: 'Honey', magnet: 'Magnet' };
+  const ITEM_NAME = { turbo: 'Turbo', shield: 'Mjehurić', honey: 'Med', magnet: 'Magnet' };
   const DIFFS = {
-    easy: { name: 'Easy', top: 345, ai: 0.82, ahead: 0.72, behind: 1.0, assist: true, aiItems: 0.5, honey: false },
-    normal: { name: 'Normal', top: 385, ai: 0.94, ahead: 0.86, behind: 1.06, assist: false, aiItems: 1, honey: true },
-    fast: { name: 'Fast', top: 440, ai: 1.0, ahead: 0.93, behind: 1.1, assist: false, aiItems: 1.4, honey: true },
+    easy: { name: 'Lagano', top: 345, ai: 0.82, ahead: 0.72, behind: 1.0, assist: true, aiItems: 0.5, honey: false },
+    normal: { name: 'Srednje', top: 385, ai: 0.94, ahead: 0.86, behind: 1.06, assist: false, aiItems: 1, honey: true },
+    fast: { name: 'Brzo', top: 440, ai: 1.0, ahead: 0.93, behind: 1.1, assist: false, aiItems: 1.4, honey: true },
   };
   const DIFF_IDS = ['easy', 'normal', 'fast'];
   const GIFT_COLORS = [
@@ -110,11 +110,11 @@
     ['#8b5cf6', '#fde047'],
   ];
   const TIPS = [
-    'Hold DRIFT while you turn, then let go for a boost',
-    'Drive through a gift box to get a surprise',
-    'Blue arrows on the road push you faster',
-    'Honey is sticky: drive around it',
-    'The bubble keeps you safe for five seconds',
+    'Drži DRIFT dok skrećeš, pa pusti za ubrzanje',
+    'Prođi kroz poklon i dobit ćeš iznenađenje',
+    'Plave strelice na stazi te ubrzaju',
+    'Med je ljepljiv: zaobiđi ga',
+    'Mjehurić te čuva pet sekundi',
   ];
 
   const THEMES = {
@@ -147,8 +147,8 @@
   const TRACKS = [
     {
       id: 'oldtown',
-      name: 'Old Town Circuit',
-      blurb: 'Cobbles, a stone bridge, a minaret',
+      name: 'Čaršijska staza',
+      blurb: 'Kaldrma, kameni most i munara',
       theme: 'town',
       seed: 11,
       half: 92,
@@ -167,8 +167,8 @@
     },
     {
       id: 'una',
-      name: 'Una Riverside',
-      blurb: 'Waterfalls and a wooden bridge',
+      name: 'Uz rijeku Unu',
+      blurb: 'Slapovi i drveni most',
       theme: 'river',
       seed: 23,
       half: 96,
@@ -186,8 +186,8 @@
     },
     {
       id: 'snow',
-      name: 'Snowy Peak',
-      blurb: 'Pines, hairpins, a big jump',
+      name: 'Snježni vrh',
+      blurb: 'Borovi, serpentine i veliki skok',
       theme: 'snow',
       seed: 37,
       half: 96,
@@ -1227,7 +1227,7 @@
       g.font = `italic 600 12px ${font}`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText('TURBO KARTS', -4, 1);
+      g.fillText('TURBO KARTING', -4, 1);
     });
   }
 
@@ -2327,9 +2327,16 @@
             sound.tone({ freq: 1318.5, type: 'sine', dur: 0.5, vol: 0.12, when: 0.02 });
           } else sound.tone({ freq: 440, type: 'triangle', dur: 0.24, vol: 0.22, echo: 0.1 });
         },
-        pickup: () => sound.arp([2, 4, 7], { root: 72, gap: 0.05, vol: 0.13, dur: 0.35 }),
+        // A gift box torn open, and what was inside pops up.
+        pickup: () => {
+          sound.noise({ type: 'bandpass', freq: 1800, sweep: 4200, q: 1, dur: 0.12, vol: 0.25, attack: 0.01 });
+          sound.fx.blip(660, { dur: 0.12, bend: 2, vol: 0.1, lp: 2600, when: 0.08 });
+        },
         tick: () => sound.tone({ freq: 1300 + Math.random() * 600, type: 'triangle', dur: 0.04, vol: 0.045, echo: 0 }),
-        ready: () => sound.chime(sound.penta(9, 72), { vol: 0.16, dur: 0.6 }),
+        ready: () => {
+          sound.fx.blip(1175, { dur: 0.05, vol: 0.09, lp: 3000 });
+          sound.fx.blip(1568, { dur: 0.08, vol: 0.09, lp: 3000, when: 0.06 });
+        },
         turbo: (v = 1) => {
           sound.noise({ type: 'bandpass', freq: 300, sweep: 2600, q: 0.9, dur: 0.75, vol: 0.3 * v });
           sound.tone({ freq: 160, glide: 640, type: 'sawtooth', dur: 0.55, vol: 0.045 * v, echo: 0 });
@@ -2340,7 +2347,10 @@
           sound.tone({ freq: stage > 1 ? 660 : 520, glide: stage > 1 ? 1100 : 880, type: 'triangle', dur: 0.22, vol: 0.08, echo: 0 });
         },
         spark: (stage) => sound.noise({ type: 'highpass', freq: stage > 1 ? 5200 : 3800, dur: 0.035, vol: 0.03, echo: 0 }),
-        charged: (stage) => sound.chime(sound.penta(stage > 1 ? 9 : 7, 72), { vol: 0.1, dur: 0.3, echo: 0 }),
+        charged: (stage) => {
+          sound.fx.blip(stage > 1 ? 1320 : 990, { dur: 0.06, vol: 0.07, lp: 3000, echo: 0 });
+          sound.fx.tick({ freq: stage > 1 ? 5200 : 4200, vol: 0.08 });
+        },
         bump: (v) => {
           sound.tone({ freq: 150, glide: 70, type: 'sine', dur: 0.16, vol: 0.12 + 0.12 * v, echo: 0 });
           sound.noise({ type: 'lowpass', freq: 500, dur: 0.09, vol: 0.05 + 0.08 * v });
@@ -2351,7 +2361,11 @@
           sound.noise({ type: 'bandpass', freq: 900, sweep: 1800, dur: 0.3, vol: 0.08 });
         },
         land: () => sound.noise({ type: 'lowpass', freq: 380, dur: 0.14, vol: 0.18 }),
-        shield: (v = 1) => sound.arp([0, 4, 7, 9], { root: 79, gap: 0.04, vol: 0.1 * v, dur: 0.5 }),
+        // A bubble shield blowing up around the kart.
+        shield: (v = 1) => {
+          sound.tone({ freq: 300, glide: 900, dur: 0.35, vol: 0.16 * v, attack: 0.02, echo: 0.15 });
+          sound.fx.sparkle({ vol: 0.06 * v, dur: 0.4, when: 0.1 });
+        },
         pop: (v = 1) => sound.tone({ freq: 900, glide: 300, type: 'sine', dur: 0.12, vol: 0.12 * v, echo: 0 }),
         honey: (v = 1) => {
           sound.tone({ freq: 320, glide: 160, type: 'sine', dur: 0.18, vol: 0.16 * v, echo: 0 });
@@ -2363,11 +2377,15 @@
         },
         wobble: (v = 1) => wobbleSound(v),
         splash: () => sound.noise({ type: 'bandpass', freq: 1400, dur: 0.25, vol: 0.1 }),
-        lap: () => sound.arp([0, 2, 4, 7], { root: 72, gap: 0.08, vol: 0.16, dur: 0.6 }),
-        finalLap: () => sound.arp([0, 2, 4, 7, 9, 12], { root: 72, gap: 0.07, vol: 0.18, dur: 0.7 }),
+        // A lap: the kart's horn, meep-meep. The last lap: three meeps and a rev.
+        lap: () => [0, 0.14].forEach((when) => sound.fx.horn(880, { type: 'square', dur: 0.06, vol: 0.07, lp: 2400, when })),
+        finalLap: () => {
+          [0, 0.13, 0.26].forEach((when) => sound.fx.horn(880, { type: 'square', dur: 0.06, vol: 0.07, lp: 2400, when }));
+          sound.fx.rev({ from: 120, to: 360, dur: 0.4, vol: 0.06, type: 'square', lp: 1100, when: 0.4 });
+        },
         finish: (place) => {
           if (place <= 3) sound.ui.win();
-          else sound.arp([0, 2, 4, 7], { root: 67, gap: 0.1, vol: 0.16, dur: 0.8 });
+          else [0, 0.15].forEach((when) => sound.fx.horn(660, { type: 'square', dur: 0.06, vol: 0.06, lp: 2400, when }));
         },
       };
       /** A sound from a kart: full for the player, softer nearby, silent far away. */
@@ -2539,7 +2557,7 @@
           }
         } else if (id === 'brake') {
           b.font = font(Math.round(r * 0.3));
-          b.fillText('BRAKE', 0, r * 0.04);
+          b.fillText('KOČNICA', 0, r * 0.04);
         } else if (id === 'drift') {
           b.font = font(Math.round(r * 0.3));
           b.fillText('DRIFT', 0, r * 0.2);
@@ -2657,7 +2675,7 @@
         hits = [];
         const di = prefs.driver;
         // title, with the chosen driver racing in from the left
-        outlined('TURBO KARTS', 560, 46, 46, '#fbbf24', 'center', true, 8);
+        outlined('TURBO KARTING', 560, 46, 46, '#fbbf24', 'center', true, 8);
         g.fillStyle = '#fbbf24';
         for (let n = 0; n < 3; n++) {
           rr(g, 200 - n * 12, 36 + n * 9, 46 - n * 10, 5, 2.5);
@@ -2665,7 +2683,7 @@
         }
         kartIcon(di, 300, 52, 0, 1.6);
 
-        text('Driver', 128, 94, 16, 'rgba(255, 255, 255, 0.62)', 'left', 400);
+        text('Vozač', 128, 94, 16, 'rgba(255, 255, 255, 0.62)', 'left', 400);
         for (let i = 0; i < DRIVERS.length; i++) {
           const d = DRIVERS[i];
           const x = 128 + i * 130;
@@ -2682,11 +2700,11 @@
             prefs.driver = i;
             savePrefs();
             pulse = { key, t0: performance.now() };
-            sound.chime(sound.penta(i + 2, 67), { vol: 0.16, dur: 0.5 });
+            sound.fx.horn(520 + i * 70, { type: 'square', dur: 0.07, vol: 0.07, lp: 2400 }); // every driver has its own horn
           });
         }
 
-        text('Track', 136, 254, 16, 'rgba(255, 255, 255, 0.62)', 'left', 400);
+        text('Staza', 136, 254, 16, 'rgba(255, 255, 255, 0.62)', 'left', 400);
         for (let i = 0; i < TRACKS.length; i++) {
           const def = TRACKS[i];
           const x = 136 + i * 256;
@@ -2697,7 +2715,7 @@
           g.drawImage(thumbs[i].c, x + 12, y + 10, 216, 92);
           text(def.name, x + 14, y + 120, fitPx(def.name, 18, 212), sel ? '#0f172a' : '#ffffff', 'left');
           const best = bests[def.id];
-          const sub = best ? `Best time ${fmtTime(best)}` : def.blurb;
+          const sub = best ? `Rekord: ${fmtTime(best)}` : def.blurb;
           text(sub, x + 14, y + 143, fitPx(sub, 14, 212, 400), sel ? '#475569' : 'rgba(255, 255, 255, 0.62)', 'left', 400);
           hit(key, x, 262, 240, 164, () => {
             prefs.track = i;
@@ -2706,7 +2724,7 @@
           });
         }
 
-        text('Speed', 136, 446, 16, 'rgba(255, 255, 255, 0.62)', 'left', 400);
+        text('Brzina', 136, 446, 16, 'rgba(255, 255, 255, 0.62)', 'left', 400);
         rr(g, 136, 460, 330, 74, 14);
         g.fillStyle = '#1a2a57';
         g.fill();
@@ -2726,7 +2744,7 @@
           });
         });
 
-        text('Auto gas', 482, 446, 16, 'rgba(255, 255, 255, 0.62)', 'left', 400);
+        text('Automatski gas', 482, 446, 16, 'rgba(255, 255, 255, 0.62)', 'left', 400);
         rr(g, 482, 460, 170, 74, 14);
         g.fillStyle = '#1a2a57';
         g.fill();
@@ -2738,7 +2756,7 @@
         g.arc(on ? 552 : 516, 497, 14, 0, TAU);
         g.fillStyle = '#ffffff';
         g.fill();
-        text(on ? 'On' : 'Off', 612, 497, 20, '#ffffff');
+        text(on ? 'Da' : 'Ne', 612, 497, 20, '#ffffff');
         hit('auto', 482, 460, 170, 74, () => {
           prefs.autoGas = !prefs.autoGas;
           savePrefs();
@@ -2752,16 +2770,16 @@
         rr(g, 668, 446 + down, 220, 92 - down, 18);
         g.fillStyle = '#fbbf24';
         g.fill();
-        outlined('RACE!', 778, 492 + down, 40, '#1f1300', 'center', true, 0);
+        outlined('KRENI!', 778, 492 + down, 40, '#1f1300', 'center', true, 0);
         hit('race', 668, 446, 220, 98, () => startRace());
       }
 
       function renderLoading() {
         menuBackdrop();
-        outlined('TURBO KARTS', 512, 46, 46, '#fbbf24', 'center', true, 8);
+        outlined('TURBO KARTING', 512, 46, 46, '#fbbf24', 'center', true, 8);
         const def = TRACKS[prefs.track];
         text(def.name, 512, 270, 30, '#ffffff');
-        text('Getting the track ready', 512, 312, 18, 'rgba(255, 255, 255, 0.62)', 'center', 400);
+        text('Pripremam stazu...', 512, 312, 18, 'rgba(255, 255, 255, 0.62)', 'center', 400);
       }
 
       // ----------------------------------------------------- results --
@@ -2771,7 +2789,7 @@
         hits = [];
         const t = (now - res.t0) / 1000;
         const p = res.place;
-        outlined(p === 1 ? 'You won!' : `You came ${ordinal(p)}`, 512, 50, 44, p <= 3 ? '#fbbf24' : '#ffffff', 'center', true, 8);
+        outlined(p === 1 ? 'Pobjeda!' : `${ordinal(p)} mjesto`, 512, 50, 44, p <= 3 ? '#fbbf24' : '#ffffff', 'center', true, 8);
         text(`${res.track.name}  ·  ${DIFFS[res.diff].name}  ·  ${fmtTime(res.time)}`, 512, 92, 17, 'rgba(255, 255, 255, 0.7)', 'center', 400);
 
         // podium
@@ -2799,7 +2817,7 @@
               rr(g, cx - 26, base - h - 108, 52, 22, 11);
               g.fillStyle = '#ffffff';
               g.fill();
-              text('YOU', cx, base - h - 97, 13, '#0f172a');
+              text('TI', cx, base - h - 97, 13, '#0f172a');
             }
           }
         }
@@ -2814,7 +2832,7 @@
           text(String(i + 1), 660, y + 23, 20, '#ffffff', 'center', 600, true);
           const hs = S.heads[row.di].front;
           g.drawImage(hs.c, 702 - hs.ox * 0.95, y + 26 - hs.oy * 0.95, hs.w * 0.95, hs.h * 0.95);
-          text(row.human ? `${d.name} (you)` : d.name, 728, y + 23, 17, '#ffffff', 'left');
+          text(row.human ? `${d.name} (ti)` : d.name, 728, y + 23, 17, '#ffffff', 'left');
           text(fmtTime(row.time), 884, y + 23, 16, 'rgba(255, 255, 255, 0.85)', 'right', 400);
         });
         const best = bests[res.track.id];
@@ -2822,9 +2840,9 @@
           rr(g, 636, 438, 262, 34, 17);
           g.fillStyle = '#fbbf24';
           g.fill();
-          text('New best time!', 767, 455, 17, '#1f1300');
+          text('Novi rekord!', 767, 455, 17, '#1f1300');
         } else if (best) {
-          text(`Best on this track ${fmtTime(best)}`, 767, 455, 15, 'rgba(255, 255, 255, 0.7)', 'center', 400);
+          text(`Rekord staze: ${fmtTime(best)}`, 767, 455, 15, 'rgba(255, 255, 255, 0.7)', 'center', 400);
         }
 
         // buttons
@@ -2835,7 +2853,7 @@
         rr(g, 272, 500 + down1, 230, 72 - down1, 16);
         g.fillStyle = '#fbbf24';
         g.fill();
-        text('Race again', 387, 536 + down1, 24, '#1f1300');
+        text('Vozi opet', 387, 536 + down1, 24, '#1f1300');
         hit('again', 272, 500, 230, 78, () => startRace());
         const down2 = pressed === 'change' ? 4 : 0;
         rr(g, 522, 506, 230, 72, 16);
@@ -2844,7 +2862,7 @@
         rr(g, 522, 500 + down2, 230, 72 - down2, 16);
         g.fillStyle = '#2b4290';
         g.fill();
-        text('Change track', 637, 536 + down2, 24, '#ffffff');
+        text('Druga staza', 637, 536 + down2, 24, '#ffffff');
         hit('change', 522, 500, 230, 78, () => toMenu());
 
         // confetti
@@ -3552,10 +3570,10 @@
         }
         if (k.human && lap >= 2) {
           if (lap === LAPS) {
-            setBanner('Final lap!', '#fbbf24', 1.6);
+            setBanner('Zadnji krug!', '#fbbf24', 1.6);
             sfx.finalLap();
           } else {
-            setBanner(`Lap ${lap}`, '#ffffff', 1.3);
+            setBanner(`Krug ${lap}`, '#ffffff', 1.3);
             sfx.lap();
           }
         }
@@ -3571,7 +3589,7 @@
           k.auto = true;
           if (k.drift) endDrift(k, false);
           rank();
-          setBanner(k.place === 1 ? 'You won!' : `${ordinal(k.place)} place!`, k.place <= 3 ? '#fbbf24' : '#ffffff', 3.6);
+          setBanner(k.place === 1 ? 'Pobjeda!' : `${ordinal(k.place)} mjesto!`, k.place <= 3 ? '#fbbf24' : '#ffffff', 3.6);
           sfx.finish(k.place);
         }
       }
@@ -3702,7 +3720,7 @@
           if (R.count <= 0) {
             R.phase = 'race';
             sfx.beep(true);
-            setBanner('GO!', '#22c55e', 0.9);
+            setBanner('KRENI!', '#22c55e', 0.9);
             for (const k of R.karts) {
               if (k.human ? k.rocket : Math.random() < 0.45) giveBoost(k, 0.7, 1.3);
             }
@@ -4331,7 +4349,7 @@
         // lap and time
         const lap = clamp(Math.floor(p.total / R.geo.L) + 1, 1, LAPS);
         pill(W / 2 - 92 * k, 12 * k, 184 * k, 56 * k);
-        text(`LAP ${lap}/${LAPS}`, W / 2, 31 * k, Math.round(21 * k), '#ffffff', 'center', 600);
+        text(`KRUG ${lap}/${LAPS}`, W / 2, 31 * k, Math.round(21 * k), '#ffffff', 'center', 600);
         text(fmtTime(p.finished ? p.finishTime : R.time), W / 2, 53 * k, Math.round(16 * k), 'rgba(255, 255, 255, 0.72)', 'center', 400);
         // map
         const M = built.map;
@@ -4392,7 +4410,7 @@
         if (R.wrongT > 1 && R.phase === 'race') {
           const blink = Math.floor(now / 300) % 2 === 0;
           pill(W / 2 - 130 * k, H * 0.18, 260 * k, 54 * k, blink ? '#dc2626' : '#991b1b');
-          text('Turn around!', W / 2, H * 0.18 + 27 * k, Math.round(26 * k), '#ffffff', 'center', 600, true);
+          text('Okreni se!', W / 2, H * 0.18 + 27 * k, Math.round(26 * k), '#ffffff', 'center', 600, true);
         }
       }
 

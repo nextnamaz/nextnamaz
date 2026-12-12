@@ -20,16 +20,18 @@
   const ROUND = 10;
 
   const LEVELS = [
-    { id: 'count', name: 'Count', glyph: '', fill: '#fbbf24', lip: '#c27c0e' },
-    { id: 'add10', name: '+ to 10', glyph: '+', fill: '#6ee7b7', lip: '#2fa57c' },
-    { id: 'pm20', name: `+ ${MINUS} to 20`, glyph: `+ ${MINUS}`, fill: '#7dd3fc', lip: '#3a98c9' },
-    { id: 'times', name: `${TIMES} tables`, glyph: TIMES, fill: '#c4b5fd', lip: '#8b74de' },
+    { id: 'count', name: 'Brojanje', glyph: '', fill: '#fbbf24', lip: '#c27c0e' },
+    { id: 'add10', name: '+ do 10', glyph: '+', fill: '#6ee7b7', lip: '#2fa57c' },
+    { id: 'pm20', name: `+ ${MINUS} do 20`, glyph: `+ ${MINUS}`, fill: '#7dd3fc', lip: '#3a98c9' },
+    { id: 'times', name: 'Množenje', glyph: TIMES, fill: '#c4b5fd', lip: '#8b74de' },
   ];
 
   /** The pictures the stars fill in, in unit coordinates, and their lines. */
   const SKIES = [
     {
-      name: 'Crescent',
+      name: 'Polumjesec',
+      acc: 'polumjesec',
+      done: 'Polumjesec je gotov!',
       pts: [
         [0.74, 0.16], [0.43, 0.09], [0.18, 0.23], [0.08, 0.5], [0.18, 0.77], [0.43, 0.91], [0.74, 0.84],
         [0.45, 0.75], [0.34, 0.6], [0.34, 0.4], [0.45, 0.25], [0.86, 0.5],
@@ -37,7 +39,9 @@
       lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 0]],
     },
     {
-      name: 'Lantern',
+      name: 'Fenjer',
+      acc: 'fenjer',
+      done: 'Fenjer je gotov!',
       pts: [
         [0.5, 0.05], [0.38, 0.2], [0.62, 0.2], [0.27, 0.37], [0.73, 0.37], [0.3, 0.7], [0.7, 0.7],
         [0.4, 0.84], [0.6, 0.84], [0.5, 0.96], [0.5, 0.54],
@@ -45,7 +49,9 @@
       lines: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [3, 4], [3, 5], [4, 6], [5, 6], [5, 7], [6, 8], [7, 8], [7, 9], [8, 9]],
     },
     {
-      name: 'Fish',
+      name: 'Riba',
+      acc: 'ribu',
+      done: 'Riba je gotova!',
       pts: [
         [0.9, 0.5], [0.72, 0.28], [0.52, 0.21], [0.34, 0.3], [0.25, 0.5], [0.34, 0.7], [0.52, 0.79],
         [0.72, 0.72], [0.07, 0.27], [0.07, 0.73], [0.76, 0.44],
@@ -53,7 +59,9 @@
       lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 0], [4, 8], [8, 9], [9, 4]],
     },
     {
-      name: 'Mosque',
+      name: 'Džamija',
+      acc: 'džamiju',
+      done: 'Džamija je gotova!',
       pts: [
         [0.12, 0.9], [0.16, 0.6], [0.24, 0.42], [0.4, 0.32], [0.56, 0.42], [0.64, 0.6], [0.66, 0.9],
         [0.4, 0.16], [0.84, 0.9], [0.84, 0.36], [0.84, 0.14],
@@ -61,7 +69,9 @@
       lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0], [1, 5], [3, 7], [6, 8], [8, 9], [9, 10]],
     },
     {
-      name: 'Star',
+      name: 'Zvijezda',
+      acc: 'zvijezdu',
+      done: 'Zvijezda je gotova!',
       pts: (() => {
         const out = [];
         for (let i = 0; i < 10; i++) {
@@ -91,6 +101,13 @@
   // ---------------------------------------------------------- questions --
 
   const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  /** Bosnian counting: 1 zvijezda, 2-4 zvijezde, 5+ zvijezda (11-14 count as 5+). */
+  const plural = (n, one, few, many) => {
+    const t = n % 10;
+    const h = n % 100;
+    return t === 1 && h !== 11 ? one : t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+  };
+  const stars = (n) => plural(n, 'zvijezda', 'zvijezde', 'zvijezda');
   const shuffle = (arr) => {
     for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -117,7 +134,7 @@
     if (level === 'count') {
       const n = rint(1, 10);
       const kind = Math.random() < 0.5 ? 'star' : 'apple';
-      return { key: `c${n}${kind}`, kind, n, answer: n, text: `How many ${kind}s?`, choices: choicesFor(n, 3, [n - 1, n + 1, n - 2, n + 2], 1, 10) };
+      return { key: `c${n}${kind}`, kind, n, answer: n, text: `Koliko ${kind === 'star' ? 'zvijezda' : 'jabuka'}?`, choices: choicesFor(n, 3, [n - 1, n + 1, n - 2, n + 2], 1, 10) };
     }
     if (level === 'add10') {
       const a = rint(1, 9);
@@ -165,7 +182,6 @@
     mount(el, ctx) {
       const { sound, store, kit } = ctx;
       const P = ctx.palette;
-      const penta = kit.penta;
       const NAVY = '#0b1430';
       const SURFACE = '#121b3d';
       const GOLD = '#fbbf24';
@@ -437,8 +453,8 @@
           const y = H - bh - 38;
           const cx = resultsCenterX();
           buttons = [
-            { id: 'again', x: cx - bw - 12, y, w: bw, h: bh, primary: true, text: 'Play again' },
-            { id: 'levels', x: cx + 12, y, w: bw, h: bh, primary: false, text: 'Levels' },
+            { id: 'again', x: cx - bw - 12, y, w: bw, h: bh, primary: true, text: 'Igraj opet' },
+            { id: 'levels', x: cx + 12, y, w: bw, h: bh, primary: false, text: 'Nivoi' },
           ];
         } else {
           buttons = [];
@@ -463,7 +479,7 @@
         q = null;
         ctx.setBusy(false);
         rebuildButtons();
-        setLabel(`Math Stars. ${total} stars. Pick a level: ${LEVELS.map((l) => l.name).join(', ')}.`);
+        setLabel(`Računske zvijezde. Ukupno zvijezda: ${total}. Odaberi nivo: ${LEVELS.map((l) => l.name).join(', ')}.`);
         invalidate(600);
       }
 
@@ -487,7 +503,7 @@
         picked = -1;
         rebuildButtons();
         const what = q.kind ? q.text : `${q.a} ${q.op} ${q.b} = ?`;
-        setLabel(`Question ${qi + 1} of ${ROUND}. ${what} Choices: ${q.choices.join(', ')}.`);
+        setLabel(`Pitanje ${qi + 1} od ${ROUND}. ${what} Ponuđeni odgovori: ${q.choices.join(', ')}.`);
         invalidate(1000);
       }
 
@@ -502,8 +518,9 @@
           marks.push(1);
           streak = Math.min(streak + 1, 12);
           const step = 3 + Math.min(streak, 9);
-          sound.chime(penta(step, 67), { vol: 0.22, dur: 1.0 });
-          sound.chime(penta(step + 2, 67), { vol: 0.14, dur: 0.8, when: 0.09 });
+          // An abacus bead clacks over and a woodblock answers, a little higher with each right in a row.
+          sound.ui.score(Math.min(step, 9));
+          sound.fx.sparkle({ vol: 0.04, dur: 0.35, when: 0.05 });
           burst(b.x + b.w / 2, b.y + b.h / 2, 22, 1);
           ring(b.x + b.w / 2, b.y + b.h / 2, b.w * 0.62);
         } else {
@@ -513,7 +530,7 @@
           sound.tone({ freq: 233, type: 'triangle', dur: 0.24, vol: 0.11, glide: 220, echo: 0.1 });
           sound.tone({ freq: 208, type: 'triangle', dur: 0.42, vol: 0.1, glide: 196, when: 0.2, echo: 0.1 });
         }
-        setLabel(`${wasRight ? 'Right!' : 'Not quite.'} The answer is ${q.answer}.`);
+        setLabel(`${wasRight ? 'Tačno!' : 'Ne baš.'} Odgovor je ${q.answer}.`);
         // Counting questions wait a little longer, so the numbers can count out.
         const extra = q.kind ? q.n * 60 : 0;
         const wait = (wasRight ? 1050 : 1900) + extra;
@@ -542,10 +559,11 @@
         q = null;
         ctx.setBusy(false);
         rebuildButtons();
-        setLabel(`Round done. ${right} of ${ROUND} right. You earned ${earned} ${earned === 1 ? 'star' : 'stars'}. ${total} stars in all. Buttons: Play again, Levels.`);
+        setLabel(`Runda je gotova. Tačnih odgovora: ${right} od ${ROUND}. Osvojeno: ${earned} ${stars(earned)}. Ukupno zvijezda: ${total}. Dugmad: Igraj opet, Nivoi.`);
         for (let i = 0; i < earned; i++) {
           later(() => {
-            sound.chime(penta(5 + i * 2, 67), { vol: 0.22, dur: 1.1 });
+            sound.ui.score(4 + i * 2);
+            sound.fx.sparkle({ vol: 0.05, dur: 0.45 });
             const s = resultStarPos(i);
             burst(s.x, s.y, 16, 1.1);
             ring(s.x, s.y, s.r * 1.5);
@@ -553,12 +571,15 @@
         }
         later(() => {
           if (earned === 3) sound.ui.win();
-          else sound.arp([0, 2, 4, 7], { root: 72, gap: 0.08, vol: 0.14 });
+          else sound.ui.close(); // the abacus beads slide back
         }, 450 + earned * 420 + 150);
         // New stars fly into the sky picture, one by one.
         const skyAt = 450 + earned * 420 + 300;
         for (let i = 0; i < earned; i++) {
-          later(() => sound.chime(penta(7 + i, 79), { vol: 0.1, dur: 0.7 }), skyAt + i * 350 + 200);
+          later(() => {
+            sound.fx.sparkle({ vol: 0.08, dur: 0.35 });
+            sound.fx.tick({ freq: 5200, vol: 0.1 });
+          }, skyAt + i * 350 + 200);
         }
         invalidate(skyAt + earned * 350 + 1200);
       }
@@ -796,9 +817,9 @@
           }
         }
         const doneAt = freshAt + (lit - from) * 350 + 200;
-        if (complete && now >= doneAt) text(`${sky.name} complete!`, box.x + box.w / 2, box.y + 38, 26, GOLD, 600);
+        if (complete && now >= doneAt) text(sky.done, box.x + box.w / 2, box.y + 38, 26, GOLD, 600);
         else text(sky.name, box.x + box.w / 2, box.y + 38, 26, P.white, 600);
-        text(`${lit} of ${sky.pts.length} stars`, box.x + box.w / 2, box.y + 68, 20, P.dim, 400);
+        text(`${lit} od ${sky.pts.length} ${plural(sky.pts.length, 'zvijezde', 'zvijezde', 'zvijezda')}`, box.x + box.w / 2, box.y + 68, 20, P.dim, 400);
         const pad = 30;
         drawSky(sky, box.x + pad, box.y + 88, box.w - pad * 2, box.h - 88 - 84, lit, now, from, freshAt);
         // The total, and the pictures already finished.
@@ -838,7 +859,7 @@
       }
 
       function drawMenu(now) {
-        text('Math Stars', 40 + (menuBtns[1].x + menuBtns[1].w - 40) / 2, 46, 36, P.white, 600);
+        text('Računske zvijezde', 40 + (menuBtns[1].x + menuBtns[1].w - 40) / 2, 46, 36, P.white, 600);
         for (let i = 0; i < menuBtns.length; i++) {
           const b = menuBtns[i];
           const lv = b.level;
@@ -1035,10 +1056,10 @@
       function drawResults(now) {
         const since = now - screenAt;
         const cx = resultsCenterX();
-        const titles = ['Good try!', 'Well done!', 'Brilliant!'];
+        const titles = ['Dobar pokušaj!', 'Bravo!', 'Sjajno!'];
         g.globalAlpha = easeOut(clamp01(since / 500));
         text(titles[earned - 1], cx, 110, 48, P.white, 600);
-        text(`${right} of ${ROUND} right`, cx, 162, 26, P.dim, 400);
+        text(`Tačnih odgovora: ${right} od ${ROUND}`, cx, 162, 26, P.dim, 400);
         g.globalAlpha = 1;
         for (let i = 0; i < 3; i++) {
           const p = resultStarPos(i);
@@ -1055,7 +1076,7 @@
         if (cap > 0) {
           const before = skyProgress(totalBefore);
           g.globalAlpha = cap;
-          text(`+${earned} ${earned === 1 ? 'star' : 'stars'} for the ${SKIES[before.index].name}`, cx, 396, 26, GOLD_LIGHT, 600);
+          text(`+${earned} ${stars(earned)} za ${SKIES[before.index].acc}`, cx, 396, 26, GOLD_LIGHT, 600);
           g.globalAlpha = 1;
         }
         drawSkyPanel(skyBox, now, totalBefore, screenAt + 450 + earned * 420 + 300);

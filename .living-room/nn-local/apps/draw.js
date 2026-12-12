@@ -196,7 +196,7 @@
           e.preventDefault();
           colorIdx = n;
           store.set('color', n);
-          sound.chime(sound.penta(n, 67), { vol: 0.09, dur: 0.5, echo: 0.2 });
+          sound.chime(sound.penta(n, 67), { vol: 0.09, dur: 0.5, echo: 0.2 }); // the brush dips in the pot: the voice's paint blob
           paintTray();
         });
         return { b, dot };
@@ -251,7 +251,9 @@
         e.preventDefault();
         if (clearing) return;
         if (!armed) {
-          sound.tone({ freq: 660, dur: 0.18, vol: 0.08, echo: 0.1 });
+          // Tap-tap on the slate: are you sure?
+          sound.noise({ type: 'lowpass', freq: 900, dur: 0.05, vol: 0.3, attack: 0.008 });
+          sound.noise({ type: 'lowpass', freq: 800, dur: 0.05, vol: 0.26, attack: 0.008, when: 0.11 });
           const r = clearBtn.getBoundingClientRect();
           const box = root.getBoundingClientRect();
           bubble.style.right = `${Math.max(8, box.right - r.right - 6)}px`;
@@ -279,7 +281,7 @@
         brushIdle();
         // A soft whoosh, high to low, as the picture fades away.
         sound.noise({ dur: 0.75, vol: 0.13, type: 'bandpass', freq: 2800, sweep: 260, q: 0.9, attack: 0.14, echo: 0.15 });
-        sound.tone({ freq: 523, glide: 392, dur: 0.6, vol: 0.05, type: 'sine', echo: 0.2 });
+        sound.noise({ dur: 0.5, vol: 0.08, type: 'lowpass', freq: 1200, sweep: 300, attack: 0.1, when: 0.15 }); // a wet sponge
         const fadeOut = canvas.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 550, easing: 'ease-in', fill: 'forwards' });
         fadeOut.onfinish = () => {
           if (disposed) return;

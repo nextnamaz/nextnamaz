@@ -813,12 +813,13 @@
           game.streak[game.cur]++;
           const n = game.streak[game.cur];
           card = { kind: 'strike', text: n >= 3 ? 'Turkey!' : n === 2 ? 'Double!' : 'Strike!', color };
-          sound.arp([0, 2, 4, 7, 9, 12], { root: 67, gap: 0.07, vol: 0.2, dur: 0.9 });
-          sound.chime(sound.penta(14, 67), { vol: 0.16, dur: 1.4, when: 0.42 });
+          // Strike: four quick knocks on hollow maple (the voice's note), and a shimmer.
+          [0, 2, 4, 7].forEach((st, i) => sound.chime(sound.penta(st, 67), { vol: 0.2, when: i * 0.07 }));
+          sound.fx.sparkle({ vol: 0.05, when: 0.25, dur: 0.6 });
         } else if (cleared) {
           game.streak[game.cur] = 0;
           card = { kind: 'spare', text: 'Spare!', color };
-          sound.arp([2, 4, 7, 9], { root: 67, gap: 0.08, vol: 0.18, dur: 0.8 });
+          [2, 4, 7].forEach((st, i) => sound.chime(sound.penta(st, 67), { vol: 0.18, when: i * 0.08 })); // spare: three knocks
         } else {
           if (before.fresh) game.streak[game.cur] = 0;
           if (down === 0) chip = { text: world.ball.st === 'gutter' || ballWentGutter ? 'Gutter' : 'Missed', big: false };
