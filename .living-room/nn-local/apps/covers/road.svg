@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- Mountain Road: the little red car climbs into the Bosnian mountains, past a village minaret and an old stone bridge over a turquoise river. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5dbbea"/>
+      <stop offset="1" stop-color="#dff3fb"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)"/>
+  <!-- clouds -->
+  <g fill="#ffffff">
+    <path d="M40 46 Q40 34 54 34 Q58 22 74 24 Q86 16 98 28 Q112 28 112 40 Q112 46 104 46 Z"/>
+    <path d="M276 30 Q278 20 290 21 Q296 12 308 16 Q318 12 324 22 Q336 22 336 31 Z"/>
+  </g>
+  <g fill="#e3f1f9">
+    <path d="M40 46 Q42 40 52 40 L104 40 Q112 40 112 46 Z"/>
+    <path d="M276 30 Q278 27 286 27 L330 27 Q336 27 336 31 Z"/>
+  </g>
+  <!-- far mountains with snow -->
+  <path d="M0 122 L42 92 L74 106 L116 56 L152 96 L180 84 L218 36 L262 90 L292 72 L330 102 L366 66 L400 94 V180 H0 Z" fill="#9fb8cf"/>
+  <path d="M116 56 L152 96 L132 104 Z M218 36 L262 90 L236 102 Z M366 66 L400 94 V110 L380 108 Z M42 92 L74 106 L58 110 Z" fill="#87a2bc"/>
+  <path d="M116 56 L131 74 L124 71 L118 78 L112 71 L106 74 L101 74 Z" fill="#f4fbff"/>
+  <path d="M218 36 L236 58 L228 54 L221 62 L214 55 L206 60 L200 58 Z" fill="#f4fbff"/>
+  <path d="M366 66 L380 78 L373 76 L367 82 L361 77 L355 79 Z" fill="#f4fbff"/>
+  <!-- green hills -->
+  <path d="M0 140 C40 124 80 128 120 138 C160 148 196 136 236 142 C280 148 320 126 360 128 C380 129 392 134 400 136 V200 H0 Z" fill="#7fbf5c"/>
+  <path d="M0 150 C30 140 60 134 96 136 C130 138 150 150 170 158 L0 172 Z" fill="#6aad4b"/>
+  <!-- village with a white minaret -->
+  <g>
+    <rect x="70" y="92" width="9" height="50" fill="#f7f4ec"/>
+    <rect x="74.5" y="92" width="4.5" height="50" fill="#ddd8cb"/>
+    <rect x="67.5" y="108" width="14" height="4" fill="#c9c2b2"/>
+    <path d="M70 92 L74.5 70 L79 92 Z" fill="#7c8b96"/>
+    <path d="M74.5 70 L79 92 L74.5 92 Z" fill="#62717d"/>
+    <rect x="73.8" y="63" width="1.4" height="8" fill="#e8a91c"/>
+    <rect x="30" y="124" width="22" height="16" fill="#f7f4ec"/><path d="M27 125 L41 114 L55 125 Z" fill="#c8432f"/><rect x="36" y="129" width="5" height="6" fill="#5a4636"/>
+    <rect x="84" y="126" width="20" height="14" fill="#f2ece0"/><path d="M81 127 L94 117 L107 127 Z" fill="#b5392a"/><rect x="90" y="130" width="5" height="5" fill="#5a4636"/>
+    <rect x="52" y="132" width="18" height="12" fill="#ffffff"/><path d="M49 133 L61 124 L73 133 Z" fill="#d9573f"/>
+    <rect x="108" y="134" width="16" height="11" fill="#f7f4ec"/><path d="M105 135 L116 127 L127 135 Z" fill="#c8432f"/>
+  </g>
+  <!-- the river and an old stone bridge -->
+  <path d="M276 156 C290 166 316 172 340 182 C368 194 390 212 400 222 V262 C380 236 344 210 312 192 C296 182 282 172 268 162 Z" fill="#2fb3bd"/>
+  <path d="M300 172 C320 180 344 190 364 204 M330 194 C352 206 372 222 390 238" stroke="#9ce6e8" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <path d="M270 164 L272 150 Q296 128 322 150 L324 164 Z" fill="#e8dfca"/>
+  <path d="M296 136 Q310 140 322 150 L324 164 L297 164 Z" fill="#cdbf9f"/>
+  <path d="M278 164 Q296 136 316 164 Z" fill="#1f8f99"/>
+  <path d="M268 150 Q296 124 326 150 L326 153 Q296 128 268 153 Z" fill="#b9aa88"/>
+  <!-- pine forest -->
+  <g id="pine">
+    <path d="M0 0 L-13 22 L-6 22 L-17 40 L-8 40 L-20 60 L20 60 L8 40 L17 40 L6 22 L13 22 Z" fill="#2e6e3e"/>
+    <path d="M0 0 L13 22 L6 22 L17 40 L8 40 L20 60 L0 60 Z" fill="#1f5130"/>
+    <rect x="-3" y="60" width="6" height="8" fill="#5b3a26"/>
+  </g>
+  <use href="#pine" x="352" y="96"/>
+  <use href="#pine" x="384" y="84"/>
+  <use href="#pine" x="20" y="104"/>
+  <use href="#pine" x="-6" y="120"/>
+  <use href="#pine" x="146" y="118" transform="translate(0 0)"/>
+  <use href="#pine" x="44" y="128"/>
+  <!-- verges -->
+  <path d="M0 168 C80 160 170 160 240 158 C300 160 360 168 400 176 V300 H0 Z" fill="#5b9a40"/>
+  <path d="M0 196 C60 186 120 178 180 172 L0 300 Z" fill="#4c8a36"/>
+  <path d="M400 232 C360 214 320 196 270 178 L400 300 Z" fill="#4c8a36"/>
+  <!-- the road -->
+  <path d="M48 300 C130 236 206 196 234 158 L246 158 C258 196 304 240 360 300 Z" fill="#6b7078"/>
+  <path d="M214 300 C222 250 236 200 240 158 L246 158 C258 196 304 240 360 300 Z" fill="#62666e"/>
+  <path d="M48 300 C130 236 206 196 234 158" fill="none" stroke="#f4f1ea" stroke-width="7"/>
+  <path d="M48 300 C130 236 206 196 234 158" fill="none" stroke="#d93a32" stroke-width="7" stroke-dasharray="12 12"/>
+  <path d="M246 158 C258 196 304 240 360 300" fill="none" stroke="#f4f1ea" stroke-width="7"/>
+  <path d="M246 158 C258 196 304 240 360 300" fill="none" stroke="#d93a32" stroke-width="7" stroke-dasharray="12 12"/>
+  <g fill="#f0f9ff">
+    <path d="M211 300 L216 276 L224 276 L221 300 Z"/>
+    <path d="M238 174 L239 168 L241.5 168 L241 174 Z"/>
+    <path d="M240 162 L240.4 159.5 L242 159.5 L241.8 162 Z"/>
+  </g>
+  <!-- roadside rocks -->
+  <path d="M74 214 Q78 202 92 204 Q102 206 100 216 Z" fill="#a5adb4"/>
+  <path d="M88 204 Q100 206 100 216 L88 216 Z" fill="#8a939b"/>
+  <path d="M318 214 Q322 206 332 207 Q340 209 339 217 Z" fill="#a5adb4"/>
+  <!-- coins ahead -->
+  <circle cx="241" cy="176" r="5" fill="#e8a91c"/><circle cx="241" cy="176" r="3.2" fill="#fbcf4a"/>
+  <circle cx="243" cy="165" r="3.4" fill="#e8a91c"/><circle cx="243" cy="165" r="2.1" fill="#fbcf4a"/>
+  <!-- foreground pines -->
+  <use href="#pine" x="18" y="160" transform="translate(-8 -150) scale(1.6)"/>
+  <use href="#pine" x="244" y="138" transform="translate(-6 -146) scale(1.7)"/>
+  <!-- the red car, from behind -->
+  <rect x="132" y="236" width="128" height="9" rx="4.5" fill="#4b4f57"/>
+  <rect x="146" y="224" width="20" height="19" rx="4" fill="#17191d"/>
+  <rect x="226" y="224" width="20" height="19" rx="4" fill="#17191d"/>
+  <path d="M152 202 L161 177 Q163 171 170 171 H222 Q229 171 231 177 L240 202 Z" fill="#b02b25"/>
+  <path d="M163 176 Q165 173 170 173 H222 Q227 173 229 176 Z" fill="#e2584f"/>
+  <path d="M158 200 L166 180 H226 L234 200 Z" fill="#2c3d4e"/>
+  <circle cx="182" cy="192" r="7" fill="#1d2a37"/>
+  <path d="M175 200 Q175 194 182 194 Q189 194 189 200 Z" fill="#1d2a37"/>
+  <circle cx="212" cy="193" r="5.5" fill="#1d2a37"/>
+  <path d="M206 200 Q206 196 212 196 Q218 196 218 200 Z" fill="#1d2a37"/>
+  <path d="M170 182 L176 182 L169 199 L163 199 Z" fill="#ffffff" fill-opacity="0.14"/>
+  <rect x="136" y="198" width="120" height="32" rx="8" fill="#d93a32"/>
+  <rect x="136" y="198" width="120" height="6" rx="3" fill="#e85a50"/>
+  <rect x="136" y="218" width="120" height="12" rx="5" fill="#b02b25"/>
+  <rect x="142" y="206" width="22" height="9" rx="2.5" fill="#fbbf24"/>
+  <rect x="228" y="206" width="22" height="9" rx="2.5" fill="#fbbf24"/>
+  <rect x="146" y="208" width="9" height="5" rx="1.5" fill="#fff0b0"/>
+  <rect x="237" y="208" width="9" height="5" rx="1.5" fill="#fff0b0"/>
+  <rect x="181" y="210" width="30" height="10" rx="1.5" fill="#f4f4f0"/>
+  <rect x="181" y="210" width="5" height="10" rx="1.5" fill="#2f5d9e"/>
+  <rect x="190" y="214" width="17" height="2" fill="#9aa1ab"/>
+  <rect x="133" y="226" width="126" height="9" rx="4.5" fill="#24272e"/>
+  <rect x="160" y="233" width="9" height="5" rx="2.5" fill="#3a3e46"/>
+  <rect x="128" y="190" width="10" height="7" rx="2.5" fill="#b02b25"/>
+  <rect x="254" y="190" width="10" height="7" rx="2.5" fill="#b02b25"/>
+</svg>

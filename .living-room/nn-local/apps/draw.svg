@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Draw: a dark slate on an easel with a painted rainbow, sun, heart and grass, a paint palette and a brush. -->
+  <path d="M22 66L12 91M70 66L80 91" stroke="#8a5a32" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M46 66V88" stroke="#6e4426" stroke-width="3" stroke-linecap="round"/>
+  <rect x="8" y="8" width="76" height="60" rx="5" fill="#b07a45"/>
+  <path d="M8 62H84V63A5 5 0 0 1 79 68H13A5 5 0 0 1 8 63Z" fill="#8a5a32"/>
+  <rect x="13" y="13" width="66" height="50" rx="2" fill="#1f2a3a"/>
+  <path d="M13 13H42L13 42Z" fill="#253246"/>
+  <g fill="none" stroke-width="2.8" stroke-linecap="round">
+    <path d="M16 50A19 19 0 0 1 54 50" stroke="#ef4444"/><path d="M18.8 50A16.2 16.2 0 0 1 51.2 50" stroke="#f97316"/><path d="M21.6 50A13.4 13.4 0 0 1 48.4 50" stroke="#facc15"/><path d="M24.4 50A10.6 10.6 0 0 1 45.6 50" stroke="#84cc16"/><path d="M27.2 50A7.8 7.8 0 0 1 42.8 50" stroke="#38bdf8"/>
+  </g>
+  <circle cx="66" cy="24" r="5" fill="#facc15"/>
+  <path d="M66 15.6V17.4M66 30.6V32.4M57.6 24H59.4M72.6 24H74.4M60 18L61.3 19.3M70.7 28.7L72 30M72 18L70.7 19.3M61.3 28.7L60 30" stroke="#facc15" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M64.5 45.5C62 43.6 58.6 41.4 58.6 38.5C58.6 36.6 60 35.4 61.6 35.4C62.9 35.4 63.9 36.2 64.5 37.3C65.1 36.2 66.1 35.4 67.4 35.4C69 35.4 70.4 36.6 70.4 38.5C70.4 41.4 67 43.6 64.5 45.5Z" fill="#f472b6"/>
+  <path d="M15.5 58Q19 54.5 22.5 58T29.5 58T36.5 58T43.5 58T50.5 58T57.5 58T64.5 58T71.5 58T76 57" fill="none" stroke="#84cc16" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M4 82C4 74 12 69 24 69C36 69 46 73 46 80C46 84 42 85 38 85C34 85 33 88 33 90C33 92.5 30 93.5 24 93.5C12 93.5 4 89.5 4 82ZM34 78.6A3.4 3 0 1 0 34 78.5Z" fill="#e0b07a" fill-rule="evenodd"/>
+  <path d="M4.6 84.6C6 90.4 13 93.5 24 93.5C30 93.5 33 92.5 33 90L32.6 89.4C31 91 27.6 91.6 22.6 91.4C13 91 7 88.6 4.6 84.6Z" fill="#c4925a"/>
+  <circle cx="10" cy="81" r="3.6" fill="#ef4444"/><circle cx="8.8" cy="79.8" r="1.1" fill="#fca5a5"/><circle cx="17" cy="75.4" r="3.6" fill="#facc15"/><circle cx="15.8" cy="74.2" r="1.1" fill="#fef08a"/><circle cx="25.6" cy="74" r="3.6" fill="#84cc16"/><circle cx="24.4" cy="72.8" r="1.1" fill="#d9f99d"/><circle cx="18.6" cy="85.6" r="3.6" fill="#38bdf8"/><circle cx="17.4" cy="84.4" r="1.1" fill="#bae6fd"/><circle cx="27" cy="86.4" r="3.6" fill="#f472b6"/><circle cx="25.8" cy="85.2" r="1.1" fill="#fbcfe8"/>
+  <g transform="translate(57 63) rotate(42)">
+    <rect x="15" y="-2.6" width="28" height="5.2" rx="2.6" fill="#ef4444"/>
+    <rect x="15" y="0.4" width="28" height="2.2" rx="1.1" fill="#b91c1c"/>
+    <rect x="9" y="-3.2" width="7.4" height="6.4" rx="1" fill="#cbd5e1"/>
+    <rect x="9" y="0.6" width="7.4" height="2.6" fill="#94a3b8"/>
+    <path d="M0 0Q2.4 -3.4 9.4 -3.4V3.4Q2.4 3.4 0 0Z" fill="#5a3a22"/>
+    <path d="M0 0Q1.4 -2.2 4.6 -2.8V2.8Q1.4 2.2 0 0Z" fill="#38bdf8"/>
+  </g>
+</svg>

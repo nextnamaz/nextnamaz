@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- Čaršija Drive: the yellow taxi van rolls across Baščaršija, past the Sebilj, the pigeons and the mosque. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9c94e"/>
+      <stop offset="1" stop-color="#fff1c8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#sky)"/>
+  <circle cx="58" cy="54" r="27" fill="#fff6d8"/>
+  <circle cx="58" cy="54" r="19" fill="#ffffff"/>
+  <!-- hills with little houses -->
+  <path d="M0 140 C40 118 92 112 140 124 C186 136 226 108 284 112 C334 116 368 132 400 126 V230 H0 Z" fill="#b9c27f"/>
+  <path d="M0 162 C52 146 104 150 150 158 C210 168 262 146 316 150 C352 153 380 160 400 156 V230 H0 Z" fill="#97aa63"/>
+  <g fill="#fbf5e6">
+    <rect x="22" y="126" width="9" height="7"/><rect x="40" y="131" width="8" height="6"/><rect x="250" y="119" width="9" height="7"/>
+    <rect x="270" y="124" width="8" height="6"/><rect x="300" y="121" width="9" height="7"/><rect x="104" y="128" width="8" height="6"/>
+  </g>
+  <g fill="#c95f3d">
+    <path d="M20.5 126 L26.5 121 L32.5 126Z"/><path d="M38.5 131 L44 126.5 L49.5 131Z"/><path d="M248.5 119 L254.5 114 L260.5 119Z"/>
+    <path d="M268.5 124 L274 119.5 L279.5 124Z"/><path d="M298.5 121 L304.5 116 L310.5 121Z"/><path d="M102.5 128 L108 123.5 L113.5 128Z"/>
+  </g>
+  <!-- minaret -->
+  <rect x="362" y="58" width="18" height="150" fill="#f7f1e4"/>
+  <rect x="371" y="58" width="9" height="150" fill="#ddd3bf"/>
+  <rect x="357" y="100" width="28" height="7" rx="1.5" fill="#c9bea6"/>
+  <rect x="359" y="107" width="24" height="3" fill="#b3a88f"/>
+  <rect x="366" y="70" width="3.5" height="10" rx="1.7" fill="#8c98a6"/>
+  <rect x="366" y="124" width="3.5" height="10" rx="1.7" fill="#8c98a6"/>
+  <path d="M362 58 L371 18 L380 58 Z" fill="#8fa4b6"/>
+  <path d="M371 18 L380 58 L371 58 Z" fill="#6f8598"/>
+  <rect x="370" y="8" width="2" height="11" fill="#e8a91c"/>
+  <path d="M375.6 9.5 A4.6 4.6 0 1 1 375.6 2.5 A3.7 3.7 0 1 0 375.6 9.5 Z" fill="#e8a91c"/>
+  <!-- mosque domes behind -->
+  <rect x="130" y="126" width="94" height="40" fill="#efe4cb"/>
+  <rect x="177" y="126" width="47" height="40" fill="#ddd0b2"/>
+  <path d="M127 128 A50 46 0 0 1 227 128 Z" fill="#8fa4b6"/>
+  <path d="M177 82 A50 46 0 0 1 227 128 L177 128 Z" fill="#7b91a4"/>
+  <rect x="125" y="126" width="104" height="5" fill="#c9bea6"/>
+  <rect x="176" y="70" width="2" height="13" fill="#e8a91c"/>
+  <path d="M181.5 72 A4.6 4.6 0 1 1 181.5 65 A3.7 3.7 0 1 0 181.5 72 Z" fill="#e8a91c"/>
+  <path d="M104 146 A20 18 0 0 1 144 146 Z" fill="#8fa4b6"/>
+  <path d="M124 128 A20 18 0 0 1 144 146 L124 146 Z" fill="#7b91a4"/>
+  <path d="M212 146 A20 18 0 0 1 252 146 Z" fill="#8fa4b6"/>
+  <path d="M232 128 A20 18 0 0 1 252 146 L232 146 Z" fill="#7b91a4"/>
+  <!-- cobbled plaza -->
+  <rect x="0" y="222" width="400" height="78" fill="#e6d4ad"/>
+  <rect x="0" y="222" width="400" height="5" fill="#c9b48a"/>
+  <g fill="#d9c59b">
+    <rect x="8" y="258" width="44" height="8" rx="4"/><rect x="64" y="258" width="44" height="8" rx="4"/><rect x="120" y="258" width="44" height="8" rx="4"/>
+    <rect x="176" y="258" width="44" height="8" rx="4"/><rect x="232" y="258" width="44" height="8" rx="4"/><rect x="288" y="258" width="44" height="8" rx="4"/>
+    <rect x="344" y="258" width="44" height="8" rx="4"/>
+    <rect x="-20" y="276" width="44" height="8" rx="4"/><rect x="36" y="276" width="44" height="8" rx="4"/><rect x="92" y="276" width="44" height="8" rx="4"/>
+    <rect x="148" y="276" width="44" height="8" rx="4"/><rect x="204" y="276" width="44" height="8" rx="4"/><rect x="260" y="276" width="44" height="8" rx="4"/>
+    <rect x="316" y="276" width="44" height="8" rx="4"/><rect x="372" y="276" width="44" height="8" rx="4"/>
+    <rect x="8" y="294" width="44" height="8" rx="4"/><rect x="64" y="294" width="44" height="8" rx="4"/><rect x="120" y="294" width="44" height="8" rx="4"/>
+    <rect x="176" y="294" width="44" height="8" rx="4"/><rect x="232" y="294" width="44" height="8" rx="4"/><rect x="288" y="294" width="44" height="8" rx="4"/>
+    <rect x="344" y="294" width="44" height="8" rx="4"/>
+  </g>
+  <!-- čaršija shops -->
+  <g id="shop">
+    <rect x="-24" y="186" width="66" height="38" fill="#f2e5c6"/>
+    <rect x="-24" y="186" width="66" height="4" fill="#7d5132"/>
+    <rect x="38" y="186" width="4" height="38" fill="#7d5132"/>
+    <rect x="-16" y="196" width="48" height="24" fill="#5a3826"/>
+    <circle cx="-6" cy="204" r="4" fill="#d8873e"/><circle cx="6" cy="203" r="4" fill="#c06d2c"/><circle cx="18" cy="204" r="4" fill="#d8873e"/>
+    <rect x="-18" y="212" width="52" height="5" fill="#a8723f"/>
+    <path d="M-20 196 L36 196 L42 191 L-14 191 Z" fill="#a8723f"/>
+    <path d="M-34 188 L52 188 L36 164 L-18 164 Z" fill="#cf6541"/>
+    <path d="M9 164 L36 164 L52 188 L9 188 Z" fill="#b5523a"/>
+    <rect x="-34" y="186" width="86" height="4" fill="#94402c"/>
+  </g>
+  <use href="#shop" x="262"/>
+  <use href="#shop" x="338"/>
+  <!-- Sebilj -->
+  <rect x="254" y="224" width="80" height="8" fill="#d3c6ad"/>
+  <rect x="294" y="224" width="40" height="8" fill="#bfb196"/>
+  <rect x="262" y="216" width="64" height="9" fill="#e4d9c2"/>
+  <rect x="268" y="176" width="52" height="41" fill="#a5693a"/>
+  <rect x="260" y="176" width="10" height="41" fill="#8a5530"/>
+  <rect x="318" y="176" width="10" height="41" fill="#73462a"/>
+  <path d="M276 214 V192 Q276 184 283 184 Q290 184 290 192 V214 Z" fill="#5a3522"/>
+  <path d="M298 214 V192 Q298 184 305 184 Q312 184 312 192 V214 Z" fill="#5a3522"/>
+  <path d="M283 186 V214 M276 199 H290 M305 186 V214 M298 199 H312" stroke="#c48a55" stroke-width="1.6"/>
+  <rect x="286" y="208" width="4" height="7" rx="1" fill="#b8bec6"/>
+  <rect x="298" y="208" width="4" height="7" rx="1" fill="#b8bec6"/>
+  <path d="M250 180 L338 180 L326 168 L262 168 Z" fill="#6b4329"/>
+  <rect x="250" y="179" width="88" height="4" fill="#4e2f1d"/>
+  <path d="M266 168 Q266 128 294 122 Q322 128 322 168 Z" fill="#3f9e86"/>
+  <path d="M294 122 Q322 128 322 168 L294 168 Z" fill="#2e8670"/>
+  <path d="M270 160 Q284 157 294 157 Q304 157 318 160" fill="none" stroke="#5fb89f" stroke-width="2"/>
+  <rect x="293" y="104" width="2" height="19" fill="#e8a91c"/>
+  <circle cx="294" cy="112" r="3" fill="#e8a91c"/>
+  <path d="M298.6 105 A4.6 4.6 0 1 1 298.6 98 A3.7 3.7 0 1 0 298.6 105 Z" fill="#e8a91c"/>
+  <!-- pigeons -->
+  <g id="pigeon">
+    <path d="M0 0 Q2 -7 10 -6 L14 -9 Q18 -9 18 -5 L16 -3 Q14 4 4 3 Z" fill="#8f97a8"/>
+    <path d="M2 -2 Q6 -6 12 -3 Q8 2 2 -2 Z" fill="#6c7486"/>
+    <circle cx="15" cy="-6.5" r="1" fill="#2b2f3a"/>
+    <path d="M18 -6 L21 -5 L18 -4.5 Z" fill="#e8a91c"/>
+    <path d="M8 3 V6 M11 3 V6" stroke="#d0705a" stroke-width="1.3"/>
+  </g>
+  <use href="#pigeon" x="342" y="232"/>
+  <use href="#pigeon" x="234" y="233" transform="translate(484 0) scale(-1 1)"/>
+  <use href="#pigeon" x="368" y="236"/>
+  <g fill="#6c7486">
+    <path d="M118 64 Q124 56 130 62 Q136 56 142 64 Q136 61 130 65 Q124 61 118 64 Z"/>
+    <path d="M146 44 Q151 38 156 43 Q161 38 166 44 Q161 42 156 45 Q151 42 146 44 Z"/>
+    <path d="M320 70 Q325 64 330 69 Q335 64 340 70 Q335 68 330 71 Q325 68 320 70 Z"/>
+  </g>
+  <!-- the taxi van -->
+  <rect x="44" y="232" width="196" height="8" rx="4" fill="#c9b48a"/>
+  <g fill="#fffaf0">
+    <rect x="8" y="161" width="30" height="7" rx="3.5"/>
+    <rect x="16" y="181" width="22" height="7" rx="3.5"/>
+    <rect x="4" y="201" width="32" height="7" rx="3.5"/>
+  </g>
+  <g transform="translate(28 21) scale(2.7)">
+    <rect x="30" y="39" width="8" height="2" fill="#c9bfa9"/>
+    <rect x="25" y="31" width="18" height="9" rx="2.5" fill="#ffffff"/>
+    <path d="M36.2 38.2 A3.3 3.3 0 1 1 36.2 32.8 A2.6 2.6 0 1 0 36.2 38.2 Z" fill="#2f9e8f"/>
+    <path d="M8 50 Q8 40 18 40 L50 40 Q57 40 60 45 L66 54 Q75 55 75 62 L75 68 Q75 73 70 73 L13 73 Q8 73 8 68 Z" fill="#f2b632"/>
+    <path d="M10.5 46 Q11.5 42 18 42 L50 42 Q55.5 42 58 45.5 L58.6 46.5 Z" fill="#ffd469"/>
+    <path d="M8 64.5 H75 V68 Q75 73 70 73 H13 Q8 73 8 68 Z" fill="#d9951a"/>
+    <rect x="8" y="60" width="67" height="4.5" fill="#2f9e8f"/>
+    <rect x="14" y="45" width="15" height="10" rx="2.5" fill="#2f4356"/>
+    <rect x="32" y="45" width="15" height="10" rx="2.5" fill="#2f4356"/>
+    <path d="M50 45 L56 45 L62.5 55 L50 55 Z" fill="#2f4356"/>
+    <path d="M18 55 Q17.6 47 21.5 46.6 Q25.4 47 25 55 Z" fill="#f6f2ea"/>
+    <circle cx="21.5" cy="51" r="2.3" fill="#efc39b"/>
+    <path d="M36.6 55 Q36.6 50.5 39.5 50.5 Q42.4 50.5 42.4 55 Z" fill="#e06b4f"/>
+    <circle cx="39.5" cy="48.4" r="2" fill="#c98f66"/>
+    <path d="M37.4 47.8 Q39.5 45 41.6 47.8 Z" fill="#3b2a20"/>
+    <path d="M51.5 55 Q51.5 50 54.6 50 Q57.6 50 57.6 55 Z" fill="#4c8dff"/>
+    <circle cx="54.6" cy="47.6" r="2.3" fill="#d9a57c"/>
+    <path d="M52.2 47 Q54.6 43.8 57 47 Z" fill="#2a2140"/>
+    <path d="M44 45 L47 45 L42 55 L39 55 Z M58 45.6 L59.6 48 L56 55 L54.4 55 Z" fill="#ffffff" fill-opacity="0.18"/>
+    <rect x="30.4" y="45" width="0.7" height="19" fill="#d9951a"/>
+    <rect x="48.3" y="45" width="0.7" height="19" fill="#d9951a"/>
+    <rect x="42" y="57" width="4" height="1.3" rx="0.6" fill="#a8740f"/>
+    <rect x="60" y="51.5" width="3" height="2.4" rx="0.8" fill="#2f4356"/>
+    <rect x="71" y="56" width="4" height="4" rx="1" fill="#fff6c8"/>
+    <rect x="72" y="66" width="4.6" height="3" rx="1.2" fill="#8a8f99"/>
+    <rect x="6.4" y="66" width="4" height="3" rx="1.2" fill="#8a8f99"/>
+    <rect x="7.6" y="55" width="2" height="3.6" rx="0.8" fill="#e5533c"/>
+    <path d="M14 73 A10 10 0 0 1 34 73 Z" fill="#4a3a20"/>
+    <path d="M50 73 A10 10 0 0 1 70 73 Z" fill="#4a3a20"/>
+    <circle cx="24" cy="73" r="8.5" fill="#2b2f3a"/>
+    <circle cx="24" cy="73" r="3.6" fill="#d9dde3"/>
+    <circle cx="24" cy="73" r="1.3" fill="#8a9099"/>
+    <circle cx="60" cy="73" r="8.5" fill="#2b2f3a"/>
+    <circle cx="60" cy="73" r="3.6" fill="#d9dde3"/>
+    <circle cx="60" cy="73" r="1.3" fill="#8a9099"/>
+  </g>
+</svg>

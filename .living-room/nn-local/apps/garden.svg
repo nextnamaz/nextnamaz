@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Garden: a tomato on its stake in a wooden bed, a picket fence and a watering can pouring. -->
+  <defs>
+    <clipPath id="gd-frame"><rect x="6" y="6" width="84" height="84" rx="10"/></clipPath>
+  </defs>
+  <g clip-path="url(#gd-frame)">
+    <rect x="6" y="6" width="84" height="84" fill="#8cc4e6"/>
+    <path d="M6 30Q20 26 34 30T62 29T90 30V6H6Z" fill="#a3d0ec"/>
+    <circle cx="74" cy="20" r="7" fill="#ffdc7a"/>
+    <circle cx="74" cy="20" r="4.6" fill="#fff0b8"/>
+    <path d="M6 50Q26 42 48 47T90 44V90H6Z" fill="#86b65a"/>
+    <g fill="#a88a67">
+      <path d="M10 62V44l3-3 3 3v18z"/><path d="M20 62V43l3-3 3 3v19z"/><path d="M30 62V44l3-3 3 3v18z"/>
+      <path d="M40 62V43l3-3 3 3v19z"/><path d="M50 62V44l3-3 3 3v18z"/><path d="M60 62V43l3-3 3 3v19z"/>
+      <path d="M70 62V44l3-3 3 3v18z"/><path d="M80 62V43l3-3 3 3v19z"/>
+    </g>
+    <rect x="6" y="48" width="84" height="3.5" fill="#866b4e"/>
+    <rect x="6" y="57" width="84" height="3.5" fill="#866b4e"/>
+    <rect x="6" y="60" width="84" height="30" fill="#79ae4c"/>
+    <!-- the bed -->
+    <rect x="12" y="68" width="60" height="6" fill="#57381f"/>
+    <rect x="10" y="72" width="64" height="14" fill="#8b5e3a"/>
+    <rect x="10" y="72" width="64" height="3" fill="#a87750"/>
+    <rect x="29" y="72" width="3" height="14" fill="#6f4a2c"/>
+    <rect x="52" y="72" width="3" height="14" fill="#6f4a2c"/>
+    <!-- the tomato plant on its stake -->
+    <rect x="40" y="27" width="2.6" height="44" fill="#a07c52"/>
+    <path d="M37 70C36 60 39 50 37 38" fill="none" stroke="#5b8a38" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M37 60c-6-2-11-1-15 2 5 1 10 1 15-2z" fill="#4f8f3a"/>
+    <path d="M37 52c5-3 10-3 15-1-5 2-10 3-15 1z" fill="#3a6f2e"/>
+    <path d="M37 45c-5-3-10-3-14 0 5 1 9 2 14 0z" fill="#4f8f3a"/>
+    <path d="M37 38c3-4 8-6 12-5-3 3-7 5-12 5z" fill="#6aa84a"/>
+    <circle cx="30" cy="56" r="5" fill="#d8392b"/>
+    <circle cx="28.4" cy="54.4" r="1.4" fill="#f07a63"/>
+    <circle cx="46" cy="47" r="4.4" fill="#d8392b"/>
+    <circle cx="44.6" cy="45.6" r="1.2" fill="#f07a63"/>
+    <circle cx="33" cy="42" r="3.4" fill="#e9a23b"/>
+    <path d="M30 51l1.4 1.6 1.8-.8-.8 1.8L30 53.8l-1.6-1.2z" fill="#3f7d2c"/>
+    <path d="M46 42.6l1.2 1.4 1.6-.6-.7 1.5-2.1.4-1.4-1z" fill="#3f7d2c"/>
+    <!-- the watering can, pouring -->
+    <path d="M70 52l-10-8 1.6-1.6 10 7.4z" fill="#7d9099"/>
+    <path d="M58.6 42.2l4.6-3.8 1.6 2-4.6 3.8z" fill="#5f727b"/>
+    <path d="M70 46h16l-1 14c-7 1.4-11 1.4-14 0z" fill="#9fb1b9"/>
+    <rect x="81" y="46" width="4" height="14" fill="#7d9099"/>
+    <rect x="69.5" y="45" width="17" height="2.4" fill="#5f727b"/>
+    <path d="M72 46q6-8 12 0" fill="none" stroke="#5f727b" stroke-width="2.2"/>
+    <g stroke="#7fc0e6" stroke-width="1.6" stroke-linecap="round">
+      <path d="M57 46l-2 5"/><path d="M59.5 47.5l-1.6 5"/><path d="M55 49.5l-1.8 4.5"/><path d="M57.5 53l-1.4 4"/><path d="M54 56l-1.2 3.4"/>
+    </g>
+  </g>
+  <rect x="6" y="6" width="84" height="84" rx="10" fill="none" stroke="#6e4426" stroke-width="3"/>
+</svg>
