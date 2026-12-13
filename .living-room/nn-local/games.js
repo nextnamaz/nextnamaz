@@ -414,14 +414,47 @@
     return `${n} ${few ? 'minute' : 'minuta'}`;
   }
   let lastTouchAt = 0;
-  document.addEventListener('pointerdown', () => {
+  const fingersDown = new Set();
+  const touched = () => {
     lastTouchAt = Date.now();
+  };
+  document.addEventListener('pointerdown', (e) => {
+    fingersDown.add(e.pointerId);
+    touched();
   }, true);
+  document.addEventListener('pointermove', touched, { capture: true, passive: true });
+  for (const type of ['pointerup', 'pointercancel']) {
+    document.addEventListener(type, (e) => {
+      fingersDown.delete(e.pointerId);
+      touched();
+    }, true);
+  }
+  // Minutes left, small and quiet beside the back button while a game is on.
+  function paintGamePill() {
+    if (!root) return;
+    let pill = root.querySelector('.nn-gametime');
+    const left = gameLeftMs();
+    if (left === Infinity || !current || !isGame(current.app.id)) {
+      if (pill) pill.remove();
+      return;
+    }
+    if (!pill) {
+      ensureLimitStyle();
+      pill = document.createElement('div');
+      pill.className = 'nn-gametime';
+      pill.setAttribute('aria-live', 'polite');
+      root.appendChild(pill);
+    }
+    pill.classList.toggle('nn-last', left <= 60_000);
+    pill.textContent = `još ${Math.max(1, Math.ceil(left / 60_000))} min`;
+  }
   let gameTick = null;
   let gameWarned = false;
   function stopGameClock() {
     clearInterval(gameTick);
     gameTick = null;
+    const pill = root && root.querySelector('.nn-gametime');
+    if (pill) pill.remove();
   }
   function startGameClock() {
     stopGameClock();
@@ -436,13 +469,20 @@
         stopGameClock();
         return;
       }
-      if (document.hidden || now - lastTouchAt > GAME_ACTIVE_MS) return;
+      if (fingersDown.size && now - lastTouchAt > 120_000) fingersDown.clear(); // a lost "finger up"
+      if (document.hidden || (!fingersDown.size && now - lastTouchAt > GAME_ACTIVE_MS)) return;
       remember(GAME_TIME_KEY, { day: dayKey(), ms: gameUsedMs() + step });
+      paintGamePill();
       const left = gameLeftMs();
       if (left <= 0) {
         stopGameClock();
         showHome();
         showLimitCard();
+        try {
+          if (window.NNPhoneTV && typeof window.NNPhoneTV.settingsChanged === 'function') window.NNPhoneTV.settingsChanged();
+        } catch {
+          /* the phone is optional */
+        }
       } else if (left <= 60_000 && !gameWarned) {
         gameWarned = true;
         toast('Još jedna minuta igranja za danas');
@@ -451,6 +491,10 @@
   }
   const LIMIT_STYLE = `
 #nn-catalog .nn-done { opacity: .42; }
+#nn-catalog .nn-gametime { position: absolute; top: 20px; left: 78px; z-index: 5; height: 40px; padding: 0 16px; border-radius: 20px;
+  display: flex; align-items: center; background: rgba(14,21,48,.82); color: #e6e9f2; font-size: 19px; font-weight: 600;
+  pointer-events: none; white-space: nowrap; }
+#nn-catalog .nn-gametime.nn-last { background: #f2b33d; color: #2b2108; }
 #nn-catalog .nn-limit { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
   background: rgba(8,12,28,.74); }
 #nn-catalog .nn-limit-box { width: min(600px, calc(100% - 80px)); padding: 34px 44px 38px; border-radius: 28px; background: #1b2440;
@@ -1228,6 +1272,7 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
     keepOpen();
     if (isGame(app.id)) {
       startGameClock();
+      paintGamePill();
       const left = gameLeftMs();
       if (left !== Infinity) toast(`Za igre je danas ostalo još ${minutesText(left)}`);
     }
@@ -1403,6 +1448,8 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
     },
     quranSuras: () => (window.NNQuranTV && Array.isArray(window.NNQuranTV.SURAS) ? window.NNQuranTV.SURAS : null),
     getSettings: () => settings(),
+    // For the phone: today's game time, so the parents can see it.
+    gameTime: () => ({ usedS: Math.round(gameUsedMs() / 1000), limit: Number(settings().gameLimit) || 0 }),
     setSettings: (patch) => {
       const clean = {};
       const kinds = { autoEvery: [30, 60, 120], volume: ['tiho', 'srednje', 'glasno'], adhanLength: ['kratko', 'cijeli'], gameLimit: [0, 10, 20, 30, 60] };

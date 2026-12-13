@@ -275,6 +275,11 @@ h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color:
 .seg button { min-height: 48px; padding: 0 6px; border-radius: 12px; background: var(--panel-2); color: var(--soft); font-size: 15px; font-weight: 600; text-align: center; }
 .seg button[aria-pressed="true"] { background: var(--green); color: #fff; }
 .seg.many { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
+.gametime { margin-top: 12px; }
+.gametime .bar { height: 12px; border-radius: 6px; background: var(--panel-2); overflow: hidden; }
+.gametime .bar i { display: block; height: 100%; border-radius: 6px; background: var(--teal-3); }
+.gametime.full .bar i { background: var(--gold); }
+.gametime p { margin: 8px 0 0; font-size: 15px; color: var(--soft); }
 .tvset.off .row { opacity: .45; }
 .row[aria-busy="true"] { opacity: .7; }
 
@@ -2353,11 +2358,13 @@ h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color:
   ];
   let tvSettings = null; // as the TV last reported them
   let tvCan = null; // what this TV can do (reminder, adhan, quran…)
+  let tvGames = null; // today's game time on the TV: { usedS, limit }
   const tvPending = new Map(); // key -> value on its way to the TV
 
   function tvKnown(t) {
     if (t && t.can && typeof t.can === 'object') tvCan = t.can;
     if (t && t.settings && typeof t.settings === 'object' && !tvPending.size) tvSettings = t.settings;
+    if (t && t.games && typeof t.games === 'object') tvGames = t.games;
   }
 
   // The older hooks count as there until the TV says otherwise; newer ones
@@ -2391,7 +2398,7 @@ h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color:
     const shown = { ...tvSettings };
     for (const [k, v] of tvPending) shown[k] = v;
     // Painted again only when something changed, so a tap is never lost mid-way.
-    const key = JSON.stringify([shown, tvCan, live, [...tvPending.keys()]]);
+    const key = JSON.stringify([shown, tvCan, live, [...tvPending.keys()], tvGames]);
     if (key === tvSetKey) return;
     tvSetKey = key;
     const box = $('tvset');
@@ -2432,6 +2439,32 @@ h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color:
     return row;
   }
 
+  /** Today's game time on the TV, as a bar and a line. */
+  function gameTimeBox(g, limit) {
+    const used = Math.max(0, Math.floor((Number(g.usedS) || 0) / 60));
+    const lim = Number(limit) || 0;
+    const box = document.createElement('div');
+    box.className = 'gametime';
+    const p = document.createElement('p');
+    if (lim) {
+      const full = (Number(g.usedS) || 0) >= lim * 60;
+      box.classList.toggle('full', full);
+      const bar = document.createElement('div');
+      bar.className = 'bar';
+      const fill = document.createElement('i');
+      fill.style.width = `${Math.min(100, ((Number(g.usedS) || 0) / (lim * 60)) * 100)}%`;
+      bar.appendChild(fill);
+      box.appendChild(bar);
+      p.textContent = full
+        ? `Danas odigrano ${lim} od ${lim} min. Igre se opet otvaraju sutra.`
+        : `Danas odigrano ${used} od ${lim} min. Ostalo još ${lim - used} min.`;
+    } else {
+      p.textContent = `Danas odigrano ${used} min, bez granice.`;
+    }
+    box.appendChild(p);
+    return box;
+  }
+
   function choiceRow(r, value, live) {
     const row = document.createElement('div');
     row.className = 'row choice';
@@ -2461,6 +2494,7 @@ h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color:
       seg.appendChild(c);
     }
     row.appendChild(seg);
+    if (r.key === 'gameLimit' && tvGames) row.appendChild(gameTimeBox(tvGames, value));
     return row;
   }
 

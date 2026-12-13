@@ -888,6 +888,7 @@ class Hub:
         self.waiting = {}
         self.tv = {'allowed': None, 'open': None, 'at': 0.0}
         self.tv_settings = None  # the TV's Postavke as it last reported them
+        self.tv_games = None  # today's game time on the TV: (date, seconds, limit)
         self.suras = None  # the Qur'an's suras with the TV's Bosnian names
         self.tv_can = None
 
@@ -950,7 +951,27 @@ class Hub:
             if can is not None:
                 self.tv_can = can
 
+    def set_tv_games(self, games):
+        if not isinstance(games, dict):
+            return
+        used, limit = games.get('usedS'), games.get('limit')
+        if isinstance(used, bool) or not isinstance(used, int) or not 0 <= used <= 86400:
+            return
+        if not setting_ok('gameLimit', limit):
+            return
+        with self.lock:
+            self.tv_games = (time.strftime('%Y-%m-%d'), used, limit)
+
+    def games_summary(self):
+        with self.lock:
+            if self.tv_games is None:
+                return None
+            day, used, limit = self.tv_games
+        # A report from yesterday means nothing has been played today yet.
+        return {'usedS': used if day == time.strftime('%Y-%m-%d') else 0, 'limit': limit}
+
     def tv_summary(self):
+        games = self.games_summary()
         with self.lock:
             online = bool(self.listeners)
             fresh = time.time() - self.tv['at'] < TV_STATE_FRESH_S
@@ -962,6 +983,7 @@ class Hub:
                 # phone can show them; changing them needs the TV, though.
                 'settings': dict(self.tv_settings) if self.tv_settings is not None else None,
                 'can': dict(self.tv_can) if self.tv_can is not None else None,
+                'games': games,
             }
 
 
@@ -1888,6 +1910,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             can = None
         hub.set_tv_settings(clean_tv_settings(body.get('settings')), can)
+        hub.set_tv_games(body.get('games'))
         self.send_json(200, {'ok': True})
 
     def tv_ack(self):

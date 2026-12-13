@@ -157,7 +157,13 @@
       quran: has('quran'),
       quranStop: has('quranStop'),
     };
-    post('tv/state', { allowed, open, settings: currentSettings(), can });
+    let games = null;
+    try {
+      games = has('gameTime') ? c.gameTime() : null;
+    } catch {
+      games = null;
+    }
+    post('tv/state', { allowed, open, settings: currentSettings(), can, games });
   }
 
   // The suras with the TV's Bosnian names, for the phone's list: once per
