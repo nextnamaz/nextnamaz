@@ -492,6 +492,7 @@ TV_SETTINGS = {
     'adhanFajr': bool,
     'adhanLength': ('kratko', 'cijeli'),
     'surprises': bool,
+    'gameLimit': (0, 10, 20, 30, 60),
 }
 # What the TV's catalog can do (it says so in its state reports).
 TV_CAN = ('tesbihat', 'tesbihatStop', 'reminder', 'adhan', 'ezanDova', 'quran', 'quranStop')

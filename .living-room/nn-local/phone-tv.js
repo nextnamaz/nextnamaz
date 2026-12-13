@@ -68,6 +68,7 @@
     adhanFajr: 'bool',
     adhanLength: ['kratko', 'cijeli'],
     surprises: 'bool',
+    gameLimit: [0, 10, 20, 30, 60],
   };
   // games.js's defaults, for a games.js without getSettings() (which wins when it's there).
   const SETTING_DEFAULTS = {
@@ -80,6 +81,7 @@
     adhan: false,
     adhanFajr: false,
     adhanLength: 'kratko',
+    gameLimit: 10,
   };
   const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
   // How loud the chime is (old full level about 0.55) and the spoken messages.

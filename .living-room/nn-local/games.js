@@ -375,12 +375,118 @@
 
   // The family's settings (the gear in the catalog). Missing keys mean the default.
   const SETTINGS_KEY = 'nn-settings';
-  const SETTING_DEFAULTS = { tapReminder: true, autoReminder: false, autoEvery: 60, reminderSound: true, volume: 'tiho', menuSounds: true, effects: true, adhan: false, adhanFajr: false, adhanLength: 'kratko', surprises: true };
+  const SETTING_DEFAULTS = { tapReminder: true, autoReminder: false, autoEvery: 60, reminderSound: true, volume: 'tiho', menuSounds: true, effects: true, adhan: false, adhanFajr: false, adhanLength: 'kratko', surprises: true, gameLimit: 10 };
   const settings = () => {
     const saved = recall(SETTINGS_KEY);
     return Object.assign({}, SETTING_DEFAULTS, saved && typeof saved === 'object' ? saved : {});
   };
   const setSetting = (key, value) => remember(SETTINGS_KEY, Object.assign(settings(), { [key]: value }));
+
+  // ------------------------------------------------- daily game time --
+  // The family asked for a daily limit on games: Brzo, Igre and Porodica
+  // together (not Poveži telefon). Only time with a touch in the last 30 s counts, a
+  // new day starts at midnight, and the limit is changed from the phone, so
+  // it can't be switched off on the TV itself.
+  const GAME_IDS = new Set(
+    SECTIONS.filter((s) => s.id === 'quick' || s.id === 'games' || s.id === 'family')
+      .flatMap((s) => s.apps.map((a) => a.id))
+      .filter((id) => id !== 'phone')
+  );
+  const isGame = (id) => GAME_IDS.has(id);
+  const GAME_TIME_KEY = 'nn-game-time';
+  const GAME_ACTIVE_MS = 30_000;
+  const GAME_TICK_MS = 5_000;
+  const dayKey = (d = new Date()) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  function gameUsedMs() {
+    const t = recall(GAME_TIME_KEY);
+    return t && t.day === dayKey() && Number.isFinite(t.ms) ? t.ms : 0;
+  }
+  function gameLeftMs() {
+    const limit = Number(settings().gameLimit) || 0;
+    if (!limit) return Infinity;
+    return Math.max(0, limit * 60_000 - gameUsedMs());
+  }
+  /** "1 minuta", "3 minute", "7 minuta", "22 minute". */
+  function minutesText(ms) {
+    const n = Math.max(1, Math.ceil(ms / 60_000));
+    const few = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
+    return `${n} ${few ? 'minute' : 'minuta'}`;
+  }
+  let lastTouchAt = 0;
+  document.addEventListener('pointerdown', () => {
+    lastTouchAt = Date.now();
+  }, true);
+  let gameTick = null;
+  let gameWarned = false;
+  function stopGameClock() {
+    clearInterval(gameTick);
+    gameTick = null;
+  }
+  function startGameClock() {
+    stopGameClock();
+    lastTouchAt = Date.now();
+    gameWarned = gameLeftMs() <= 60_000;
+    let last = Date.now();
+    gameTick = setInterval(() => {
+      const now = Date.now();
+      const step = Math.min(GAME_TICK_MS * 2, Math.max(0, now - last));
+      last = now;
+      if (!current || !isGame(current.app.id)) {
+        stopGameClock();
+        return;
+      }
+      if (document.hidden || now - lastTouchAt > GAME_ACTIVE_MS) return;
+      remember(GAME_TIME_KEY, { day: dayKey(), ms: gameUsedMs() + step });
+      const left = gameLeftMs();
+      if (left <= 0) {
+        stopGameClock();
+        showHome();
+        showLimitCard();
+      } else if (left <= 60_000 && !gameWarned) {
+        gameWarned = true;
+        toast('Još jedna minuta igranja za danas');
+      }
+    }, GAME_TICK_MS);
+  }
+  const LIMIT_STYLE = `
+#nn-catalog .nn-done { opacity: .42; }
+#nn-catalog .nn-limit { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center;
+  background: rgba(8,12,28,.74); }
+#nn-catalog .nn-limit-box { width: min(600px, calc(100% - 80px)); padding: 34px 44px 38px; border-radius: 28px; background: #1b2440;
+  color: #f6f1e4; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#nn-catalog .nn-limit-box svg { width: 84px; height: 84px; }
+#nn-catalog .nn-limit-box b { font-size: 34px; font-weight: 600; letter-spacing: -.01em; }
+#nn-catalog .nn-limit-box p { margin: 0; font-size: 22px; line-height: 1.4; color: rgba(246,241,228,.78); }
+#nn-catalog .nn-limit-ok { margin-top: 8px; height: 64px; padding: 0 48px; border-radius: 32px; background: #f2b33d; color: #2b2108;
+  font-size: 24px; font-weight: 600; }`;
+  function ensureLimitStyle() {
+    if (document.getElementById('nn-limit-style')) return;
+    const style = document.createElement('style');
+    style.id = 'nn-limit-style';
+    style.textContent = LIMIT_STYLE;
+    document.head.appendChild(style);
+  }
+  function showLimitCard() {
+    if (!root) return;
+    ensureLimitStyle();
+    const old = root.querySelector('.nn-limit');
+    if (old) old.remove();
+    const card = document.createElement('div');
+    card.className = 'nn-limit';
+    card.innerHTML =
+      '<div class="nn-limit-box"><svg viewBox="0 0 64 64"><path d="M40 8a26 26 0 1 0 16 44A22 22 0 0 1 40 8z" fill="#f2b33d"/>' +
+      '<circle cx="47" cy="17" r="2.4" fill="#f6f1e4"/><circle cx="54" cy="29" r="1.6" fill="#f6f1e4"/></svg>' +
+      '<b>Za danas je dosta igranja</b>' +
+      '<p>Igre se opet otvaraju sutra. Do tada ima Kur’ana, priča, crtanja i Mira.</p>' +
+      '<button type="button" class="nn-limit-ok">U redu</button></div>';
+    card.querySelector('.nn-limit-ok').addEventListener('click', () => {
+      if (kit) kit.sound.ui.tap();
+      card.remove();
+      if (section !== 'settings') renderSection();
+    });
+    root.appendChild(card);
+  }
 
   const sectionsShown = () =>
     SECTIONS.filter((s) => !s.hidden || secretFound())
@@ -729,6 +835,10 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
       const t = document.createElement('button');
       t.type = 'button';
       t.className = 'nn-tile';
+      if (isGame(app.id) && gameLeftMs() <= 0) {
+        ensureLimitStyle();
+        t.classList.add('nn-done');
+      }
       t.style.setProperty('--tile', TILE_COLOURS[s.id]);
       // Each app's own illustrated logo; the line icon only if that's missing.
       if (covers.includes(app.id)) {
@@ -764,7 +874,7 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
     grid.classList.remove('nn-few', 'nn-one', 'nn-four', 'nn-dense');
     const recentId = recall('nn-catalog-recent');
     const recent = recentId ? installedApp(recentId) : null;
-    const pool = SURPRISE.map(installedApp).filter((a) => a && a.id !== recentId);
+    const pool = SURPRISE.map(installedApp).filter((a) => a && a.id !== recentId && !(isGame(a.id) && gameLeftMs() <= 0));
     const row = document.createElement('div');
     row.className = 'nn-qrow';
     const big = (cls, label, title, art, onTap) => {
@@ -797,6 +907,10 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
       t.type = 'button';
       t.className = 'nn-tile';
       t.style.setProperty('--tile', TILE_COLOURS.quick);
+      if (isGame(app.id) && gameLeftMs() <= 0) {
+        ensureLimitStyle();
+        t.classList.add('nn-done');
+      }
       t.innerHTML = `<img class="nn-logo" alt="" src="${base}apps/${app.id}.svg"><span>${app.name}</span>`;
       t.querySelector('img').addEventListener('error', (e) => e.target.remove());
       t.addEventListener('click', () => launch(app, t));
@@ -918,7 +1032,7 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
 
     heading('Podsjetnici na vaktiji');
     toggle('tapReminder', 'tap', 'Ajet na jedan dodir', 'Dodirni vaktiju jednom i pojavi se ajet. Četiri dodira otvaraju meni.');
-    toggle('reminderSound', 'quran', 'Hafiz uči ajet', 'Uz ajet se čuje učenje hafiza Husarija. Noću je tiho.');
+    toggle('reminderSound', 'quran', 'Hafiz uči ajet', 'Uz ajet se čuje učenje hafiza Husarija, u bilo koje doba.');
     toggle('autoReminder', 'auto', 'Ajet ili hadis sam od sebe', 'Povremeno se sam pojavi na vaktiji, bez zvuka, i sam nestane.');
     if (now.autoReminder) {
       const sub = document.createElement('div');
@@ -938,6 +1052,19 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
     }
     toggle('menuSounds', 'menu', 'Klik u meniju', 'Tihi zvuk kad nešto dodirneš u meniju.');
     toggle('effects', 'games', 'Zvukovi u igrama', 'Igre i igračke. Kur’an, ezan, videi i poruke se čuju i kad je ovo isključeno.');
+
+    heading('Igre');
+    {
+      const row = document.createElement('div');
+      row.className = 'nn-set nn-row';
+      const lim = Number(now.gameLimit) || 0;
+      const left = gameLeftMs();
+      const note = lim
+        ? `Sve igre zajedno (Brzo, Igre i Porodica): ${lim} min dnevno. ${left > 0 ? `Danas je ostalo još ${minutesText(left)}.` : 'Za danas je potrošeno, igre se opet otvaraju sutra.'} Mijenja se na telefonu, u Postavkama.`
+        : 'Bez ograničenja. Mijenja se na telefonu, u Postavkama.';
+      row.innerHTML = `<span class="nn-art">${ART.games}</span><span class="nn-txt"><b>Vrijeme za igre</b><small>${note}</small></span>`;
+      grid.appendChild(row);
+    }
 
     heading('Meni');
     toggle('surprises', 'surprise', 'Iznenađenja u meniju', 'Ponekad preleti zvijezda ili dođe mačka u posjetu. Bez natpisa i bez zvuka.');
@@ -1028,6 +1155,7 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
   }
 
   function stopApp() {
+    stopGameClock();
     if (!current) return;
     const { stop } = current;
     current = null;
@@ -1057,6 +1185,10 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
   async function launch(app, tile = null) {
     if (!kit || current || (tile && tile.classList.contains('nn-wait'))) return;
     kit.sound.ui.tap();
+    if (isGame(app.id) && gameLeftMs() <= 0) {
+      showLimitCard();
+      return;
+    }
     if (tile) tile.classList.add('nn-wait');
     let def;
     try {
@@ -1094,6 +1226,11 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
     if (findApp(app.id).section !== 'quick') remember('nn-catalog-recent', app.id);
     paintPrayerBar();
     keepOpen();
+    if (isGame(app.id)) {
+      startGameClock();
+      const left = gameLeftMs();
+      if (left !== Infinity) toast(`Za igre je danas ostalo još ${minutesText(left)}`);
+    }
   }
 
   /** Opens an app by id, if it's installed. */
@@ -1268,7 +1405,7 @@ html[data-nn-catalog] body > *:not(#nn-catalog) { display: none !important; }
     getSettings: () => settings(),
     setSettings: (patch) => {
       const clean = {};
-      const kinds = { autoEvery: [30, 60, 120], volume: ['tiho', 'srednje', 'glasno'], adhanLength: ['kratko', 'cijeli'] };
+      const kinds = { autoEvery: [30, 60, 120], volume: ['tiho', 'srednje', 'glasno'], adhanLength: ['kratko', 'cijeli'], gameLimit: [0, 10, 20, 30, 60] };
       for (const [k, v] of Object.entries(patch || {})) {
         if (!(k in SETTING_DEFAULTS)) continue;
         if (kinds[k]) {

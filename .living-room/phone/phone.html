@@ -274,6 +274,7 @@ h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color:
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 10px; }
 .seg button { min-height: 48px; padding: 0 6px; border-radius: 12px; background: var(--panel-2); color: var(--soft); font-size: 15px; font-weight: 600; text-align: center; }
 .seg button[aria-pressed="true"] { background: var(--green); color: #fff; }
+.seg.many { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); }
 .tvset.off .row { opacity: .45; }
 .row[aria-busy="true"] { opacity: .7; }
 
@@ -2343,6 +2344,9 @@ h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color:
       { key: 'menuSounds', title: 'Klik u meniju', note: 'Tihi zvuk kad nešto dodirneš u meniju.' },
       { key: 'effects', title: 'Zvukovi u igrama', note: 'Igre i igračke. Kur’an, ezan, videi i poruke se čuju i kad je ovo isključeno.' },
     ]],
+    ['Igre', [
+      { key: 'gameLimit', title: 'Vrijeme za igre', note: 'Koliko se dnevno smije igrati: Brzo, Igre i Porodica zajedno. Kur’an, priče, crtanje i Mir nisu ograničeni. Novi dan počinje u ponoć.', options: [[10, '10 min'], [20, '20 min'], [30, '30 min'], [60, '1 sat'], [0, 'Bez granice']] },
+    ]],
     ['Meni', [
       { key: 'surprises', title: 'Iznenađenja u meniju', note: 'Ponekad preleti zvijezda ili dođe mačka u posjetu. Bez natpisa i bez zvuka.' },
     ]],
@@ -2442,7 +2446,7 @@ h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .02em; color:
       row.appendChild(small);
     }
     const seg = document.createElement('div');
-    seg.className = 'seg';
+    seg.className = r.options.length > 4 ? 'seg many' : 'seg';
     seg.setAttribute('role', 'group');
     seg.setAttribute('aria-labelledby', b.id);
     for (const [v, label] of r.options) {
