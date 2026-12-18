@@ -243,7 +243,18 @@ export interface DisplayConfig {
     showSeconds: number;
     items: SlideItem[];
   };
+  /**
+   * The Islamic calendar, shown in the slideshow's turn between prayer views.
+   * Its own switch, so it runs with no media uploaded and while media is paused.
+   */
+  calendar: {
+    enabled: boolean;
+    /** Days to move Umm al-Qura by, for a community whose takvim runs a day apart. */
+    offset: CalendarOffset;
+  };
 }
+
+export type CalendarOffset = -1 | 0 | 1;
 
 const ROTATIONS: Rotation[] = [0, 90, 180, 270];
 
@@ -257,6 +268,7 @@ export function asDisplayConfig(json: Json): DisplayConfig {
   const blackout = asRecord((raw.blackout ?? {}) as Json);
   const controlQr = asRecord((raw.controlQr ?? {}) as Json);
   const ann = asRecord((raw.announcements ?? {}) as Json);
+  const calendar = asRecord((raw.calendar ?? {}) as Json);
   const items = (Array.isArray(ann.items) ? ann.items : [])
     .filter(
       (i): i is { path: string; url: string; kind?: string } =>
@@ -289,6 +301,11 @@ export function asDisplayConfig(json: Json): DisplayConfig {
       intervalMin: clamped(ann.intervalMin, 1, 120, 10),
       showSeconds: clamped(ann.showSeconds, 3, 60, 12),
       items: items.slice(0, 12),
+    },
+    // Off unless switched on: screens saved before this existed show what they always did.
+    calendar: {
+      enabled: calendar.enabled === true,
+      offset: calendar.offset === -1 || calendar.offset === 1 ? calendar.offset : 0,
     },
   };
 }

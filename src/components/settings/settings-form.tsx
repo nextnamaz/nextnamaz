@@ -614,7 +614,7 @@ export function SettingsForm({ screen, hasPin, uiLocale }: SettingsFormProps) {
                   }}
                 />
 
-                {form.displayConfig.announcements.items.length > 0 && (
+                {(form.displayConfig.announcements.items.length > 0 || form.displayConfig.calendar.enabled) && (
                   <div className="grid sm:grid-cols-2 gap-5">
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
@@ -647,7 +647,9 @@ export function SettingsForm({ screen, hasPin, uiLocale }: SettingsFormProps) {
                     </div>
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <Label htmlFor="ann-seconds">Each image or slide for</Label>
+                        <Label htmlFor="ann-seconds">
+                          {form.displayConfig.calendar.enabled ? 'Each image, slide or the calendar for' : 'Each image or slide for'}
+                        </Label>
                         <span className="text-sm tabular-nums text-muted-foreground">
                           {form.displayConfig.announcements.showSeconds} s
                         </span>
@@ -674,6 +676,70 @@ export function SettingsForm({ screen, hasPin, uiLocale }: SettingsFormProps) {
                         className="w-full accent-primary"
                       />
                     </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {tab === 'announcements' && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Islamic calendar</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <p className="text-sm text-muted-foreground -mt-2">
+                  A calendar in the screen&apos;s language that takes its turn with the
+                  announcements: today&apos;s date in both calendars, and how many days
+                  until Ramadan, Eid and the other blessed days and nights.
+                </p>
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <Label htmlFor="calendar">Show the Islamic calendar</Label>
+                    <p className="text-sm text-muted-foreground mt-0.5">
+                      Shown every {form.displayConfig.announcements.intervalMin} min for{' '}
+                      {form.displayConfig.announcements.showSeconds} s, with or without uploaded media.
+                    </p>
+                  </div>
+                  <Switch
+                    id="calendar"
+                    checked={form.displayConfig.calendar.enabled}
+                    onCheckedChange={(enabled) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        displayConfig: { ...prev.displayConfig, calendar: { ...prev.displayConfig.calendar, enabled } },
+                      }))
+                    }
+                  />
+                </div>
+                {form.displayConfig.calendar.enabled && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="calendar-offset">Islamic dates</Label>
+                    <Select
+                      value={String(form.displayConfig.calendar.offset)}
+                      onValueChange={(v) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          displayConfig: {
+                            ...prev.displayConfig,
+                            calendar: { ...prev.displayConfig.calendar, offset: v === '-1' ? -1 : v === '1' ? 1 : 0 },
+                          },
+                        }))
+                      }
+                    >
+                      <SelectTrigger id="calendar-offset" className="w-full sm:w-72">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">Umm al-Qura (Saudi calendar)</SelectItem>
+                        <SelectItem value="1">One day later</SelectItem>
+                        <SelectItem value="-1">One day earlier</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-sm text-muted-foreground">
+                      If your community starts Ramadan or Eid a day apart from Saudi Arabia, move the
+                      dates to match your own calendar.
+                    </p>
                   </div>
                 )}
               </CardContent>

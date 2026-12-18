@@ -21,6 +21,12 @@ import { SCREEN_STORAGE_KEY } from '@/lib/storage';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/logo';
 import { useBlackout, useControlQr, useSlideshow } from './use-schedule';
+import { IslamicCalendar } from './islamic-calendar';
+import { hijriAvailable } from '@/lib/islamic-calendar';
+
+/** The calendar's place in the slideshow; drawn by the TV, nothing stored. */
+const CALENDAR_SLIDE = { path: 'calendar:islamic', kind: 'calendar' } as const;
+type TvSlide = SlideItem | typeof CALENDAR_SLIDE;
 import { startingPrayer } from '@/lib/display-schedule';
 import { awaitingIqamah, withIqamah } from '@/lib/iqamah';
 import type { ScreenPlace } from '@/lib/screen-place';
@@ -260,9 +266,17 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
   const { next: nextPrayer, starting, awaiting } = usePrayerNow(prayers);
   const blackout = useBlackout(prayers, fitConfig.blackout.enabled, fitConfig.blackout.minutes);
   const controlQrVisible = useControlQr(prayers, fitConfig.controlQr.enabled);
+  // The calendar takes its turn after the media. A browser without the
+  // Islamic calendar leaves it out, so the TV never shows an empty slide.
+  const showCalendar = fitConfig.calendar.enabled && hijriAvailable();
+  const media = slides ?? fitConfig.announcements.items;
+  const showItems = useMemo<TvSlide[]>(
+    () => [...(fitConfig.announcements.enabled ? media : []), ...(showCalendar ? [CALENDAR_SLIDE] : [])],
+    [media, fitConfig.announcements.enabled, showCalendar]
+  );
   const { slide, onMediaEnd } = useSlideshow(
-    slides ?? fitConfig.announcements.items,
-    fitConfig.announcements.enabled,
+    showItems,
+    showItems.length > 0,
     fitConfig.announcements.intervalMin,
     fitConfig.announcements.showSeconds
   );
@@ -301,7 +315,8 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
   // A physically rotated TV reports the opposite viewport orientation.
   const displayPortrait = sideways ? !isPortrait : isPortrait;
   const slideVisible = !!slide && !blackout && !starting;
-  const splitActive = slideVisible && fit.announcements.layout === 'split';
+  // The calendar always takes the whole screen: in half of one it is too small to read.
+  const splitActive = slideVisible && fit.announcements.layout === 'split' && slide?.kind !== 'calendar';
   const themeProps: ThemeProps = {
     prayers,
     nextPrayer,
@@ -316,7 +331,11 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
 
   const slideMedia =
     slide &&
-    (slide.kind === 'google-slides' ? (
+    (slide.kind === 'calendar' ? (
+      <div style={{ position: 'absolute', inset: 0, containerType: 'size' as CSSProperties['containerType'] }}>
+        <IslamicCalendar locale={displayLocale} isPortrait={themeProps.isPortrait} offset={fit.calendar.offset} />
+      </div>
+    ) : slide.kind === 'google-slides' ? (
       // Google's own player, standing on one slide. It takes no input, so a
       // stray touch can't leave the deck on a different slide.
       <iframe

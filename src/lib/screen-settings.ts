@@ -111,6 +111,13 @@ export const screenSettingsSchema = z.object({
         )
         .max(12),
     }),
+    // Optional so a settings page loaded before this existed still saves.
+    calendar: z
+      .object({
+        enabled: z.boolean(),
+        offset: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
+      })
+      .optional(),
   }),
 });
 
