@@ -28,6 +28,7 @@ const DEFAULT_CONFIG: DisplayConfig = {
   blackout: { enabled: false, minutes: 15 },
   controlQr: { enabled: true },
   announcements: { enabled: false, layout: 'full', intervalMin: 10, showSeconds: 12, items: [] },
+  calendar: { enabled: false, offset: 0 },
 };
 
 /** Everything a jsonb column can hold that is not a plain object. */
@@ -175,7 +176,18 @@ describe('asDisplayConfig', () => {
           { path: 'screen/khutbah.mp4', url: 'https://cdn.example/khutbah.mp4', kind: 'video' },
         ],
       },
+      calendar: { enabled: false, offset: 0 },
     });
+  });
+
+  it('keeps the calendar off for screens saved before it existed, and reads only valid offsets', () => {
+    expect(asDisplayConfig(SAVED).calendar).toEqual({ enabled: false, offset: 0 });
+    expect(asDisplayConfig({ calendar: { enabled: true, offset: 1 } }).calendar).toEqual({ enabled: true, offset: 1 });
+    expect(asDisplayConfig({ calendar: { enabled: true, offset: -1 } }).calendar.offset).toBe(-1);
+    for (const offset of [2, -2, 0.5, '1', null] as Json[]) {
+      expect(asDisplayConfig({ calendar: { enabled: true, offset } }).calendar.offset).toBe(0);
+    }
+    expect(asDisplayConfig({ calendar: { enabled: 'yes' } }).calendar.enabled).toBe(false);
   });
 
   it('rebuilds the shape so stray stored keys never reach the TV', () => {
@@ -189,6 +201,7 @@ describe('asDisplayConfig', () => {
       'blackout',
       'controlQr',
       'announcements',
+      'calendar',
     ]);
   });
 

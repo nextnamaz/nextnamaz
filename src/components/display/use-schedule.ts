@@ -53,8 +53,14 @@ export function useControlQr(prayers: PrayerTimeEntry[], enabled: boolean): bool
   return enabled && active;
 }
 
-export interface Slideshow {
-  slide: SlideItem | null;
+/** Anything the slideshow can show: uploaded media, or a slide the TV draws itself. */
+export interface ShowItem {
+  path: string;
+  kind: SlideItem['kind'] | 'calendar';
+}
+
+export interface Slideshow<T extends ShowItem = SlideItem> {
+  slide: T | null;
   /** Called when a video finishes so the next item comes up immediately. */
   onMediaEnd: () => void;
 }
@@ -64,12 +70,12 @@ export interface Slideshow {
  * once, then returns to the prayer display. Images hold for `showSeconds`;
  * videos play to their end (capped by VIDEO_MAX_MS).
  */
-export function useSlideshow(
-  items: SlideItem[],
+export function useSlideshow<T extends ShowItem>(
+  items: T[],
   enabled: boolean,
   intervalMin: number,
   showSeconds: number
-): Slideshow {
+): Slideshow<T> {
   const [index, setIndex] = useState<number | null>(null);
   const endRef = useRef<() => void>(() => {});
   const itemsKey = items.map((i) => i.path).join('|');
