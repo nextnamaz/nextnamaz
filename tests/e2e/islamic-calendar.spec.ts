@@ -31,16 +31,23 @@ test.describe('Islamic calendar', () => {
     const { data } = await db.from('screens').select('display_config').eq('id', id).single();
     const config = data?.display_config as { announcements: Record<string, unknown>; calendar: unknown };
     expect(config.calendar).toEqual({ enabled: true, offset: 1 });
-    // Shorten the wait to the minimum so the TV reaches the slideshow quickly.
+    // Shorten the wait to the minimum so the TV reaches the slideshow quickly,
+    // and split the screen: the calendar should take all of it regardless.
     await db
       .from('screens')
-      .update({ display_config: { ...config, announcements: { ...config.announcements, intervalMin: 1, showSeconds: 8 } } })
+      .update({
+        display_config: { ...config, announcements: { ...config.announcements, layout: 'split', intervalMin: 1, showSeconds: 8 } },
+      })
       .eq('id', id);
 
     await page.goto(`/tv/${id}`);
     const calendar = page.locator('[data-slide="islamic-calendar"]');
     await expect(calendar).toBeVisible({ timeout: 90_000 });
     await expect(calendar.locator('[data-day]')).toHaveCount(35);
+    const box = await calendar.boundingBox();
+    const viewport = page.viewportSize();
+    expect(box?.width).toBe(viewport?.width);
+    expect(box?.height).toBe(viewport?.height);
     await page.screenshot({ path: 'test-results/calendar-tv.png' });
     // Then the prayer times come back.
     await expect(calendar).toHaveCount(0, { timeout: 20_000 });

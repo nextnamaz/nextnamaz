@@ -315,7 +315,8 @@ export function TvDisplay({ screen, todayTimes, settingsUrl, place, slides }: Tv
   // A physically rotated TV reports the opposite viewport orientation.
   const displayPortrait = sideways ? !isPortrait : isPortrait;
   const slideVisible = !!slide && !blackout && !starting;
-  const splitActive = slideVisible && fit.announcements.layout === 'split';
+  // The calendar always takes the whole screen: in half of one it is too small to read.
+  const splitActive = slideVisible && fit.announcements.layout === 'split' && slide?.kind !== 'calendar';
   const themeProps: ThemeProps = {
     prayers,
     nextPrayer,
