@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Zip Zap: a hand-inked comic burst split by a lightning bolt, with a balloon to pop, a "!" bubble and an apple to catch. -->
+  <path d="M16 34 C11 40 21 44 17 51 C14 56 19 60 22 62" fill="none" stroke="#e6def5" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M52.7 12.3 L63.6 26.6 L78.6 32.1 L77.8 47.9 L85.7 64.5 L67.6 71.0 L59.9 86.0 L44.4 80.8 L27.0 83.9 L23.3 66.2 L13.2 54.6 L19.8 40.9 L21.3 23.9 L39.0 24.5 Z" fill="#ff5a5f" stroke="#2a2140" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M51.4 23.1 L59.2 33.4 L70.1 37.4 L69.5 48.7 L75.1 60.7 L62.1 65.4 L56.6 76.2 L45.4 72.4 L32.9 74.7 L30.2 62.0 L22.9 53.6 L27.7 43.7 L28.8 31.5 L41.5 31.9 Z" fill="#ff9f43"/>
+  <g fill="#fff7e8">
+    <circle cx="64" cy="66" r="1.8"/><circle cx="31" cy="38" r="1.6"/><circle cx="70" cy="44" r="1.3"/><circle cx="30" cy="66" r="1.3"/>
+  </g>
+  <!-- the bolt -->
+  <path d="M50 9 L26 52 L41 52 L31 89 L66 40 L50 40 L66 9 Z" fill="#ffd23f"/>
+  <path d="M50 40 L66 40 L31 89 Z M58 9 L66 9 L50 40 Z" fill="#f5a623"/>
+  <path d="M50 9 L26 52 L31 52 L54 9 Z" fill="#fff3b0"/>
+  <path d="M50 9 L26 52 L41 52 L31 89 L66 40 L50 40 L66 9 Z" fill="none" stroke="#2a2140" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- a balloon -->
+  <ellipse cx="16" cy="21" rx="10.5" ry="12.5" fill="#2f6fe0"/>
+  <ellipse cx="14.6" cy="19.6" rx="9" ry="11" fill="#4c8dff"/>
+  <ellipse cx="16" cy="21" rx="10.5" ry="12.5" fill="none" stroke="#2a2140" stroke-width="2.6"/>
+  <ellipse cx="11.5" cy="15.5" rx="2.3" ry="3.6" transform="rotate(-20 11.5 15.5)" fill="#ffffff"/>
+  <path d="M13.2 35.5 L16 32.6 L18.8 35.5 Z" fill="#2f6fe0" stroke="#2a2140" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- a "!" bubble -->
+  <path d="M70 18 Q70 4 80.5 4 Q91 4 91 15 Q91 25 80.5 25 L77 25 L71 31 L72.5 23.5 Q70 21 70 18 Z" fill="#ffffff" stroke="#2a2140" stroke-width="2.6" stroke-linejoin="round"/>
+  <rect x="78.4" y="7.6" width="4.4" height="10" rx="2.2" fill="#2a2140"/>
+  <circle cx="80.6" cy="21" r="2.2" fill="#2a2140"/>
+  <!-- an apple to catch -->
+  <path d="M78 70 C73 66 66 68 66 76 C66 83 71 89 75 89 C76.5 89 77 88 78 88 C79 88 79.5 89 81 89 C85 89 90 83 90 76 C90 68 83 66 78 70 Z" fill="#5fbf5a"/>
+  <path d="M78 70 C83 66 90 68 90 76 C90 83 85 89 81 89 C79.5 89 79 88 78 88 Z" fill="#46a344"/>
+  <path d="M78 70 C73 66 66 68 66 76 C66 83 71 89 75 89 C76.5 89 77 88 78 88 C79 88 79.5 89 81 89 C85 89 90 83 90 76 C90 68 83 66 78 70 Z" fill="none" stroke="#2a2140" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M78 70 C78 66 79 63 81 61" fill="none" stroke="#2a2140" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M80 64 C83 59 89 60 90 62 C87 66 83 66 80 64 Z" fill="#9be07a" stroke="#2a2140" stroke-width="2" stroke-linejoin="round"/>
+  <ellipse cx="71" cy="75" rx="1.8" ry="3.2" fill="#d8f5c8"/>
+</svg>

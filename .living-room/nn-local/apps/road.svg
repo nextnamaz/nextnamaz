@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Mountain Road: a road curving into the mountains, a little red car on it. -->
+  <circle cx="79" cy="19" r="8" fill="#fbbf24"/>
+  <path d="M4 62 L32 16 L46 36 L60 22 L92 62 Z" fill="#a9bccd"/>
+  <path d="M25.9 26 L32 16 L38.4 25.2 L35 23.5 L32 27 L29 23.5 Z" fill="#f0f9ff"/>
+  <path d="M55.5 26.5 L60 22 L65.6 28.5 L62.5 27.5 L60 30 L57.8 27.8 Z" fill="#f0f9ff"/>
+  <path d="M2 60 Q22 46 44 56 Q66 44 94 58 V84 Q94 92 86 92 H10 Q2 92 2 84 Z" fill="#5b9446"/>
+  <path d="M70 58 L74 46 L78 58 Z M79 60 L83.5 47 L88 60 Z" fill="#1f5130"/>
+  <rect x="16.5" y="41" width="3.5" height="15" fill="#f4f1ea"/>
+  <path d="M16.5 41.5 H20 L18.25 34 Z" fill="#6f7f84"/>
+  <path d="M26 92 C33 76 62 72 56.5 55 L61 55 C74 70 52 80 70 92 Z" fill="#6b7078"/>
+  <path d="M48 92 C47 79 66 72 58.8 56" fill="none" stroke="#f0f9ff" stroke-width="2.2" stroke-dasharray="5 4"/>
+  <path d="M38.5 75 L41.5 67.5 H54.5 L57.5 75 Z" fill="#b02b25"/>
+  <path d="M40.6 74.5 L42.8 69 H53.2 L55.4 74.5 Z" fill="#2c3d4e"/>
+  <rect x="36" y="74" width="24" height="11" rx="2.5" fill="#d93a32"/>
+  <rect x="37.5" y="84" width="5" height="5" rx="1" fill="#17191d"/>
+  <rect x="53.5" y="84" width="5" height="5" rx="1" fill="#17191d"/>
+  <rect x="35.5" y="82" width="25" height="3.5" rx="1.5" fill="#24272e"/>
+  <rect x="37.5" y="76.5" width="5.5" height="3" rx="0.8" fill="#fbbf24"/>
+  <rect x="53" y="76.5" width="5.5" height="3" rx="0.8" fill="#fbbf24"/>
+  <rect x="44.5" y="78.5" width="7" height="2.6" fill="#f4f4f0"/>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Connect a phone: the TV on the wall shows its QR code and PIN, and a phone in front scans it over the home Wi-Fi. -->
+  <!-- the TV, a thin black panel on the wall -->
+  <rect x="3" y="8" width="58" height="38" rx="2.5" fill="#1f2937"/>
+  <rect x="3" y="8" width="58" height="2" rx="1" fill="#475569"/>
+  <rect x="5.5" y="10.5" width="53" height="33" rx="1" fill="#1d4a7a"/>
+  <rect x="5.5" y="36" width="53" height="7.5" fill="#1a4170"/>
+  <rect x="8.5" y="13.5" width="26" height="26" rx="2" fill="#fffaf0"/>
+  <g fill="#0b1430">
+    <rect x="10.5" y="15.5" width="7.5" height="7.5" rx="1.2"/><rect x="25" y="15.5" width="7.5" height="7.5" rx="1.2"/><rect x="10.5" y="30" width="7.5" height="7.5" rx="1.2"/>
+    <rect x="20.5" y="16" width="2.4" height="2.4"/><rect x="20.5" y="21" width="2.4" height="2.4"/><rect x="20.5" y="26" width="2.4" height="2.4"/>
+    <rect x="25.5" y="26" width="2.4" height="2.4"/><rect x="30" y="28.5" width="2.4" height="2.4"/><rect x="23" y="31" width="2.4" height="2.4"/>
+    <rect x="28" y="33" width="2.4" height="2.4"/><rect x="20.5" y="35" width="2.4" height="2.4"/><rect x="11" y="25.8" width="2.4" height="2.4"/>
+    <rect x="15.5" y="25.8" width="2.4" height="2.4"/><rect x="30" y="35" width="2.4" height="2.4"/>
+  </g>
+  <g fill="#fffaf0">
+    <rect x="12.5" y="17.5" width="3.5" height="3.5" rx="0.6"/><rect x="27" y="17.5" width="3.5" height="3.5" rx="0.6"/><rect x="12.5" y="32" width="3.5" height="3.5" rx="0.6"/>
+  </g>
+  <rect x="38" y="16" width="17" height="3" rx="1.5" fill="#7fa8d6"/>
+  <rect x="38" y="22" width="11" height="3" rx="1.5" fill="#5b88bd"/>
+  <g fill="#f2b33d">
+    <rect x="38" y="29" width="3.6" height="5" rx="1"/><rect x="42.6" y="29" width="3.6" height="5" rx="1"/>
+    <rect x="47.2" y="29" width="3.6" height="5" rx="1"/><rect x="51.8" y="29" width="3.6" height="5" rx="1"/>
+  </g>
+  <!-- a plant and the cabinet below -->
+  <path d="M10 46 C6 40 6 34 9 32 C11 36 11.5 41 11 46 Z" fill="#4f9a3a"/>
+  <path d="M12 46 C13 38 17 34 20 34 C20 39 16 44 13 46 Z" fill="#6fbf4e"/>
+  <path d="M7 46 H17 L15.8 54 H8.2 Z" fill="#e07a5f"/>
+  <path d="M12 46 H17 L15.8 54 H12 Z" fill="#c4614a"/>
+  <rect x="2" y="54" width="60" height="3.4" rx="1.4" fill="#c08a5a"/>
+  <rect x="4" y="57.4" width="56" height="11" fill="#8a5a3a"/>
+  <path d="M23 57.4 V68.4 M41 57.4 V68.4" stroke="#6e4529" stroke-width="1"/>
+  <g fill="#e3b075"><rect x="11" y="62" width="5" height="1.8" rx="0.9"/><rect x="29.5" y="62" width="5" height="1.8" rx="0.9"/><rect x="48" y="62" width="5" height="1.8" rx="0.9"/></g>
+  <rect x="6" y="68.4" width="3" height="4" fill="#6e4529"/>
+  <rect x="55" y="68.4" width="3" height="4" fill="#6e4529"/>
+  <!-- the phone, scanning -->
+  <g transform="rotate(-10 70 62)">
+    <rect x="58.5" y="35" width="28" height="54" rx="6" fill="#94a3b8"/>
+    <rect x="56" y="35" width="28" height="54" rx="6" fill="#e2e8f0"/>
+    <rect x="59" y="41" width="22" height="42" rx="3" fill="#0b1430"/>
+    <rect x="66" y="37.4" width="8" height="2" rx="1" fill="#94a3b8"/>
+    <path d="M62 50 V46 H66 M74 46 H78 V50 M78 59 V63 H74 M66 63 H62 V59" fill="none" stroke="#f2b33d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="64.5" y="48.5" width="11" height="12" rx="1" fill="#fffaf0"/>
+    <g fill="#0b1430">
+      <rect x="65.5" y="49.5" width="3.4" height="3.4" rx="0.5"/><rect x="71.1" y="49.5" width="3.4" height="3.4" rx="0.5"/><rect x="65.5" y="56.1" width="3.4" height="3.4" rx="0.5"/>
+      <rect x="70.6" y="54.6" width="1.4" height="1.4"/><rect x="72.8" y="57" width="1.4" height="1.4"/><rect x="70.6" y="58.6" width="1.4" height="1.4"/>
+    </g>
+    <path d="M63 72 a10 10 0 0 1 14 0" fill="none" stroke="#f2b33d" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M66.2 75.4 a5.4 5.4 0 0 1 7.6 0" fill="none" stroke="#f2b33d" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="70" cy="78.6" r="1.6" fill="#f2b33d"/>
+  </g>
+</svg>

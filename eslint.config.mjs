@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The living-room Pi catalog: plain browser scripts served by nginx on the Pi.
+    ".living-room/**",
   ]),
 ]);
 

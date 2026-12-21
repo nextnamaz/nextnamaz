@@ -1,0 +1,10 @@
+[Unit]
+Description=NextNamaz: after boot and once a day, fetch missing app sounds
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=1d
+Persistent=true
+
+[Install]
+WantedBy=timers.target

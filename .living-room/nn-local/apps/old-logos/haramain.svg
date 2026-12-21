@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <rect x="46" y="54" width="44" height="26" fill="#ece7dc"/>
+  <rect x="80" y="22" width="7" height="34" fill="#f2efe8"/>
+  <rect x="78" y="34" width="11" height="3" fill="#d6cfc1"/>
+  <path d="M80 22 L83.5 12 L87 22 Z" fill="#2f9e62"/>
+  <rect x="82.8" y="6" width="1.4" height="7" fill="#f2b33d"/>
+  <rect x="52" y="44" width="14" height="11" fill="#36ad6c"/>
+  <rect x="66" y="44" width="14" height="11" fill="#27915a"/>
+  <path d="M52 44 C52 31 60 25 66 14 L66 44 Z" fill="#36ad6c"/>
+  <path d="M66 14 C72 25 80 31 80 44 L66 44 Z" fill="#27915a"/>
+  <rect x="65.2" y="5" width="1.6" height="10" fill="#f2b33d"/>
+  <ellipse cx="33" cy="84" rx="31" ry="8" fill="#f1eee7"/>
+  <path d="M6 40 L34 48 L56 40 L28 33 Z" fill="#2a2a2d"/>
+  <path d="M6 40 L34 48 L34 86 L6 78 Z" fill="#161618"/>
+  <path d="M34 48 L56 40 L56 78 L34 86 Z" fill="#0a0a0b"/>
+  <path d="M6 46 L34 54 L34 59 L6 51 Z" fill="#f2b33d"/>
+  <path d="M34 54 L56 46 L56 51 L34 59 Z" fill="#c4902a"/>
+  <path d="M38 76.5 L45 74 L45 62 L38 64.5 Z" fill="#f2b33d"/>
+</svg>

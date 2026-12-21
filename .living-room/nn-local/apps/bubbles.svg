@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Bubble wrap: a sheet of plastic bubbles, one just popped. -->
+  <g transform="rotate(-7 48 50)">
+    <rect x="7" y="11" width="82" height="78" rx="10" fill="#9cc8db"/>
+    <rect x="9.5" y="13.5" width="77" height="73" rx="8" fill="#c4e3ef"/>
+    <circle cx="26.4" cy="31" r="9.6" fill="#a3cde0"/>
+    <circle cx="25" cy="29" r="9.6" fill="#d2ebf5"/>
+    <circle cx="24" cy="27.8" r="8.26" fill="#eef9fd"/>
+    <circle cx="25" cy="29" r="9.0" fill="none" stroke="#8fc2d7" stroke-width="1.2"/>
+    <ellipse cx="21.6" cy="25.3" rx="3" ry="1.3" transform="rotate(-45 21.6 25.3)" fill="#ffffff"/>
+    <circle cx="49.4" cy="31" r="9.6" fill="#a3cde0"/>
+    <circle cx="48" cy="29" r="9.6" fill="#d2ebf5"/>
+    <circle cx="47" cy="27.8" r="8.26" fill="#eef9fd"/>
+    <circle cx="48" cy="29" r="9.0" fill="none" stroke="#8fc2d7" stroke-width="1.2"/>
+    <ellipse cx="44.6" cy="25.3" rx="3" ry="1.3" transform="rotate(-45 44.6 25.3)" fill="#ffffff"/>
+    <circle cx="26.4" cy="52" r="9.6" fill="#a3cde0"/>
+    <circle cx="25" cy="50" r="9.6" fill="#d2ebf5"/>
+    <circle cx="24" cy="48.8" r="8.26" fill="#eef9fd"/>
+    <circle cx="25" cy="50" r="9.0" fill="none" stroke="#8fc2d7" stroke-width="1.2"/>
+    <ellipse cx="21.6" cy="46.3" rx="3" ry="1.3" transform="rotate(-45 21.6 46.3)" fill="#ffffff"/>
+    <circle cx="49.4" cy="52" r="9.6" fill="#a3cde0"/>
+    <circle cx="48" cy="50" r="9.6" fill="#d2ebf5"/>
+    <circle cx="47" cy="48.8" r="8.26" fill="#eef9fd"/>
+    <circle cx="48" cy="50" r="9.0" fill="none" stroke="#8fc2d7" stroke-width="1.2"/>
+    <ellipse cx="44.6" cy="46.3" rx="3" ry="1.3" transform="rotate(-45 44.6 46.3)" fill="#ffffff"/>
+    <circle cx="72.4" cy="52" r="9.6" fill="#a3cde0"/>
+    <circle cx="71" cy="50" r="9.6" fill="#d2ebf5"/>
+    <circle cx="70" cy="48.8" r="8.26" fill="#eef9fd"/>
+    <circle cx="71" cy="50" r="9.0" fill="none" stroke="#8fc2d7" stroke-width="1.2"/>
+    <ellipse cx="67.6" cy="46.3" rx="3" ry="1.3" transform="rotate(-45 67.6 46.3)" fill="#ffffff"/>
+    <circle cx="26.4" cy="73" r="9.6" fill="#a3cde0"/>
+    <circle cx="25" cy="71" r="9.6" fill="#d2ebf5"/>
+    <circle cx="24" cy="69.8" r="8.26" fill="#eef9fd"/>
+    <circle cx="25" cy="71" r="9.0" fill="none" stroke="#8fc2d7" stroke-width="1.2"/>
+    <ellipse cx="21.6" cy="67.3" rx="3" ry="1.3" transform="rotate(-45 21.6 67.3)" fill="#ffffff"/>
+    <circle cx="49.4" cy="73" r="9.6" fill="#a3cde0"/>
+    <circle cx="48" cy="71" r="9.6" fill="#d2ebf5"/>
+    <circle cx="47" cy="69.8" r="8.26" fill="#eef9fd"/>
+    <circle cx="48" cy="71" r="9.0" fill="none" stroke="#8fc2d7" stroke-width="1.2"/>
+    <ellipse cx="44.6" cy="67.3" rx="3" ry="1.3" transform="rotate(-45 44.6 67.3)" fill="#ffffff"/>
+    <circle cx="72.4" cy="73" r="9.6" fill="#a3cde0"/>
+    <circle cx="71" cy="71" r="9.6" fill="#d2ebf5"/>
+    <circle cx="70" cy="69.8" r="8.26" fill="#eef9fd"/>
+    <circle cx="71" cy="71" r="9.0" fill="none" stroke="#8fc2d7" stroke-width="1.2"/>
+    <ellipse cx="67.6" cy="67.3" rx="3" ry="1.3" transform="rotate(-45 67.6 67.3)" fill="#ffffff"/>
+    <polygon points="79.4,29.2 78.2,33.9 74.9,36.8 71.9,37.0 66.1,35.7 64.1,32.1 63.3,29.1 63.9,24.8 66.4,22.8 70.5,20.3 75.2,22.7 77.8,25.7" fill="#d9eef6" stroke="#93c4d8" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M70 28l-3.6 -3M71.6 29.6l4.2 1.4M71 28.4l1.8 -4" stroke="#93c4d8" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  </g>
+  <path d="M80.2 30.0L85.0 31.5M72.8 38.0L74.6 42.6M62.0 37.2L59.5 41.5M55.9 28.2L51.0 28.9M59.1 17.8L55.5 14.4M69.2 13.9L69.6 8.9M78.6 19.3L82.7 16.5" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+</svg>

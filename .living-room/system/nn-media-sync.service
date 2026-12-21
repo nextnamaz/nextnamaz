@@ -1,0 +1,10 @@
+[Unit]
+Description=NextNamaz: fetch any app sounds still missing on the Pi
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+Nice=10
+ExecStart=/bin/sh -c '/home/pi/nn-media/sync.sh /home/pi/nn-media/urls.txt >> /home/pi/nn-media/sync.log 2>&1'
