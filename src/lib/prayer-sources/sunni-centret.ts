@@ -6,15 +6,21 @@ const FEED_URL = 'https://www.sunnicentret.se/wp-json/dpt/v1/prayertime?filter=t
 /** Islamiska Sunni Centret is one mosque in Göteborg; its timetable is for that city. */
 export const SUNNI_CENTRET_PLACE = { name: 'Göteborg', latitude: 57.7089, longitude: 11.9746 } as const;
 
-/** One day of the mosque's timetable, as its Daily Prayer Time plugin serves it. */
+/**
+ * One day of the mosque's timetable, as its Daily Prayer Time plugin serves it.
+ * The `_jamah` times are the ones the mosque publishes: its homepage and its
+ * printed monthly tables show them. The feed's `_begins` times appear nowhere
+ * on the site, differ by up to half an hour in summer, and are an hour wrong on
+ * the days the clocks change, so they are not read.
+ */
 interface FeedDay {
   d_date?: unknown;
-  fajr_begins?: unknown;
+  fajr_jamah?: unknown;
   sunrise?: unknown;
-  zuhr_begins?: unknown;
-  asr_mithl_1?: unknown;
-  maghrib_begins?: unknown;
-  isha_begins?: unknown;
+  zuhr_jamah?: unknown;
+  asr_jamah?: unknown;
+  maghrib_jamah?: unknown;
+  isha_jamah?: unknown;
   tomorrow?: unknown;
 }
 
@@ -69,12 +75,11 @@ export async function fetchSunniCentret(): Promise<PrayerTimesMap> {
   }
 
   return {
-    fajr: hhmm(day.fajr_begins),
+    fajr: hhmm(day.fajr_jamah),
     sunrise: hhmm(day.sunrise),
-    dhuhr: hhmm(day.zuhr_begins),
-    // The earlier asr, as every other source here shows by default.
-    asr: hhmm(day.asr_mithl_1),
-    maghrib: hhmm(day.maghrib_begins),
-    isha: hhmm(day.isha_begins),
+    dhuhr: hhmm(day.zuhr_jamah),
+    asr: hhmm(day.asr_jamah),
+    maghrib: hhmm(day.maghrib_jamah),
+    isha: hhmm(day.isha_jamah),
   };
 }
