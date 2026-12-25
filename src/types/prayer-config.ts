@@ -56,9 +56,6 @@ export interface IslamiskaForbundetSourceConfig {
   city: string;
 }
 
-/** Islamiska Sunni Centret in Göteborg: one mosque, one timetable, nothing to choose. */
-export type SunniCentretSourceConfig = Record<string, never>;
-
 /** A mosque's own calendar: one row of six HH:MM times per YYYY-MM-DD. */
 export interface CalendarSourceConfig {
   /** Whose "today" picks the row. */

@@ -63,9 +63,21 @@ export function bestMatch<T>(items: T[], getName: (item: T) => string, city: str
   return partial;
 }
 
+/**
+ * The geocoder, asked in English, does not know "Göteborg" at all and takes
+ * "Wien" for a hamlet: a city typed by its local name is asked for in English.
+ */
+function englishName(query: string): string {
+  const typed = normalize(query);
+  for (const [english, local] of EXONYMS) {
+    if (local === typed) return english;
+  }
+  return query;
+}
+
 export async function searchCity(query: string): Promise<GeoPlace[]> {
   const res = await fetch(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=15&language=en&format=json`
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(englishName(query))}&count=15&language=en&format=json`
   );
   if (!res.ok) throw new Error('Geocoding failed');
   interface OpenMeteoResult {

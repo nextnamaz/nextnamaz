@@ -322,6 +322,18 @@ describe('searchCity', () => {
     expect(url).toContain('language=en');
   });
 
+  it.each([
+    ['Göteborg', 'gothenburg'],
+    ['goteborg ', 'gothenburg'],
+    ['Wien', 'vienna'],
+    ['Den Haag', 'the%20hague'],
+    ['Malmö', 'Malm%C3%B6'],
+  ])('asks the English geocoder for %s as %s', async (typed, asked) => {
+    const fetchMock = stubJsonFetch<{ results: OpenMeteoResult[] }>({ results: [] });
+    await searchCity(typed);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(`name=${asked}&`);
+  });
+
   it('keeps towns and cities, and drops peaks, gardens and the like', async () => {
     stubJsonFetch<{ results: OpenMeteoResult[] }>({
       results: [
