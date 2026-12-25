@@ -739,8 +739,8 @@ describe('fetchIslamiskaForbundet', () => {
 function dptDay(date: string, fajr: string): Record<string, unknown> {
   return {
     d_date: date,
-    fajr_begins: fajr,
-    fajr_jamah: '04:00:00',
+    fajr_begins: '02:36:00',
+    fajr_jamah: fajr,
     sunrise: '04:52:00',
     zuhr_begins: '13:19:00',
     zuhr_jamah: '13:30:00',
@@ -750,7 +750,7 @@ function dptDay(date: string, fajr: string): Record<string, unknown> {
     maghrib_begins: '21:42:00',
     maghrib_jamah: '21:47:00',
     isha_begins: '23:21:00',
-    isha_jamah: '23:21:00',
+    isha_jamah: '22:58:00',
   };
 }
 
@@ -759,16 +759,16 @@ const dptPayload = (today: Record<string, unknown>, tomorrow?: Record<string, un
 ];
 
 describe('fetchSunniCentret', () => {
-  it("reads the start of each prayer, not the congregation's time, and the earlier asr", async () => {
+  it("reads the times the mosque publishes, not the feed's unpublished begins times", async () => {
     fetchMock.mockResolvedValue(jsonResponse(dptPayload(dptDay('2026-07-30', '03:05:00'), dptDay('2026-07-31', '03:09:00'))));
 
     await expect(fetchSunniCentret()).resolves.toEqual({
       fajr: '03:05',
       sunrise: '04:52',
-      dhuhr: '13:19',
-      asr: '17:38',
-      maghrib: '21:42',
-      isha: '23:21',
+      dhuhr: '13:30',
+      asr: '17:45',
+      maghrib: '21:47',
+      isha: '22:58',
     });
     const [url] = firstFetchCall();
     expect(String(url)).toBe('https://www.sunnicentret.se/wp-json/dpt/v1/prayertime?filter=today');
@@ -794,7 +794,7 @@ describe('fetchSunniCentret', () => {
     fetchMock.mockResolvedValue(jsonResponse(dptPayload(dptDay('2026-07-30', '3.05'))));
     await expect(fetchSunniCentret()).rejects.toThrow('Malformed prayer time');
 
-    fetchMock.mockResolvedValue(jsonResponse(dptPayload({ ...dptDay('2026-07-30', '03:05:00'), isha_begins: undefined })));
+    fetchMock.mockResolvedValue(jsonResponse(dptPayload({ ...dptDay('2026-07-30', '03:05:00'), isha_jamah: undefined })));
     await expect(fetchSunniCentret()).rejects.toThrow('Malformed prayer time');
   });
 
