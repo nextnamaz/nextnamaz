@@ -45,6 +45,7 @@ const sourceConfigSchemas = {
   islamiska_forbundet: z.object({
     city: z.string().regex(/^[A-Za-zÀ-ž .'-]+$/).max(60),
   }),
+  sunni_centret: z.object({}),
   calendar: z.object({
     timezone: z.string().regex(/^[A-Za-z0-9_+\/-]+$/).max(64),
     days: z
@@ -53,7 +54,7 @@ const sourceConfigSchemas = {
   }),
 } as const;
 
-const prayerSourceSchema = z.enum(['manual', 'adhan', 'aladhan', 'vaktija_ba', 'vaktija_eu', 'islamiska_forbundet', 'calendar']);
+const prayerSourceSchema = z.enum(['manual', 'adhan', 'aladhan', 'vaktija_ba', 'vaktija_eu', 'islamiska_forbundet', 'sunni_centret', 'calendar']);
 export type PrayerSourceInput = z.infer<typeof prayerSourceSchema>;
 
 export function parseSourceConfig(source: PrayerSourceInput, config: unknown): PrayerSourceConfig | null {

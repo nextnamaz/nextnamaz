@@ -146,8 +146,8 @@ describe('screenSettingsSchema', () => {
     expect(withDisplay({ fixedTimes: null })).toBe(false);
   });
 
-  it('accepts all six prayer sources and nothing else', () => {
-    const sources = ['manual', 'adhan', 'aladhan', 'vaktija_ba', 'vaktija_eu', 'islamiska_forbundet'];
+  it('accepts every prayer source and nothing else', () => {
+    const sources = ['manual', 'adhan', 'aladhan', 'vaktija_ba', 'vaktija_eu', 'islamiska_forbundet', 'sunni_centret', 'calendar'];
     for (const prayer_source of sources) {
       expect(ok({ prayer_source }), `${prayer_source} was rejected`).toBe(true);
     }
@@ -425,6 +425,12 @@ describe('parseSourceConfig', () => {
     expect(parseSourceConfig('aladhan', { ...base, latitude: 91 })).toBeNull();
     expect(parseSourceConfig('aladhan', { ...base, madhab: 'maliki' })).toBeNull();
     expect(parseSourceConfig('aladhan', { ...base, timezone: 'x'.repeat(65) })).toBeNull();
+  });
+
+  it('takes sunni_centret with nothing to configure, and drops what it is handed', () => {
+    expect(parseSourceConfig('sunni_centret', {})).toEqual({});
+    expect(parseSourceConfig('sunni_centret', { city: 'Malmö' })).toEqual({});
+    expect(parseSourceConfig('sunni_centret', null)).toBeNull();
   });
 
   it('limits an islamiska_forbundet city to accented letters, space, dot, hyphen and apostrophe', () => {
