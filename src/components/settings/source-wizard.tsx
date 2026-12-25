@@ -56,6 +56,7 @@ const SOURCE_NAMES: Record<Exclude<WizardSource, 'adhan'>, string> = {
   vaktija_ba: 'Vaktija.ba',
   vaktija_eu: 'Vaktija.eu',
   islamiska_forbundet: 'Islamiska Förbundet',
+  sunni_centret: 'Sunni Centret',
   aladhan: 'AlAdhan',
 };
 
@@ -202,6 +203,8 @@ export function SourceWizard({ copy = SETUP_COPY.en, translations, onApply, onCa
       }
       case 'islamiska_forbundet':
         return { city: ifCity };
+      case 'sunni_centret':
+        return {};
       case 'aladhan':
         return { ...placeConfig(place, madhab), method: alMethod };
       case 'adhan':
@@ -227,6 +230,8 @@ export function SourceWizard({ copy = SETUP_COPY.en, translations, onApply, onCa
         }
         case 'islamiska_forbundet':
           return { city: ifCity };
+        case 'sunni_centret':
+          return {};
         case 'aladhan':
           return { ...placeConfig(place, madhab), method: alMethod };
         case 'adhan':

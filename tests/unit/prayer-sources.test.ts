@@ -5,6 +5,7 @@ import { fetchAlAdhan, ALADHAN_METHODS } from '@/lib/prayer-sources/aladhan';
 import type { AdhanCalculationParams } from '@/lib/prayer-sources/adhan';
 import { fetchPrayerTimes } from '@/lib/prayer-sources';
 import { fetchIslamiskaForbundet } from '@/lib/prayer-sources/islamiska-forbundet';
+import { fetchSunniCentret } from '@/lib/prayer-sources/sunni-centret';
 import { fetchVaktijaBa } from '@/lib/prayer-sources/vaktija-ba';
 import { fetchVaktijaEu } from '@/lib/prayer-sources/vaktija-eu';
 import { parseSourceConfig } from '@/lib/screen-settings';
@@ -733,6 +734,79 @@ describe('fetchIslamiskaForbundet', () => {
   });
 });
 
+// --- Sunni Centret: the Daily Prayer Time plugin's JSON, today with tomorrow inside it ---
+
+function dptDay(date: string, fajr: string): Record<string, unknown> {
+  return {
+    d_date: date,
+    fajr_begins: fajr,
+    fajr_jamah: '04:00:00',
+    sunrise: '04:52:00',
+    zuhr_begins: '13:19:00',
+    zuhr_jamah: '13:30:00',
+    asr_mithl_1: '17:38:00',
+    asr_mithl_2: '19:02:00',
+    asr_jamah: '17:45:00',
+    maghrib_begins: '21:42:00',
+    maghrib_jamah: '21:47:00',
+    isha_begins: '23:21:00',
+    isha_jamah: '23:21:00',
+  };
+}
+
+const dptPayload = (today: Record<string, unknown>, tomorrow?: Record<string, unknown>): unknown[] => [
+  { ...today, ...(tomorrow ? { tomorrow } : {}), hijri_date_convert: '16 Safar 1448', jumuah: [] },
+];
+
+describe('fetchSunniCentret', () => {
+  it("reads the start of each prayer, not the congregation's time, and the earlier asr", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(dptPayload(dptDay('2026-07-30', '03:05:00'), dptDay('2026-07-31', '03:09:00'))));
+
+    await expect(fetchSunniCentret()).resolves.toEqual({
+      fajr: '03:05',
+      sunrise: '04:52',
+      dhuhr: '13:19',
+      asr: '17:38',
+      maghrib: '21:42',
+      isha: '23:21',
+    });
+    const [url] = firstFetchCall();
+    expect(String(url)).toBe('https://www.sunnicentret.se/wp-json/dpt/v1/prayertime?filter=today');
+  });
+
+  it("takes the feed's tomorrow when its today is already yesterday in Sweden", async () => {
+    // 22:30 UTC on 30 July is 00:30 on the 31st in Göteborg; the cached answer is still dated the 30th.
+    vi.setSystemTime(new Date(Date.UTC(2026, 6, 30, 22, 30, 0)));
+    fetchMock.mockResolvedValue(jsonResponse(dptPayload(dptDay('2026-07-30', '03:05:00'), dptDay('2026-07-31', '03:09:00'))));
+
+    const times = await fetchSunniCentret();
+
+    expect(times.fajr).toBe('03:09');
+  });
+
+  it('refuses a feed that has neither day, so the stored times stay on the TV', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(dptPayload(dptDay('2026-07-28', '02:57:00'), dptDay('2026-07-29', '03:01:00'))));
+
+    await expect(fetchSunniCentret()).rejects.toThrow('No prayer times found for 2026-07-30');
+  });
+
+  it('refuses a malformed or missing time instead of showing half of one', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(dptPayload(dptDay('2026-07-30', '3.05'))));
+    await expect(fetchSunniCentret()).rejects.toThrow('Malformed prayer time');
+
+    fetchMock.mockResolvedValue(jsonResponse(dptPayload({ ...dptDay('2026-07-30', '03:05:00'), isha_begins: undefined })));
+    await expect(fetchSunniCentret()).rejects.toThrow('Malformed prayer time');
+  });
+
+  it('throws on an error status and on an answer that is not a day', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({}, 503));
+    await expect(fetchSunniCentret()).rejects.toThrow('Sunni Centret API error: 503');
+
+    fetchMock.mockResolvedValue(jsonResponse([]));
+    await expect(fetchSunniCentret()).rejects.toThrow('No prayer times found in response');
+  });
+});
+
 // --- dispatch ---
 
 describe('fetchPrayerTimes', () => {
@@ -790,6 +864,16 @@ describe('fetchPrayerTimes', () => {
     expect(String(url)).toContain('Bonetider_Widget.php');
     expect(String(init?.body)).toContain('Stockholm');
     expect(times.fajr).toBe('02:45');
+  });
+
+  it("sends sunni_centret to the mosque's own feed, with nothing to configure", async () => {
+    fetchMock.mockResolvedValue(jsonResponse(dptPayload(dptDay('2026-07-30', '03:05:00'))));
+
+    const times = await fetchPrayerTimes('sunni_centret', {});
+
+    const [url] = firstFetchCall();
+    expect(String(url)).toContain('sunnicentret.se/wp-json/dpt/v1/prayertime');
+    expect(times.fajr).toBe('03:05');
   });
 
   it('surfaces a network-level failure instead of a default map', async () => {

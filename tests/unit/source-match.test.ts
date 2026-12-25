@@ -193,7 +193,19 @@ describe('rankSources', () => {
   });
 
   it('puts Islamiska Förbundet first in Sweden, with Vaktija.eu behind it', () => {
-    expect(rankSources(place('SE'))).toEqual(['islamiska_forbundet', 'vaktija_eu', 'adhan', 'aladhan']);
+    expect(rankSources(place('SE'))).toEqual(['islamiska_forbundet', 'vaktija_eu', 'sunni_centret', 'adhan', 'aladhan']);
+  });
+
+  it('offers Sunni Centret in Sweden only, and second in its own city', () => {
+    const goteborg: GeoPlace = { ...place('SE'), name: 'Mölndal', latitude: 57.6554, longitude: 12.0138 };
+    expect(rankSources(goteborg)).toEqual(['islamiska_forbundet', 'sunni_centret', 'vaktija_eu', 'adhan', 'aladhan']);
+    const stockholm: GeoPlace = { ...place('SE'), latitude: 59.3293, longitude: 18.0686 };
+    expect(rankSources(stockholm)).toEqual(['islamiska_forbundet', 'vaktija_eu', 'sunni_centret', 'adhan', 'aladhan']);
+    // Just across the water, and still not Sweden.
+    const frederikshavn: GeoPlace = { ...place('DK'), latitude: 57.4407, longitude: 10.5366 };
+    for (const elsewhere of [frederikshavn, place('NO'), place('BA'), place('US')]) {
+      expect(rankSources(elsewhere)).not.toContain('sunni_centret');
+    }
   });
 
   it('offers Vaktija.eu for its other listed countries', () => {
@@ -259,6 +271,11 @@ describe('sourceLabel', () => {
     expect(sourceLabel('islamiska_forbundet', { locationName: 'Göteborg' })).toBe('Islamiska Förbundet · ');
   });
 
+  it('names the one city Sunni Centret publishes for, whatever the config holds', () => {
+    expect(sourceLabel('sunni_centret', {})).toBe('Sunni Centret · Göteborg');
+    expect(sourceLabel('sunni_centret', { locationName: 'Malmö' })).toBe('Sunni Centret · Göteborg');
+  });
+
   it('leaves the location blank when the config field is missing or not a string', () => {
     expect(sourceLabel('vaktija_ba', {})).toBe('Vaktija.ba · ');
     expect(sourceLabel('adhan', { locationName: 42 })).toBe('Automatic calculation · ');
@@ -303,6 +320,18 @@ describe('searchCity', () => {
     expect(url).toContain('name=Sankt%20P%C3%B6lten');
     expect(url).toContain('count=15');
     expect(url).toContain('language=en');
+  });
+
+  it.each([
+    ['Göteborg', 'gothenburg'],
+    ['goteborg ', 'gothenburg'],
+    ['Wien', 'vienna'],
+    ['Den Haag', 'the%20hague'],
+    ['Malmö', 'Malm%C3%B6'],
+  ])('asks the English geocoder for %s as %s', async (typed, asked) => {
+    const fetchMock = stubJsonFetch<{ results: OpenMeteoResult[] }>({ results: [] });
+    await searchCity(typed);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(`name=${asked}&`);
   });
 
   it('keeps towns and cities, and drops peaks, gardens and the like', async () => {

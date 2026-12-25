@@ -5,6 +5,7 @@ export type PrayerSourceType =
   | 'vaktija_ba'
   | 'vaktija_eu'
   | 'islamiska_forbundet'
+  | 'sunni_centret'
   | 'calendar';
 
 export type AdhanCalculationMethod =

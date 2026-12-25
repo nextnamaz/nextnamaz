@@ -45,6 +45,17 @@ describe('resolveScreenPlace', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('puts a Sunni Centret screen in Göteborg without asking the geocoder', async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    expect(await resolveScreenPlace({ prayer_source: 'sunni_centret', prayer_source_config: {} })).toEqual({
+      name: 'Göteborg',
+      latitude: 57.7089,
+      longitude: 11.9746,
+    });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it('gives up quietly: no source place, a failed lookup or no town is null', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
     expect(await resolveScreenPlace({ prayer_source: 'manual', prayer_source_config: {} })).toBeNull();

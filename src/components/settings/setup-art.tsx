@@ -58,6 +58,7 @@ const LOGOS: Partial<Record<WizardSource, string>> = {
   vaktija_eu: '/sources/vaktija-eu.png',
   aladhan: '/sources/aladhan.png',
   islamiska_forbundet: '/sources/islamiska-forbundet.png',
+  sunni_centret: '/sources/sunni-centret.png',
 };
 
 /** Each source's own mark, so it is recognised at a glance; a calculator for the calculated times. */

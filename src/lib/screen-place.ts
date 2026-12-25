@@ -1,6 +1,7 @@
 import { asRecord } from '@/types/database';
 import type { Screen } from '@/types/database';
 import type { GeoPoint } from '@/lib/sun-position';
+import { SUNNI_CENTRET_PLACE } from '@/lib/prayer-sources/sunni-centret';
 
 /** Where a screen is, for a theme that draws it on the Earth. */
 export interface ScreenPlace extends GeoPoint {
@@ -104,6 +105,8 @@ export function resolveScreenPlace(screen: Pick<Screen, 'prayer_source' | 'praye
       return geocodeOnce(text('locationName'), text('countryCode').toUpperCase());
     case 'islamiska_forbundet':
       return geocodeOnce(text('city'), 'SE');
+    case 'sunni_centret':
+      return Promise.resolve({ ...SUNNI_CENTRET_PLACE });
     default:
       return Promise.resolve(null);
   }

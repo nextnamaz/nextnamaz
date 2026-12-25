@@ -1,7 +1,8 @@
 import { hasAlAdhanOnlyConvention } from '@/lib/prayer-sources/aladhan';
 import { VAKTIJA_EU_COUNTRIES } from '@/lib/prayer-sources/vaktija-eu';
+import { SUNNI_CENTRET_PLACE } from '@/lib/prayer-sources/sunni-centret';
 
-export type WizardSource = 'vaktija_ba' | 'vaktija_eu' | 'islamiska_forbundet' | 'aladhan' | 'adhan';
+export type WizardSource = 'vaktija_ba' | 'vaktija_eu' | 'islamiska_forbundet' | 'sunni_centret' | 'aladhan' | 'adhan';
 
 export interface GeoPlace {
   name: string;
@@ -20,6 +21,7 @@ export function sourceLabel(source: string, config: Record<string, unknown>): st
     case 'vaktija_ba': return `Vaktija.ba · ${name}`;
     case 'vaktija_eu': return `Vaktija.eu · ${name}`;
     case 'islamiska_forbundet': return `Islamiska Förbundet · ${typeof config.city === 'string' ? config.city : ''}`;
+    case 'sunni_centret': return `Sunni Centret · ${SUNNI_CENTRET_PLACE.name}`;
     case 'aladhan': return `AlAdhan · ${name}`;
     case 'adhan': return `Automatic calculation · ${name}`;
     case 'calendar': return 'Your calendar file';
@@ -61,9 +63,21 @@ export function bestMatch<T>(items: T[], getName: (item: T) => string, city: str
   return partial;
 }
 
+/**
+ * The geocoder, asked in English, does not know "Göteborg" at all and takes
+ * "Wien" for a hamlet: a city typed by its local name is asked for in English.
+ */
+function englishName(query: string): string {
+  const typed = normalize(query);
+  for (const [english, local] of EXONYMS) {
+    if (local === typed) return english;
+  }
+  return query;
+}
+
 export async function searchCity(query: string): Promise<GeoPlace[]> {
   const res = await fetch(
-    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=15&language=en&format=json`
+    `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(englishName(query))}&count=15&language=en&format=json`
   );
   if (!res.ok) throw new Error('Geocoding failed');
   interface OpenMeteoResult {
@@ -91,6 +105,14 @@ export async function searchCity(query: string): Promise<GeoPlace[]> {
 }
 
 
+/** Within about 30 km of the mosque, where its times are the local ones. */
+function nearSunniCentret(place: GeoPlace): boolean {
+  const rad = Math.PI / 180;
+  const dLat = (place.latitude - SUNNI_CENTRET_PLACE.latitude) * rad;
+  const dLon = (place.longitude - SUNNI_CENTRET_PLACE.longitude) * rad * Math.cos(SUNNI_CENTRET_PLACE.latitude * rad);
+  return Math.hypot(dLat, dLon) * 6371 <= 30;
+}
+
 export function rankSources(place: GeoPlace): WizardSource[] {
   const inVaktijaEu = VAKTIJA_EU_COUNTRIES.some((c) => c.code === place.countryCode);
   // Local calculation needs no network; AlAdhan wins only where it knows a
@@ -100,9 +122,12 @@ export function rankSources(place: GeoPlace): WizardSource[] {
     : ['adhan', 'aladhan'];
   if (place.countryCode === 'BA') return ['vaktija_ba', ...calculated];
   if (place.countryCode === 'SE') {
-    return inVaktijaEu
-      ? ['islamiska_forbundet', 'vaktija_eu', ...calculated]
-      : ['islamiska_forbundet', ...calculated];
+    // Sunni Centret is one mosque's timetable for Göteborg: offered in Sweden
+    // only, next to the national one in its own city and behind the rest elsewhere.
+    const national: WizardSource[] = inVaktijaEu ? ['islamiska_forbundet', 'vaktija_eu'] : ['islamiska_forbundet'];
+    return nearSunniCentret(place)
+      ? ['islamiska_forbundet', 'sunni_centret', ...national.slice(1), ...calculated]
+      : [...national, 'sunni_centret', ...calculated];
   }
   if (inVaktijaEu) return ['vaktija_eu', ...calculated];
   return calculated;
